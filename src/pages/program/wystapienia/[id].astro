@@ -61,7 +61,12 @@ const opis = `${typ}: ${w.tytul} – ${w.autorzy.map(imieNazwisko).join(', ')}.`
               w.autorzy.map((a) => (
                 <li class:list={['autor', { 'autor--prezentuje': a.prezentuje }]}>
                   <span class="autor__imie">{imieNazwisko(a)}</span>
-                  {a.prezentuje && <span class="znacznik znacznik--jasny autor__rola">{napisy.program.prezentuje}</span>}
+                  {a.prezentuje && (
+                    <>
+                      {' '}
+                      <span class="znacznik znacznik--jasny autor__rola">{napisy.program.prezentuje}</span>
+                    </>
+                  )}
                   <span class="autor__afiliacja">{a.afiliacja}</span>
                 </li>
               ))

@@ -59,7 +59,8 @@ if (strona) {
     }
 
     const link = new URL(location.pathname, location.origin);
-    link.searchParams.set('plan', plan.filter((id) => znane.has(id)).join(','));
+    // Identyfikatory to tylko [a-z0-9-] (oczysc w plan.ts), więc przecinki mogą zostać czytelne (bez %2C).
+    link.search = `plan=${plan.filter((id) => znane.has(id)).join(',')}`;
     $<HTMLInputElement>('[data-link-planu]').value = link.href;
   }
 

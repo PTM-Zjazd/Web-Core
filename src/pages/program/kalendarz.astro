@@ -115,7 +115,9 @@ const nazwaBloku = (b: (typeof dni)[number]['bloki'][number]) => {
                             <a href={url}>
                               <span class="mb__nazwa">
                                 {napisy.kalendarz.sesje}
-                                <span class="mb__dlugie">{napisy.kalendarz.rownolegle}</span> · {liczba(b.sale ?? 0, napisy.program.sale)}
+                                {/* Spacja w środku: w wąskiej kolumnie znika razem ze słowem. */}
+                                <span class="mb__dlugie">{` ${napisy.kalendarz.rownolegle}`}</span>
+                                {` · ${liczba(b.sale ?? 0, napisy.program.sale)}`}
                               </span>
                               <span class="sr-only">, {czas}: </span>
                               {b.widoczne.map((s) => (
