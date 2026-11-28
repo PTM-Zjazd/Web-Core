@@ -12,6 +12,8 @@ exclude = [
   # Własna domena: strony sprawdzamy jako pliki, a nowe podstrony nie są jeszcze wdrożone.
   '^https://ptm-zjazd\.github\.io/',
   '^https?://(localhost|127\.0\.0\.1)',
+  # zbMATH (klasyfikacja MSC) odpowiada automatom 403, w przeglądarce działa.
+  '^https://zbmath\.org/',
 ]
 
 max_retries = 3
