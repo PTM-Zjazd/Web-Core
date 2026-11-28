@@ -152,12 +152,13 @@ strony mają CSP z `script-src 'self'` i `connect-src` ograniczonym do Apps Scri
 Program, sesje, sale i wydarzenia przychodzą z jednej migawki „Publikacja”
 (schemat: `src/data/publikacja.ts`, JSON Schema: `schema/publikacja.schema.json`).
 
-- `API_URL` puste → deterministyczny generator `scripts/dane-testowe/` (ziarno `ZIARNO_DANYCH_TESTOWYCH`)
-  liczy dane przy każdym buildzie. Nic z tego nie trafia do gita. Na stronie wisi baner
+- Program zawsze liczy deterministyczny generator `scripts/dane-testowe/` (ziarno `ZIARNO_DANYCH_TESTOWYCH`)
+  przy każdym buildzie, także w trybie API `live`. Nic z tego nie trafia do gita. Na stronie wisi baner
   „Strona w budowie – dane testowe”. Wszystko jest zmyślone i tak nazwane: „Prelegent testowy 12”,
   „Uczelnia testowa 3”, „Sesja testowa 5”, „Temat testowy 41” itd.
-- `API_URL` ustawione → build pobiera `GET API_URL?akcja=publikacja`. Migawka niezgodna ze schematem
-  zatrzymuje build.
+- W trybie `live` akcja `build` zapisuje też `dane/build/publikacja.json` i `sesje.json`, ale strona
+  jeszcze ich nie czyta: wiersze zakładki Publikacja mają inny kształt niż schemat programu (propozycja
+  zmiany kontraktu w raporcie etapu 2). Z backendu idzie na razie tylko lista uczestników i terminy.
 - Skala danych testowych (jak w makiecie v3): 5 dni, 7 sal (aula na parterze, sale 1–3 na 1. piętrze,
   4–6 na 2. piętrze), 12 sesji `sesja-testowa-1…12` (12. – edukacyjna, MSC 97), 368 wystąpień
   (5 wykładów plenarnych, 4 wykłady laureatów we wtorek o 17:00, 359 referatów), 23 wydarzenia
