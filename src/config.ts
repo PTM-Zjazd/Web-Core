@@ -11,8 +11,21 @@ export const SITE_URL = 'https://ptm-zjazd.github.io';
 /** Ścieżka bazowa. Na GitHub Pages to nazwa repozytorium, przy własnej domenie '/'. */
 export const BASE = '/Web-Core';
 
-/** Adres API backendu (Google Apps Script). Pusty, dopóki backend nie działa. */
-export const API_URL = '';
+/**
+ * API panelu uczestnika (kontrakt: schema/api.md).
+ *
+ * API_TRYB – 'mock': atrapa w przeglądarce (src/lib/api-mock.ts, dane testowe, bez backendu);
+ *            'live': wdrożenie Apps Script pod API_URL. Przełączenie jednym ustawieniem: zmienna
+ *            repozytorium API_TRYB = live (workflow podaje ją jako PUBLIC_API_TRYB), lokalnie
+ *            PUBLIC_API_TRYB=live w pliku .env (poza gitem).
+ * API_URL  – adres wdrożenia (…/exec), zmienna repozytorium API_URL (nie sekret), w buildzie
+ *            PUBLIC_API_URL. W trybie 'live' build bez adresu się przerywa (astro.config.ts).
+ */
+export type TrybApi = 'mock' | 'live';
+// import.meta.env bywa puste przy wczytywaniu astro.config.ts – wtedy tryb domyślny.
+const srodowisko = (import.meta.env ?? {}) as Record<string, string | undefined>;
+export const API_TRYB: TrybApi = srodowisko.PUBLIC_API_TRYB === 'live' ? 'live' : 'mock';
+export const API_URL: string = srodowisko.PUBLIC_API_URL ?? '';
 
 /**
  * Dokąd prowadzi rejestracja. 'panel' to nasz panel uczestnika.
@@ -75,4 +88,4 @@ export const awataryNaListach: boolean = true;
  * Portrety testowe: rysowane SVG (komponent PortretTestowy) zamiast zdjęć osób bez pola `zdjecie`.
  * Tylko przy danych testowych – przy prawdziwych danych osoba bez zdjęcia dostaje zaślepkę.
  */
-export const PORTRETY_TESTOWE: boolean = API_URL === '';
+export const PORTRETY_TESTOWE: boolean = true;

@@ -12,6 +12,10 @@
  * z przyciemnieniem, Esc i fokusem w panelu. „Na miejscu” pojawia się na górze tylko w czasie Forum
  * (termin forum + 4 dni z Ważnych dat; skrypt sprawdza dzień, także symulowany ?teraz=).
  * Na komputerze (≥ 900 px) te same pozycje w poziomie w pasku, hamburger ukryty.
+ *
+ * Konto: gość widzi w menu „Zarejestruj się / Zaloguj się”, zalogowany – „Mój panel” i swój adres
+ * (w szufladzie i w pasku na komputerze). Klasę <html class="zalogowany"> stawia public/tryb.js przed
+ * pierwszym malowaniem, adres wpisuje src/scripts/konto.ts (z fmp-stan, bez wołania API).
  */
 import Ikona from './Ikona.astro';
 import { sciezka, t } from '../i18n';
@@ -72,6 +76,10 @@ const naMiejscu = {
         }
       </ul>
     </nav>
+    <a class="naglowek__konto" href={sciezka('panel')} aria-current={strona === 'panel' ? 'page' : undefined} data-konto-uczestnika>
+      <b>{napisy.ogolne.mojPanel}</b>
+      <small data-konto-email></small>
+    </a>
     <a class="jezyk" href={sciezka('en')} hreflang="en" lang="en" aria-label={napisy.ogolne.wersjaAngielska} data-komunikat={napisy.ogolne.enWkrotce}>
       <svg class="flaga" viewBox="0 0 60 30" aria-hidden="true" focusable="false">
         <clipPath id="flaga-a"><path d="M0 0v30h60V0z"></path></clipPath>
@@ -139,6 +147,10 @@ const naMiejscu = {
   <div class="szuflada__stopka" data-konto-goscia>
     <a class="przycisk przycisk--jasny" href={sciezka('rejestracja')}>{napisy.ogolne.zarejestrujSie}</a>
     <a class="szuflada__zaloguj" href={`${sciezka('rejestracja')}#konto`}>{napisy.ogolne.zalogujSie}</a>
+  </div>
+  <div class="szuflada__stopka" data-konto-uczestnika>
+    <a class="przycisk przycisk--jasny" href={sciezka('panel')}>{napisy.ogolne.mojPanel}</a>
+    <span class="szuflada__kto" data-konto-email></span>
   </div>
 </nav>
 <a class="zaslona" href="#" tabindex="-1" aria-hidden="true" data-menu-zamknij></a>

@@ -4,6 +4,13 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { BASE, SITE_URL, TRESCI_DIR } from './src/config';
 import { rehypeBaza } from './src/lib/rehype-baza';
 import { pl } from './src/i18n/pl';
+import { loadEnv } from 'vite';
+
+// Tryb 'live' panelu wymaga adresu wdrożenia Apps Script – bez niego panel nie miałby z kim rozmawiać.
+const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), 'PUBLIC_');
+if (env.PUBLIC_API_TRYB === 'live' && !env.PUBLIC_API_URL) {
+  throw new Error('PUBLIC_API_TRYB=live wymaga PUBLIC_API_URL (adres wdrożenia Apps Script, zmienna repozytorium API_URL).');
+}
 
 export default defineConfig({
   site: SITE_URL,

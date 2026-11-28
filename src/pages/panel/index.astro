@@ -1,0 +1,285 @@
+---
+/**
+ * Panel uczestnika (/panel/): statyczna strona z jednym skryptem (src/scripts/panel.ts), dane tylko
+ * z API (schema/api.md). Bez sesji – przejście do /rejestracja/#konto. Formularze składa build ze
+ * schema/pola.json (src/components/panel/Pole.astro); skrypt wpisuje wartości i waliduje tak samo
+ * jak serwer (src/lib/walidacja.ts).
+ *
+ * Kolejność: nagłówek z adresem i „Wyloguj”, stan w trzech krokach z „Teraz: …”, zgłoszenie udziału,
+ * referaty, propozycja sesji (do terminu), opłata (blankiet), Mój plan, zgody, komunikaty, Moja sesja
+ * (tylko organizator), ustawienia konta. Panel należy do działu Rejestracja (kolor i menu).
+ */
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Pole from '../../components/panel/Pole.astro';
+import '../../styles/blankiet.css';
+import '../../styles/panel.css';
+import { sciezka, t } from '../../i18n';
+import { logowanieNapisy, panelNapisy as P } from '../../i18n/pl';
+import { API_TRYB, EMAIL_KONTAKTOWY, REGISTRATION_FORM_URL } from '../../config';
+import { formularz } from '../../lib/walidacja';
+import { stronaTresci } from '../../data/tresci';
+import { paski } from '../../zdjecia';
+
+const napisy = t();
+const r = napisy.rejestracja;
+const uczestnik = formularz('uczestnik').pola;
+const polaUczestnika = uczestnik.filter((d) => d.id !== 'regulamin');
+const regulaminPole = uczestnik.find((d) => d.id === 'regulamin');
+const faktura = formularz('faktura').pola;
+const dodatki = formularz('dodatki').pola;
+const wystapienie = formularz('wystapienie').pola;
+const propozycja = formularz('propozycja').pola;
+const klauzula = await stronaTresci('klauzula-panel');
+const { Content: Klauzula } = await render(klauzula);
+const regulamin = await stronaTresci('regulamin');
+const { Content: Regulamin } = await render(regulamin);
+const logowanie = `${sciezka('rejestracja')}#konto`;
+const kroki = [
+  { id: 'zgloszenie', nazwa: P.kroki.zgloszenie },
+  { id: 'referaty', nazwa: P.kroki.referat },
+  { id: 'oplata', nazwa: P.kroki.oplata },
+] as const;
+---
+
+<Baza tytul={P.tytul} strona="panel" opis={P.wstep} prywatna>
+  <NaglowekStrony
+    strona="panel"
+    kadr={paski.rejestracja}
+    sciezka={[{ nazwa: napisy.strony.rejestracja, href: sciezka('rejestracja') }, { nazwa: P.tytul }]}
+  />
+  <div class="kontener panel" data-panel data-logowanie={logowanie} data-plan={sciezka('program/moj-plan')}>
+    <p class="komunikat" data-bez-js>{P.bezJs} <a href={logowanie}>{P.doLogowania}</a></p>
+    <p class="panel__ladowanie" role="status" data-ladowanie hidden>{P.ladowanie}</p>
+    <div class="panel__blad" role="alert" data-blad-panelu hidden>
+      <p data-blad-tekst></p>
+      <button type="button" class="przycisk przycisk--obrys" data-ponow>{P.sprobujPonownie}</button>
+    </div>
+
+    <section class="panel__wylaczony" aria-labelledby="wylaczony-tytul" data-wylaczony hidden>
+      <h2 id="wylaczony-tytul">{P.wylaczony.tytul}</h2>
+      <p>{P.wylaczony.tekst}</p>
+      {REGISTRATION_FORM_URL && (
+        <p>
+          <a class="przycisk" href={REGISTRATION_FORM_URL}>{P.wylaczony.formularz}</a>
+        </p>
+      )}
+      <p>
+        {P.wylaczony.kontakt}{' '}
+        {EMAIL_KONTAKTOWY ? <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : P.wylaczony.brakAdresu}
+      </p>
+    </section>
+
+    <div class="panel__tresc" data-tresc hidden>
+      {/* 1. Nagłówek: adres konta i wylogowanie */}
+      <div class="panel__konto">
+        <p>
+          {logowanieNapisy.zalogowanyJako} <b class="panel__email" data-email></b>
+        </p>
+        <button type="button" class="przycisk-tekst" data-wyloguj>{P.wyloguj}</button>
+      </div>
+      {API_TRYB === 'mock' && <p class="probne">{P.atrapa}</p>}
+      <p class="panel__uwaga" data-oszczedny hidden>{P.oszczedny}</p>
+      <p class="panel__uwaga panel__uwaga--ok" data-nowe-konto hidden>{P.nowe}</p>
+
+      {/* 2. Stan w trzech krokach */}
+      <section class="panel-stan" id="stan" aria-labelledby="stan-tytul">
+        <h2 id="stan-tytul" class="sr-only">{P.kroki.etykieta}</h2>
+        <ol class="panel-kroki">
+          {
+            kroki.map((k, i) => (
+              <li class="panel-krok" data-krok={k.id}>
+                <a href={`#${k.id}`}>
+                  <span class="panel-krok__nr" aria-hidden="true">{i + 1}</span>
+                  <span class="panel-krok__nazwa">{k.nazwa}</span>
+                  <span class="panel-krok__stan" data-stan-kroku />
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="panel-teraz" data-teraz>
+          <b>{P.kroki.teraz}</b> <span data-teraz-tekst />
+        </p>
+      </section>
+
+      {/* 3. Zgłoszenie udziału */}
+      <section class="panel-sekcja" id="zgloszenie" aria-labelledby="zgloszenie-tytul" tabindex="-1">
+        <h2 id="zgloszenie-tytul">{P.zgloszenie.tytul}</h2>
+        <p class="panel__uwaga" data-zgloszenie-info role="status"></p>
+        <form class="formularz" data-formularz="zgloszenie" novalidate>
+          <p class="formularz__bledy" role="alert" data-podsumowanie-bledow tabindex="-1"></p>
+          <fieldset class="formularz__grupa">
+            <legend><h3>{P.zgloszenie.grupy.uczestnik}</h3></legend>
+            {polaUczestnika.map((d) => <Pole def={d} prefiks="z-" />)}
+          </fieldset>
+          <fieldset class="formularz__grupa">
+            <legend><h3>{P.zgloszenie.grupy.faktura}</h3></legend>
+            {faktura.map((d) => <Pole def={d} prefiks="z-" />)}
+          </fieldset>
+          <fieldset class="formularz__grupa">
+            <legend><h3>{P.zgloszenie.grupy.dodatki}</h3></legend>
+            {dodatki.map((d) => <Pole def={d} prefiks="z-" />)}
+          </fieldset>
+          <div class="formularz__grupa formularz__prawne">
+            <div class="klauzula">
+              <h3>{P.zgloszenie.klauzula}</h3>
+              <div class="tresc tresc--mala"><Klauzula /></div>
+              <p><a href={sciezka('polityka-prywatnosci')}>{P.zgloszenie.pelnaPolityka}</a></p>
+            </div>
+            <details class="regulamin">
+              <summary>{P.zgloszenie.regulamin}</summary>
+              <div class="tresc tresc--mala"><Regulamin /></div>
+              {regulamin.data.uwaga && <p class="probne">{regulamin.data.uwaga}</p>}
+            </details>
+            {regulaminPole && <Pole def={regulaminPole} prefiks="z-" />}
+          </div>
+          <div class="formularz__przyciski" data-przyciski>
+            <button type="submit" class="przycisk" data-wyslij-zgloszenie>{P.zgloszenie.wyslij}</button>
+            <button type="button" class="przycisk przycisk--obrys" data-zapisz-szkic>{P.zgloszenie.zapisz}</button>
+          </div>
+          <p class="pomocniczy" data-blokada hidden></p>
+        </form>
+      </section>
+
+      {/* 4. Referaty */}
+      <section class="panel-sekcja" id="referaty" aria-labelledby="referaty-tytul" tabindex="-1">
+        <h2 id="referaty-tytul">{P.referaty.tytul}</h2>
+        <p class="panel__uwaga" data-referaty-info role="status"></p>
+        <ul class="lista-referatow" data-lista-referatow></ul>
+        <p class="pomocniczy" data-brak-referatow hidden>{P.referaty.brak}</p>
+        <button type="button" class="przycisk przycisk--obrys" data-dodaj-referat>{P.referaty.dodaj}</button>
+        <form class="formularz formularz--referat" data-formularz="referat" novalidate hidden aria-labelledby="referat-tytul">
+          <h3 id="referat-tytul" tabindex="-1" data-tytul-formularza>{P.referaty.nowy}</h3>
+          <p class="formularz__bledy" role="alert" data-podsumowanie-bledow tabindex="-1"></p>
+          {wystapienie.map((d) => <Pole def={d} prefiks="w-" />)}
+          <div class="formularz__przyciski">
+            <button type="submit" class="przycisk" data-zglos-referat>{P.referaty.zglos}</button>
+            <button type="button" class="przycisk przycisk--obrys" data-zapisz-referat>{P.referaty.zapiszSzkic}</button>
+            <button type="button" class="przycisk-tekst" data-anuluj-referat>{P.referaty.anuluj}</button>
+          </div>
+        </form>
+      </section>
+
+      {/* 5. Propozycja sesji tematycznej */}
+      <section class="panel-sekcja" id="propozycja" aria-labelledby="propozycja-tytul" tabindex="-1">
+        <h2 id="propozycja-tytul">{P.propozycja.tytul}</h2>
+        <p class="pomocniczy" data-propozycja-opis></p>
+        <p class="panel__uwaga" data-propozycja-info role="status"></p>
+        <form class="formularz" data-formularz="propozycja" novalidate>
+          <p class="formularz__bledy" role="alert" data-podsumowanie-bledow tabindex="-1"></p>
+          {propozycja.map((d) => <Pole def={d} prefiks="p-" />)}
+          <div class="formularz__przyciski">
+            <button type="submit" class="przycisk">{P.propozycja.wyslij}</button>
+          </div>
+        </form>
+        <div data-moje-propozycje hidden>
+          <h3>{P.propozycja.moje}</h3>
+          <ul class="lista-prosta" data-lista-propozycji></ul>
+        </div>
+      </section>
+
+      {/* 6. Opłata */}
+      <section class="panel-sekcja" id="oplata" aria-labelledby="oplata-tytul" tabindex="-1">
+        <h2 id="oplata-tytul">{P.oplata.tytul}</h2>
+        <p class="panel__uwaga" role="status" data-oplata-info></p>
+        <p data-oplata-przed>{P.oplata.przed}</p>
+        <div data-oplata hidden>
+          <div class="blankiet" role="group" aria-label={r.przelewEtykieta}>
+            <div class="blankiet__gora">
+              <b>{r.polecenie}</b>
+            </div>
+            <dl class="blankiet__pola">
+              <div class="blankiet__pole">
+                <dt>{r.odbiorca}</dt>
+                <dd data-o="odbiorca"></dd>
+              </div>
+              <div class="blankiet__pole">
+                <dt>{r.rachunek}</dt>
+                <dd class="blankiet__z-przyciskiem">
+                  <span data-o="rachunek"></span>
+                  <button type="button" class="przycisk-kopiuj" data-kopiuj="rachunek" data-co={r.rachunek}>{P.oplata.kopiuj}</button>
+                </dd>
+              </div>
+              <div class="blankiet__pole">
+                <dt>{r.tytul}</dt>
+                <dd class="blankiet__z-przyciskiem">
+                  <span data-o="tytul"></span>
+                  <button type="button" class="przycisk-kopiuj" data-kopiuj="tytul" data-co={r.tytul}>{P.oplata.kopiuj}</button>
+                </dd>
+              </div>
+              <div class="blankiet__pole blankiet__pole--pol">
+                <dt>{r.kwota}</dt>
+                <dd data-o="kwota"></dd>
+                <dd class="blankiet__podpowiedz" data-o="kategoria"></dd>
+              </div>
+              <div class="blankiet__pole blankiet__pole--pol">
+                <dt>{r.termin}</dt>
+                <dd data-o="termin"></dd>
+              </div>
+            </dl>
+          </div>
+          <p class="oplata-stan">
+            <b>{P.oplata.stan}:</b> <span data-o="status"></span>
+          </p>
+        </div>
+      </section>
+
+      {/* 7. Mój plan */}
+      <section class="panel-sekcja" id="plan" aria-labelledby="plan-tytul">
+        <h2 id="plan-tytul">{P.plan.tytul}</h2>
+        <p data-plan-ile>{P.plan.pusty}</p>
+        <p class="pomocniczy">{P.plan.opis}</p>
+        <p><a class="link-mocny" href={sciezka('program/moj-plan')}>{P.plan.link}</a></p>
+      </section>
+
+      {/* 8. Zgody */}
+      <section class="panel-sekcja" id="zgody" aria-labelledby="zgody-tytul">
+        <h2 id="zgody-tytul">{P.zgody.tytul}</h2>
+        <p class="pomocniczy">{P.zgody.opis}</p>
+        <div class="zgody" data-zgody>
+          <label class="przelacznik">
+            <input type="checkbox" role="switch" data-zgoda="lista" aria-describedby="zgoda-lista-pod" />
+            <span class="przelacznik__tor" aria-hidden="true"></span>
+            <span>{P.zgody.lista}</span>
+          </label>
+          <p class="pole__podpowiedz" id="zgoda-lista-pod">{P.zgody.listaPodpowiedz}</p>
+          <label class="przelacznik">
+            <input type="checkbox" role="switch" data-zgoda="komunikaty" />
+            <span class="przelacznik__tor" aria-hidden="true"></span>
+            <span>{P.zgody.komunikaty}</span>
+          </label>
+        </div>
+        <p class="panel__uwaga" role="status" data-zgody-status></p>
+      </section>
+
+      {/* 9. Komunikaty */}
+      <section class="panel-sekcja" id="komunikaty" aria-labelledby="komunikaty-tytul">
+        <h2 id="komunikaty-tytul">{P.komunikaty.tytul}</h2>
+        <p class="panel__uwaga" role="status" data-komunikaty-info></p>
+        <ol class="komunikaty" data-komunikaty></ol>
+        <p class="pomocniczy" data-brak-komunikatow hidden>{P.komunikaty.brak}</p>
+      </section>
+
+      {/* 10. Moja sesja (organizator) */}
+      <section class="panel-sekcja" id="moja-sesja" aria-labelledby="moja-sesja-tytul" data-moja-sesja hidden>
+        <h2 id="moja-sesja-tytul">{P.organizator.tytul}</h2>
+        <p class="panel-sesja__nazwa" data-nazwa-sesji></p>
+        <p class="pomocniczy">{P.organizator.opis}</p>
+        <ol class="sesja-lista" data-wystapienia-sesji></ol>
+        <p class="pomocniczy" data-brak-wystapien hidden>{P.organizator.brak}</p>
+        <p class="panel__uwaga" role="status" data-sesja-status></p>
+      </section>
+
+      {/* Ustawienia konta */}
+      <section class="panel-sekcja" id="ustawienia" aria-labelledby="ustawienia-tytul">
+        <h2 id="ustawienia-tytul">{P.ustawienia}</h2>
+        <p class="pomocniczy">{P.wylogujWszedzieOpis}</p>
+        <button type="button" class="przycisk przycisk--obrys" data-wyloguj-wszedzie>{P.wylogujWszedzie}</button>
+      </section>
+    </div>
+  </div>
+  <script src="../../scripts/panel.ts"></script>
+</Baza>

@@ -2,6 +2,7 @@
 #
 # Uruchamiają ją: push do Web-Core (każda gałąź), workflow_dispatch (ręcznie
 # albo z Web-Tresci po zmianie treści) i nocny cron. Wdrożenie tylko z main.
+# Nocny build odświeża też listę uczestników z backendu: cofnięta zgoda znika najpóźniej po dobie.
 # Zbudowana strona trafia do Pages jako artefakt, nigdy do historii gita.
 #
 # Akcje są przypięte do commitów (SHA), a obok jest numer wersji.
@@ -77,7 +78,22 @@ jobs:
       - name: Konfiguracja CMS (schemat Sveltia)
         run: npm run check:cms
 
+      # Tryb API panelu: zmienne repozytorium (Settings → Variables) API_TRYB = mock | live i API_URL
+      # (adres wdrożenia …/exec, nie sekret). Puste API_TRYB = atrapa (mock) i dane testowe.
+      # W trybie live lista uczestników i terminy przychodzą z backendu (akcja build). Sekret jest
+      # tylko w tym kroku; skrypt nie wypisuje odpowiedzi, a pliki lądują w dane/build/ – poza gitem
+      # i poza dist/. Rozbieżność terminów z wazne-daty przerywa build (src/data/dane-builda.ts).
+      - name: Dane z backendu (akcja build)
+        if: vars.API_TRYB == 'live'
+        env:
+          API_URL: ${{ vars.API_URL }}
+          BUILD_SECRET: ${{ secrets.BUILD_SECRET }}
+        run: node scripts/pobierz-dane.mjs
+
       - name: Build
+        env:
+          PUBLIC_API_TRYB: ${{ vars.API_TRYB }}
+          PUBLIC_API_URL: ${{ vars.API_URL }}
         run: npm run build
 
       # Zdjęcia testowe z makiety nie mają licencji: nie mogą trafić do repozytorium ani na stronę.
@@ -102,6 +118,16 @@ jobs:
 
       - name: Dostępność (pa11y-ci)
         run: npm run test:a11y
+
+      # Panel uczestnika na atrapie API: logowanie kodem, zgłoszenie, konflikt, terminy, organizator.
+      # Build w trybie live nie ma atrapy – wtedy testy przechodzą do backendu testowego (ręcznie).
+      - name: Przeglądarka dla Playwright
+        if: vars.API_TRYB != 'live'
+        run: npx playwright install --with-deps chromium
+
+      - name: Panel (Playwright, atrapa API)
+        if: vars.API_TRYB != 'live'
+        run: npm run test:e2e
 
       - name: Artefakt dla GitHub Pages
         if: github.ref == 'refs/heads/main'

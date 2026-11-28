@@ -4,6 +4,8 @@
  * <body data-dzial> niesie kolor działu (src/styles/tokens.css): linki, grube linie, przyciski
  * i nagłówek podstrony (NaglowekStrony – strony wstawiają go same, przed kontenerem treści).
  * Skrypty tylko z plików (pod CSP script-src 'self'): public/tryb.js w <head> i moduły Astro.
+ * CSP z architektury (makiety/architektura-szczegoly.md); 'unsafe-inline' w style-src tylko dla
+ * atrybutów style z KaTeX-a. Atrapa API (API_TRYB = 'mock') dostaje terminy w <html data-atrapa-terminy>.
  */
 import '../styles/fonty.css';
 import '../styles/tokens.css';
@@ -11,7 +13,9 @@ import '../styles/baza.css';
 import Baner from '../components/Baner.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
-import { BASE, INDEKSOWANIE } from '../config';
+import { API_TRYB, BASE, INDEKSOWANIE } from '../config';
+import { terminyDlaApi } from '../data/dane-builda';
+import { terminy as wazneDaty } from '../data/tresci';
 import { t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
 import { kolorDzialu } from '../nawigacja';
@@ -25,28 +29,52 @@ interface Props {
   pierwszyEkran?: boolean;
   /** Strona zaczyna się nagłówkiem podstrony w kolorze działu (domyślnie każda strona z kluczem). */
   naglowekDzialu?: boolean;
+  /** Strona prywatna (panel): zawsze noindex i bez adresu kanonicznego. */
+  prywatna?: boolean;
+  /** Stary adres: meta refresh pod ten adres (bez skryptu), noindex, kanoniczny = cel. */
+  przekierowanie?: string;
 }
 
-const { tytul, strona, opis, pierwszyEkran = false } = Astro.props;
+const { tytul, strona, opis, pierwszyEkran = false, prywatna = false, przekierowanie } = Astro.props;
 const naglowekDzialu = Astro.props.naglowekDzialu ?? (strona !== null && strona !== '');
 const napisy = t();
 const pelnyTytul = strona === '' ? napisy.meta.nazwaForum : `${tytul} · ${napisy.meta.nazwaKrotka}`;
 // Strona spoza menu (np. 404) nie ma adresu kanonicznego.
-const kanoniczny = strona === null ? null : new URL(Astro.url.pathname, Astro.site);
+const kanoniczny = przekierowanie
+  ? new URL(przekierowanie.split('#')[0]!, Astro.site)
+  : strona === null || prywatna
+    ? null
+    : new URL(Astro.url.pathname, Astro.site);
+const bezIndeksu = !INDEKSOWANIE || prywatna || Boolean(przekierowanie);
 const baza = BASE.endsWith('/') ? BASE : `${BASE}/`;
+
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "connect-src 'self' https://script.google.com https://script.googleusercontent.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+].join('; ');
+
+// Terminy dla atrapy API w kształcie `stan.terminy` z kontraktu (w trybie 'live' poda je backend).
+const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await wazneDaty())) : undefined;
 ---
 
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-atrapa-terminy={terminyAtrapy}>
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={CSP} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pelnyTytul}</title>
     <meta name="description" content={opis ?? napisy.meta.opisDomyslny} />
     <meta name="theme-color" content="#0e1d36" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href={`${baza}favicon.svg`} type="image/svg+xml" />
-    {!INDEKSOWANIE && <meta name="robots" content="noindex, nofollow" />}
+    {przekierowanie && <meta http-equiv="refresh" content={`0; url=${przekierowanie}`} />}
+    {bezIndeksu && <meta name="robots" content="noindex, nofollow" />}
     {kanoniczny && <link rel="canonical" href={kanoniczny} />}
     <script is:inline src={`${baza}tryb.js`}></script>
   </head>

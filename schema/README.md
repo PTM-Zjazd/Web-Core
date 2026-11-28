@@ -1,15 +1,18 @@
 # Schemat pól formularzy (`pola.json`)
 
-Jeden plik opisuje każde pole, które zbieramy od uczestników. Z niego powstaną formularz, walidacja,
-kolumny Arkusza i eksporty. Dzięki temu pole dodaje się lub zmienia w jednym miejscu, a nie w czterech.
+Jeden plik opisuje każde pole, które zbieramy od uczestników. Z niego powstają formularze panelu,
+walidacja (ta sama w przeglądarce i w Apps Script), kolumny Arkusza i eksporty. Dzięki temu pole
+dodaje się lub zmienia w jednym miejscu, a nie w czterech.
 
-Generatora jeszcze nie ma. Ten plik ustala format, a kolejne etapy będą z niego czytać.
+Kontrakt API panelu (akcje, kody błędów, kształt odpowiedzi) jest w `api.md` – kopia
+`makiety/kontrakt-api-etap-2.md`; zmiany tylko po uzgodnieniu, propozycje w raportach etapów.
 
 ## Format
 
 ```json
 {
-  "wersja": 1,
+  "wersja": 2,
+  "latex": { ... dozwolone komendy LaTeX-a ... },
   "formularze": {
     "<id formularza>": {
       "etykieta": "Nazwa formularza",
@@ -26,7 +29,13 @@ Pola jednego pola:
 |---|---|
 | `id` | Stały identyfikator (małe litery, bez polskich znaków). Nie zmieniamy go po starcie rejestracji, bo wiąże dane w Arkuszu. |
 | `etykieta` | Napis przy polu w formularzu. |
-| `typ` | `tekst`, `email`, `wybor`, `zgoda`, `tekst-dlugi` (lista rozszerzalna). |
+| `typ` | `tekst`, `tekst-dlugi`, `email`, `wybor` (jedna z `opcje`), `wybor-wiele`, `zgoda` (musi być zaznaczona, jeśli wymagana), `tak-nie`, `liczba`, `data`, `nip`, `msc` (kody MSC 2020, co najmniej jeden pełny), `msc-dzial` (dwie cyfry), `latex` (abstrakt z wzorami), `osoby` (lista osób z kolejnością), `sesja` (identyfikator z `sesje_lista`). |
+| `opcje` | Dla `wybor` i `wybor-wiele`: `[{wartosc, etykieta}]`. |
+| `warunek` | Pole widoczne i sprawdzane tylko, gdy inne pole spełnia warunek: `{pole, rowne}`, `{pole, jedenZ: [...]}` albo `{pole, niepuste: true}` (np. dane do faktury). |
+| `edytuje` | Kto zmienia wartość: `uczestnik` (domyślnie), `komitet` (w panelu tylko do odczytu, np. e-mail konta) albo `wszyscy`. |
+| `min`, `maks` | Dla `osoby`: liczba osób; dla `liczba`: zakres. |
+| `kolejnosc`, `zEmailem` | Dla `osoby`: przyciski „Wyżej / Niżej” i pole e-mail przy każdej osobie (np. organizatorzy sesji). |
+| `autouzupelnianie` | Wartość atrybutu `autocomplete` w formularzu. |
 | `wymagane` | Czy pole musi być wypełnione. |
 | `maksDlugosc` | Limit znaków, sprawdzany w przeglądarce i w Apps Script. |
 | `podpowiedz` | Opcjonalny tekst pomocniczy pod polem. |
@@ -36,10 +45,11 @@ Pola jednego pola:
 
 ## Co z niego powstanie
 
-1. **Formularz w panelu** (`Web-Core`, Astro): komponent czyta `pola.json` przy budowie i rysuje pola
-   w podanej kolejności, z etykietą, podpowiedzią i atrybutami `required` i `maxlength`.
-2. **Walidacja**: te same reguły dwa razy. W przeglądarce dla wygody, w Apps Script dla bezpieczeństwa,
-   bo tylko walidacja na serwerze jest wiążąca.
+1. **Formularz w panelu** (`Web-Core`, Astro): `src/components/panel/Pole.astro` czyta `pola.json`
+   przy budowie i rysuje pola w podanej kolejności, z etykietą, podpowiedzią, warunkami widoczności,
+   licznikiem znaków i miejscem na błąd powiązanym z polem (`aria-describedby`).
+2. **Walidacja**: te same reguły dwa razy – `src/lib/walidacja.ts` w przeglądarce (dla wygody)
+   i `Walidacja.js` w Apps Script (wiążąca). Komunikaty błędów są te same.
 3. **Kolumny Arkusza**: Apps Script tworzy lub sprawdza nagłówki karty `arkusz` według `kolumna`.
    Kolejność kolumn = kolejność pól. Nowe pole dopisujemy na końcu, żeby nie przesuwać danych.
 4. **Eksporty**: każdy eksport (np. lista uczestników, identyfikatory, faktury) bierze tylko pola,
@@ -50,14 +60,20 @@ Pola jednego pola:
 - Zbieramy minimum (zob. koncepcja, „Dane, pola formularzy i RODO”). Nowe pole wymaga uzasadnienia celu.
 - Bez danych szczególnych kategorii (zdrowie, dieta religijna) i bez PESEL, telefonu, adresu domowego.
 - W tym pliku są tylko definicje pól, nigdy dane uczestników ani przykładowe wartości.
-- Po zmianie tutaj uruchom w `Web-Backend`: `npm run sync-pola` i wypchnij backend (zob. jego README).
+- Po zmianie tutaj podnieś `wersja`, gdy zmienia się znaczenie danych, i uruchom w `Web-Backend`:
+  `npm run sync-pola -- --galaz <gałąź>`, potem wypchnij backend (zob. jego README). Panel wysyła
+  `wersja` z każdym żądaniem; backend z inną wersją odpowiada `stara_wersja` („odśwież stronę”).
 
 # Schemat migawki „Publikacja” (`publikacja.schema.json`)
 
-Kontrakt między backendem (Apps Script) a stroną: jedna migawka JSON z programem, salami,
-sesjami, wydarzeniami i publiczną listą uczestników (tylko osoby ze zgodą). Strona pobiera ją przy
-buildzie z `API_URL?akcja=publikacja`. Dopóki `API_URL` jest puste, strona generuje dane testowe
-o tym samym kształcie.
+Kształt programu, którego używa strona: jedna migawka JSON z programem, salami, sesjami,
+wydarzeniami i publiczną listą uczestników (tylko osoby ze zgodą). Na razie strona generuje ją
+z danych testowych przy każdym buildzie.
+
+Etap 2: backend oddaje program w akcji `build` (z `BUILD_SECRET`) w innym kształcie – wiersze zakładki
+Publikacja. `scripts/pobierz-dane.mjs` zapisuje je do `dane/build/publikacja.json` (poza gitem), ale
+strona czyta stamtąd tylko listę uczestników i terminy; ujednolicenie kształtu programu to propozycja
+zmiany kontraktu z raportu etapu 2.
 
 - Źródło prawdy: `src/data/publikacja.ts` (zod). Plik `publikacja.schema.json` jest z niego
   generowany (`npm run dane-testowe`) i służy backendowi do sprawdzania wyniku. Nie edytujemy go ręcznie.

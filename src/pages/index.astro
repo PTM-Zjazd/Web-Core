@@ -97,12 +97,17 @@ const opisNast = nast ? `${nast.etykietaBezRoku} – ${nast.opis.charAt(0).toLoc
       <p class="pierwszy-ekran__miasto">{g.miastoRok}</p>
       {
         nast && opisNast && (
-          <p class="pierwszy-ekran__termin">
+          <p class="pierwszy-ekran__termin" data-najblizszy-termin>
             {`${g.najblizszyTermin}: `}
             {nast.href ? <a href={nast.href}>{opisNast}</a> : <strong>{opisNast}</strong>}
           </p>
         )
       }
+      {/* Zalogowany z zapisanym stanem: następny krok z panelu (src/scripts/konto.ts, tekst przez textContent). */}
+      <p class="pierwszy-ekran__termin" data-nastepny-krok>
+        {`${g.twojNastepnyKrok}: `}
+        <a href={sciezka('panel')} data-panel={sciezka('panel')} data-nastepny-krok-link>{napisy.ogolne.mojPanel}</a>
+      </p>
     </div>
   </section>
 

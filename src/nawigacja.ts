@@ -14,6 +14,8 @@ export const STRONA_NA_MIEJSCU: KluczStrony = 'pobyt/na-miejscu';
 /** Dział strony: pierwszy człon adresu. Strony spoza menu (np. polityka prywatności) nie mają działu. */
 export function dzialStrony(strona: KluczStrony | null): KluczDzialu | null {
   if (strona === null) return null;
+  // Panel uczestnika ma krótki adres /panel/, ale należy do Rejestracji (kolor i pozycja w menu).
+  if (strona === 'panel') return 'rejestracja';
   const pierwszy = strona.split('/')[0] ?? '';
   return (dzialy as string[]).includes(pierwszy) ? (pierwszy as KluczDzialu) : null;
 }

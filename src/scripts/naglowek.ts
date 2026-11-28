@@ -4,6 +4,8 @@
  * Bez JavaScriptu menu otwiera się przez :target (#menu), a nagłówek jest zawsze nieprzezroczysty.
  */
 import { dzisWarszawa } from './wspolne';
+// Stan zalogowania w menu i na stronie głównej (plik osobny, żeby było go łatwo znaleźć).
+import './konto';
 
 const KLUCZ_TRYBU = 'fmp11-tryb';
 const root = document.documentElement;

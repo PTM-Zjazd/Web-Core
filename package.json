@@ -16,7 +16,8 @@
     "test:links": "node scripts/linki.mjs",
     "astro": "astro",
     "dane-testowe": "node scripts/dane-testowe/zapisz.ts",
-    "zdjecia-testowe": "node scripts/zdjecia-testowe.mjs"
+    "zdjecia-testowe": "node scripts/zdjecia-testowe.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "ajv": "^8.20.0",
     "pa11y-ci": "^5.0.0",

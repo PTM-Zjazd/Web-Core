@@ -1,7 +1,8 @@
 ---
 /**
  * Rejestracja (wariant D) – jedna strona:
- * - Konto uczestnika (#konto): e-mail → 6-cyfrowy kod → „Zalogowano jako…” ze stanem zgłoszenia.
+ * - Konto uczestnika (#konto): e-mail → 6-cyfrowy kod (kod_wyslij, kod_sprawdz) → /panel/. To samo
+ *   logowanie zakłada konto. Zalogowany widzi „Zalogowano jako…” i link do panelu.
  *   Na razie tylko interfejs: nic nie jest wysyłane ani zapisywane. Bez JavaScriptu formularz jest
  *   ukryty, żeby e-mail nigdy nie trafił do adresu strony.
  * - Zgłoszenie sesji tematycznej (#zgloszenie-sesji) – widoczne do terminu „sesje”.
@@ -15,12 +16,16 @@
  */
 import Baza from '../../layouts/Baza.astro';
 import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import '../../styles/blankiet.css';
 import '../../styles/rejestracja.css';
-import { t } from '../../i18n';
+import { sciezka, t } from '../../i18n';
+import { logowanieNapisy as l } from '../../i18n/pl';
+import { API_TRYB } from '../../config';
 import { oplaty, termin, terminy } from '../../data/tresci';
 
 const napisy = t();
 const r = napisy.rejestracja;
+const atrapa = API_TRYB === 'mock';
 const lista = await terminy();
 const doRejestracji = lista.filter((x) => x.rejestracja);
 const o = await oplaty();
@@ -58,44 +63,71 @@ const zwrotTekst = r.zwrotCzytnik.replace(
     data-za={napisy.os.za}
   >
     <div class="rejestracja__lewa">
-    <aside class="konto" aria-labelledby="konto" id="konto-panel" data-konto data-otwarcie={otwarcie.data} data-zalogowano={r.zalogowano}>
+    <aside class="konto" aria-labelledby="konto" id="konto-panel" data-konto data-panel={sciezka('panel')}>
       <h2 id="konto">{r.konto}</h2>
       <p class="pomocniczy">{r.kontoOpis}</p>
       <p class="komunikat" data-bez-js>{r.bezJs}</p>
+      <p class="konto__info" role="status" data-status></p>
       <form class="konto__formularz" data-krok="email" novalidate hidden>
         <div class="pole">
           <label for="email">{r.email}</label>
-          <input id="email" name="email" type="email" required autocomplete="email" placeholder={r.emailPrzyklad} />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            maxlength="254"
+            autocomplete="email"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder={r.emailPrzyklad}
+            aria-describedby="email-blad"
+          />
         </div>
-        <p class="konto__blad" role="alert" data-blad></p>
+        {/* Pułapka na boty: niewidoczna i poza kolejnością Tab; wypełniona – kod nie wychodzi. */}
+        <div class="pulapka" aria-hidden="true">
+          <label for="strona-www">{l.pulapka}</label>
+          <input id="strona-www" name="strona_www" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="konto__blad" id="email-blad" role="alert" data-blad></p>
         <button type="submit" class="przycisk">{r.wyslijKod}</button>
       </form>
       <form class="konto__formularz" data-krok="kod" novalidate hidden>
-        <p class="konto__ok">
-          {r.kodWyslany} <span data-adres></span>
-          {r.kodWyslanyPodglad}
+        <p class="konto__ok" id="kod-info">
+          {l.kodWyslany}
+          <span class="konto__adres" data-adres></span>
         </p>
         <div class="pole">
-          <label for="kod">{r.kod}</label>
-          <input id="kod" name="kod" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="000000" class="konto__kod" />
+          <label for="kod">{l.kod}</label>
+          <input
+            id="kod"
+            name="kod"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            autocomplete="one-time-code"
+            placeholder="000000"
+            class="konto__kod"
+            aria-describedby="kod-info kod-blad"
+          />
         </div>
-        <p class="konto__blad" role="alert" data-blad data-tresc-bledu={r.kodBledny}></p>
-        <button type="submit" class="przycisk">{r.potwierdz}</button>
-        <p class="pomocniczy konto__uwaga">{r.kodPodglad}</p>
+        <p class="konto__blad" id="kod-blad" role="alert" data-blad></p>
+        <button type="submit" class="przycisk">{l.zaloguj}</button>
+        <div class="konto__dalej">
+          <button type="button" class="przycisk-tekst" data-ponownie disabled>{l.wyslijPonownie}</button>
+          <button type="button" class="przycisk-tekst" data-inny-adres>{l.innyAdres}</button>
+        </div>
       </form>
       <div class="konto__formularz" data-gotowe hidden>
-        <p class="konto__ok" tabindex="-1" data-kto>{r.zalogowanoJako}</p>
-        <dl class="dane">
-          <dt>{r.stanZgloszenie}</dt>
-          <dd data-stan data-niewyslane={r.niewyslane} data-od={`${r.niewyslane} – ${r.zgloszeniaOd} ${otwarcie.etykieta}`}>{r.niewyslane}</dd>
-          <dt>{r.stanReferat}</dt>
-          <dd>{r.niedodany}</dd>
-          <dt>{r.stanOplata}</dt>
-          <dd>–</dd>
-        </dl>
-        <button type="button" class="przycisk" data-komunikat={r.panelWkrotce}>{r.przejdzDoPanelu}</button>
+        <p class="konto__ok">
+          {l.zalogowanyJako}
+          <span class="konto__adres" data-konto-email></span>
+        </p>
+        <p class="konto__krok" data-krok-teraz hidden><b>{l.teraz}</b> <span></span></p>
+        <a class="przycisk" href={sciezka('panel')}>{r.przejdzDoPanelu}</a>
       </div>
-      <p class="probne">{r.podglad}</p>
+      {atrapa && <p class="probne">{l.atrapa}</p>}
     </aside>
 
       <section id="zgloszenie-sesji" aria-labelledby="zgloszenie-sesji-tytul" data-do={sesje.data} hidden={sesje.minal}>

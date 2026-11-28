@@ -23,7 +23,9 @@ import { generujPublikacje, przypadkiBrzegowe } from './dane-testowe/generator.t
 const DIST = 'dist';
 const HOST = '127.0.0.1';
 const PORT = 4329;
-const POMIJANE = ['admin'];
+// admin – gotowa aplikacja Sveltia; logowanie – samo przekierowanie (meta refresh) do Rejestracji;
+// panel – bez sesji odsyła do logowania, więc sprawdzamy go niżej po zalogowaniu (atrapa API).
+const POMIJANE = ['admin', 'logowanie', 'panel'];
 
 if (!existsSync(DIST)) {
   console.error('Brak katalogu dist/. Najpierw uruchom: npm run build');
@@ -105,12 +107,68 @@ const wpis = (s, dopisek = '', viewport = undefined) =>
     ? { url: adres(s) + dopisek, ...(KARUZELE(s) && { levelCapWhenNeedsReview: 'warning' }), ...(viewport && { viewport }) }
     : adres(s) + dopisek;
 const jest = (s) => sciezki.includes(s);
-const adresy = [
+// Panel uczestnika i logowanie kodem – tylko przy atrapie API (tryb 'mock'; kod zawsze 123456).
+// pa11y loguje się akcjami w formularzu Rejestracji i sprawdza stronę, na której skończy (panel).
+// ?teraz= ustala dzień (przed otwarciem rejestracji), ?tryb=dark przechodzi z logowania do panelu.
+const atrapa = readFileSync(join(DIST, 'rejestracja', 'index.html'), 'utf8').includes('data-atrapa-terminy');
+const panel = `${baza}/panel/`;
+const wyslijKod = (email) => [
+  `set field #email to ${email}`,
+  'click element form[data-krok="email"] button[type="submit"]',
+  'wait for element #kod to be visible',
+];
+const zaloguj = (email) => [
+  ...wyslijKod(email),
+  'set field #kod to 123456',
+  'click element form[data-krok="kod"] button[type="submit"]',
+  `wait for path to be ${panel}`,
+  'wait for element [data-tresc] to be visible',
+];
+// `opis` przechodzi z logowania do adresu panelu (?opis=…), żeby wyniki dało się odróżnić.
+const logowanie = (opis, email, dalej = [], { tryb = '', viewport } = {}) => ({
+  url: `${adres('rejestracja/')}?teraz=2026-12-15&opis=${opis}${tryb ? `&tryb=${tryb}` : ''}`,
+  actions: [...zaloguj(email), ...dalej],
+  ...(viewport && { viewport }),
+});
+const PANEL = atrapa
+  ? [
+      // Rejestracja: kod wysłany i zły kod (błąd przy polu).
+      {
+        url: `${adres('rejestracja/')}?teraz=2026-12-15#kod`,
+        actions: [
+          ...wyslijKod('uczestnik.testowy.1@example.org'),
+          'set field #kod to 111111',
+          'click element form[data-krok="kod"] button[type="submit"]',
+          'wait for element #kod[aria-invalid="true"] to be visible',
+        ],
+      },
+      logowanie('panel', 'uczestnik.testowy.1@example.org'),
+      logowanie('panel-ciemny', 'uczestnik.testowy.1@example.org', [], { tryb: 'dark' }),
+      logowanie('panel-nowe-konto', 'uczestnik.testowy.40@example.org', [], { viewport: TELEFON }),
+      // Organizator: Moja sesja i otwarty formularz referatu z podglądem LaTeX-a.
+      logowanie('panel-organizator', 'organizator.testowy.1@example.org', [
+        'wait for element #moja-sesja .sesja-wystapienie to be visible',
+        'click element [data-dodaj-referat]',
+        'set field #w-abstrakt_tex to Niech $f(x)=x^2$. $$\int_0^1 f = \tfrac13$$',
+        'wait for element [data-podglad-tresc] .katex to be visible',
+      ]),
+      logowanie('panel-organizator-ciemny', 'organizator.testowy.1@example.org', ['wait for element #moja-sesja .sesja-wystapienie to be visible'], {
+        tryb: 'dark',
+        viewport: TELEFON,
+      }),
+    ]
+  : [];
+
+// A11Y_TYLKO=panel npm run test:a11y – tylko adresy pasujące do wyrażenia (szybkie sprawdzenie).
+const filtr = process.env.A11Y_TYLKO ? new RegExp(process.env.A11Y_TYLKO) : null;
+const wszystkie = [
   ...wybrane.sort().map((s) => wpis(s)),
   ...CIEMNE.filter(jest).map((s) => wpis(s, '?tryb=dark')),
   ...WASKIE.filter(jest).map((s) => wpis(s, '#360', TELEFON)),
   ...WASKIE.filter(jest).map((s) => wpis(s, '?tryb=dark#360', TELEFON)),
+  ...PANEL,
 ];
+const adresy = filtr ? wszystkie.filter((a) => filtr.test(typeof a === 'string' ? a : a.url)) : wszystkie;
 
 const konfiguracja = {
   defaults: {
@@ -141,7 +199,10 @@ const require = createRequire(import.meta.url);
 const pakiet = require.resolve('pa11y-ci/package.json');
 const bin = join(dirname(pakiet), JSON.parse(readFileSync(pakiet, 'utf8')).bin['pa11y-ci']);
 
-console.log(`pa11y-ci: ${adresy.length} adresów (z ${sciezki.length} stron; wystąpienia i sesje na próbce, wybrane także w trybie ciemnym)`);
+console.log(
+  `pa11y-ci: ${adresy.length} adresów (z ${sciezki.length} stron; wystąpienia i sesje na próbce, wybrane także w trybie ciemnym` +
+    `${PANEL.length ? `; panel po zalogowaniu na atrapie: ${PANEL.length}` : ''})`,
+);
 // Serwer działa w tym procesie, więc pa11y-ci uruchamiamy asynchronicznie
 // (spawnSync zablokowałby serwer i test by się zawiesił).
 const serwer = await preview({ logLevel: 'warn', server: { host: HOST, port: PORT } });

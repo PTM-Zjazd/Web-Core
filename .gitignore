@@ -23,3 +23,7 @@ lychee/
 .DS_Store
 Thumbs.db
 *.log
+
+# --- Testy Playwright ---
+test-results/
+playwright-report/
