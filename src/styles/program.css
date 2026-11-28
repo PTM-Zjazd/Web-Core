@@ -212,7 +212,12 @@ a.kal__wpis:hover b {
     overflow: visible;
   }
 
+  /* Wspólny wiersz tytułów (subgrid): gdy nazwa dnia zawija się w jednej kolumnie, wszystkie
+     kalendarze zaczynają się na tej samej wysokości i zgadzają z osią godzin. */
   .dzien {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
     padding: 0;
   }
 
