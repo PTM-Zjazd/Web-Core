@@ -14,6 +14,9 @@ exclude = [
   '^https?://(localhost|127\.0\.0\.1)',
   # zbMATH (klasyfikacja MSC) odpowiada automatom 403, w przeglądarce działa.
   '^https://zbmath\.org/',
+  # TYMCZASOWO (od 2026-11-28): serwis PTM odpowiada 503 i blokuje CI oraz wdrożenie.
+  # Usunąć, gdy https://www.ptm.org.pl/ znowu działa.
+  '^https://(www\.)?ptm\.org\.pl/',
 ]
 
 max_retries = 3
