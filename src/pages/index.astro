@@ -1,5 +1,256 @@
 ---
-import Zaslepka from '../layouts/Zaslepka.astro';
+/**
+ * Strona główna: hero z licznikiem dni, najbliższy termin, 3 aktualności, Program naukowy,
+ * wykłady plenarne, laureaci, ważne daty, kontakt.
+ */
+import Baza from '../layouts/Baza.astro';
+import Ikona from '../components/Ikona.astro';
+import Ksztalty from '../components/motywy/Ksztalty.astro';
+import { panoramaGlowna } from '../components/motywy/rysunki';
+import Sinusoidy from '../components/motywy/Sinusoidy.astro';
+import KartaAktualnosci from '../components/tresci/KartaAktualnosci.astro';
+import KartaPrelegenta from '../components/tresci/KartaPrelegenta.astro';
+import ListaTerminow from '../components/tresci/ListaTerminow.astro';
+import '../styles/glowna.css';
+import { EMAIL_KONTAKTOWY, FAZA, MIEJSCE_OBRAD, TERMIN_FORUM } from '../config';
+import { sciezka, t } from '../i18n';
+import { dataPelna, dniDo, zakresDat } from '../lib/czas';
+import { forma } from '../lib/odmiana';
+import { przyciskFazy } from '../lib/przyciskFazy';
+import { aktualnosci, prelegenci, terminy } from '../data/tresci';
+import { publikacja } from '../data/zrodlo';
+import { zdjecie } from '../zdjecia';
+
+const napisy = t();
+const p = await publikacja();
+const wystapienie = (id: string | undefined) => (id ? p.wystapienia.find((w) => w.id === id) : undefined);
+
+const dni = dniDo(TERMIN_FORUM.od);
+const dniDoKonca = dniDo(TERMIN_FORUM.do);
+const stanLicznika = dni > 0 ? 'przed' : dniDoKonca >= 0 ? 'trwa' : 'po';
+const wpisy = (await aktualnosci()).slice(0, 3);
+const plenarni = await prelegenci('plenarny');
+const laureaci = await prelegenci('laureat');
+const listaTerminow = await terminy();
+const najblizszy = listaTerminow.find((tm) => !tm.minal);
+const glowny = przyciskFazy();
+const drugi = FAZA === 4 ? { etykieta: napisy.faza[1], href: sciezka('rejestracja/wazne-daty') } : { etykieta: napisy.strony['program/harmonogram'], href: sciezka('program/harmonogram') };
+const zdjecieGdanska = zdjecie('gdansk-motlawa');
+const kafelki = [
+  { klucz: 'harmonogram', ikona: 'kalendarz', href: sciezka('program/harmonogram') },
+  { klucz: 'wystapienia', ikona: 'lista', href: sciezka('program/wystapienia') },
+  { klucz: 'ksiega', ikona: 'plik', href: sciezka('program/ksiega') },
+] as const;
 ---
 
-<Zaslepka strona="" />
+<Baza tytul={napisy.strony['']} strona="">
+  <section class="ciemne hero" aria-labelledby="tytul-strony">
+    <div class="kontener hero__uklad">
+      <div class="hero__tekst">
+        <p class="etykieta hero__nadtytul">{napisy.glowna.nadTytulem}</p>
+        <h1 id="tytul-strony" class="hero__tytul">
+          11. Forum<br />Matematyków<br />Polskich
+        </h1>
+        <ul class="hero__meta">
+          <li>
+            <Ikona nazwa="kalendarz" rozmiar={22} />
+            <span>
+              {zakresDat(TERMIN_FORUM.od, TERMIN_FORUM.do)}
+              {TERMIN_FORUM.testowy && <span class="hero__testowy"> {napisy.glowna.terminTestowy}</span>} · {napisy.meta.miasto}
+            </span>
+          </li>
+          <li>
+            <Ikona nazwa="pinezka" rozmiar={22} />
+            <span>{MIEJSCE_OBRAD || napisy.glowna.miejsceZaslepka}</span>
+          </li>
+        </ul>
+        <div class="hero__akcje">
+          <p
+            class="licznik"
+            data-licznik
+            data-od={TERMIN_FORUM.od}
+            data-do={TERMIN_FORUM.do}
+            data-formy={napisy.glowna.dniDoForum.join('|')}
+            data-trwa={napisy.glowna.forumTrwa}
+            data-minelo={napisy.glowna.forumMinelo}
+          >
+            {
+              stanLicznika === 'przed' ? (
+                <>
+                  <span class="licznik__liczba" data-licznik-liczba>
+                    {dni}
+                  </span>
+                  <span class="licznik__opis" data-licznik-opis>
+                    {forma(dni, napisy.glowna.dniDoForum)}
+                  </span>
+                </>
+              ) : (
+                <span class="licznik__opis" data-licznik-opis>
+                  {stanLicznika === 'trwa' ? napisy.glowna.forumTrwa : napisy.glowna.forumMinelo}
+                </span>
+              )
+            }
+          </p>
+          <div class="hero__przyciski">
+            <a class="przycisk przycisk--akcent" href={glowny.href}>
+              {glowny.etykieta}
+              <Ikona nazwa="strzalka" />
+            </a>
+            <a class="przycisk przycisk--obrys-ciemne" href={drugi.href}>{drugi.etykieta}</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero__rysunek">
+        <svg class="motyw panorama" viewBox="0 0 560 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <Ksztalty ksztalty={panoramaGlowna()} />
+        </svg>
+      </div>
+    </div>
+    <Sinusoidy class="hero__fale" liczba={4} />
+  </section>
+
+  {
+    najblizszy && (
+      <section class="najblizszy" aria-labelledby="najblizszy-tytul">
+        <div class="kontener najblizszy__wnetrze">
+          <h2 id="najblizszy-tytul" class="etykieta najblizszy__etykieta">
+            {napisy.glowna.najblizszyTermin}
+          </h2>
+          <p class="najblizszy__tekst">
+            {najblizszy.etykieta} – <time datetime={najblizszy.data}>{dataPelna(najblizszy.data)}</time>
+          </p>
+          {najblizszy.href && (
+            <a class="link-strzalka najblizszy__link" href={najblizszy.href}>
+              {napisy.glowna.szczegoly}
+              <span class="sr-only">: {najblizszy.etykieta}</span>
+              <Ikona nazwa="strzalka" />
+            </a>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="sekcja" aria-labelledby="aktualnosci-tytul">
+    <div class="kontener">
+      <div class="sekcja__naglowek">
+        <h2 id="aktualnosci-tytul">{napisy.strony.aktualnosci}</h2>
+        <a class="link-strzalka" href={sciezka('aktualnosci')}>
+          {napisy.glowna.wszystkieAktualnosci}
+          <Ikona nazwa="strzalka" />
+        </a>
+      </div>
+      {
+        wpisy.length > 0 ? (
+          <ul class="siatka-aktualnosci">
+            {wpisy.map((w) => (
+              <li>
+                <KartaAktualnosci wpis={w} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="pomocniczy">{napisy.aktualnosci.brak}</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--jasna" aria-labelledby="program-tytul">
+    <div class="kontener">
+      <h2 id="program-tytul" class="sekcja__tytul">{napisy.glowna.programNaukowy}</h2>
+      <ul class="kafelki">
+        {
+          kafelki.map((k) => (
+            <li class="kafelek">
+              <Ikona nazwa={k.ikona} rozmiar={28} class="kafelek__ikona" />
+              <h3 class="kafelek__tytul">
+                <a href={k.href}>{napisy.glowna.kafelki[k.klucz].tytul}</a>
+              </h3>
+              <p class="kafelek__opis">{napisy.glowna.kafelki[k.klucz].opis}</p>
+              <span class="kafelek__akcja" aria-hidden="true">
+                {napisy.glowna.kafelki[k.klucz].akcja}
+                <Ikona nazwa="strzalka" />
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    plenarni.length > 0 && (
+      <section class="sekcja" aria-labelledby="plenarne-tytul">
+        <div class="kontener">
+          <div class="sekcja__naglowek">
+            <h2 id="plenarne-tytul">{napisy.strony['program/plenarne']}</h2>
+            <a class="link-strzalka" href={sciezka('program/plenarne')}>
+              {napisy.glowna.wszystkiePlenarne}
+              <Ikona nazwa="strzalka" />
+            </a>
+          </div>
+          <ul class="siatka-prelegentow">
+            {plenarni.map((pr) => (
+              <li>
+                <KartaPrelegenta prelegent={pr} wystapienie={wystapienie(pr.data.wystapienie)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    laureaci.length > 0 && (
+      <section class="sekcja ciemne laureaci" aria-labelledby="laureaci-tytul">
+        <div class="kontener">
+          <h2 id="laureaci-tytul" class="sekcja__tytul">
+            {napisy.glowna.laureaci}
+          </h2>
+          <ul class="siatka-laureatow">
+            {laureaci.map((pr) => (
+              <li>
+                <KartaPrelegenta prelegent={pr} wystapienie={wystapienie(pr.data.wystapienie)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="sekcja" id="wazne-daty" aria-labelledby="daty-tytul">
+    <div class="kontener sekcja--dwie">
+      <div>
+        <h2 id="daty-tytul" class="sekcja__tytul">{napisy.glowna.wazneDaty}</h2>
+        <ListaTerminow terminy={listaTerminow} />
+      </div>
+      <section class="kontakt" aria-labelledby="kontakt-tytul">
+        <h2 id="kontakt-tytul" class="sekcja__tytul">{napisy.glowna.kontakt}</h2>
+        {
+          EMAIL_KONTAKTOWY ? (
+            <p>
+              {napisy.glowna.piszNa}{' '}
+              <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a>
+            </p>
+          ) : (
+            <p>{napisy.glowna.emailWkrotce}</p>
+          )
+        }
+        <a class="link-strzalka" href={sciezka('faq')}>
+          {napisy.glowna.faq}
+          <Ikona nazwa="strzalka" />
+        </a>
+        <figure class="kontakt__zdjecie">
+          <p class="zaslepka-zdjecia kontakt__zaslepka">[{napisy.zdjecie.zaslepka}: {zdjecieGdanska.opis}]</p>
+          <figcaption class="pomocniczy">
+            {zdjecieGdanska.opis} · {zdjecieGdanska.autor ? `${napisy.stopka.fot} ${zdjecieGdanska.autor}` : napisy.stopka.zdjecieNiewybrane}
+          </figcaption>
+        </figure>
+      </section>
+    </div>
+  </section>
+  <script src="../scripts/licznik.ts"></script>
+</Baza>

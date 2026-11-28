@@ -77,6 +77,10 @@ const prelegenci = defineCollection({
       tytulWykladu: opcjonalne(z.string()),
       stronaDomowa: opcjonalne(z.url()),
       zdjecie: opcjonalne(image()),
+      /** Autor zdjęcia (podpis i lista „Zdjęcia i ilustracje” w stopce). */
+      zdjecieAutor: opcjonalne(z.string()),
+      /** Identyfikator wystąpienia w programie (np. p1, l2) – link do strony wykładu. */
+      wystapienie: opcjonalne(z.string().regex(/^[a-z0-9][a-z0-9-]*$/)),
       kolejnosc: z.number().int().default(0),
     }),
 });

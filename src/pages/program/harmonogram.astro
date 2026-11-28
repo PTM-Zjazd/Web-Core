@@ -1,5 +1,227 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/**
+ * Harmonogram – cały program w HTML (działa bez JavaScriptu). Skrypt tylko filtruje:
+ * dzień, sala, sesja lub dział MSC, typ, wyszukiwanie i zakres godzin (z mapy tygodnia).
+ * Stan filtrów w adresie: ?dzien=2027-09-06&sala=aula&sesja=s01&msc=35&typ=referat&q=…&od=10:30&do=12:10
+ */
+import Baza from '../../layouts/Baza.astro';
+import Ikona from '../../components/Ikona.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import KartaWystapienia from '../../components/program/KartaWystapienia.astro';
+import PrzelacznikWidoku from '../../components/program/PrzelacznikWidoku.astro';
+import '../../styles/program.css';
+import { TERMIN_FORUM } from '../../config';
+import { sciezka, t } from '../../i18n';
+import { dataKrotko, dzienTygodnia, nazwaDnia, zakresDat, zakresGodzin, godzina } from '../../lib/czas';
+import { typyWystapien, type Wystapienie } from '../../data/publikacja';
+import { dzialMsc, nazwaDzialuMsc } from '../../data/msc';
+import { publikacja } from '../../data/zrodlo';
+import { indeks, wierszeDnia } from '../../data/widoki';
+
+const napisy = t();
+const p = await publikacja();
+const ix = indeks(p);
+const dni = p.dni.map((dzien, i) => ({ dzien, numer: i + 1, wiersze: wierszeDnia(p, ix, dzien) }));
+const dzialy = [...new Set(p.wystapienia.flatMap((w) => w.msc.map(dzialMsc)))].sort();
+const podtytul = `${zakresDat(TERMIN_FORUM.od, TERMIN_FORUM.do)}${TERMIN_FORUM.testowy ? ` ${napisy.glowna.terminTestowy}` : ''} · ${napisy.meta.miasto}`;
+const formyWystapien = napisy.program.wystapienia.join('|');
+
+/** Atrybuty, po których skrypt filtruje wpis. */
+const dane = (w: Wystapienie) => ({
+  'data-wpis': w.id,
+  'data-sala': w.sala,
+  'data-sesja': w.sesja ?? '',
+  'data-typ': w.typ,
+  'data-msc': w.msc.map(dzialMsc).join(' '),
+  'data-od': w.od,
+  'data-do': w.do,
+});
+const idKolumny = (dzien: string, od: string, sala: string) => `k-${dzien}-${od.replace(':', '')}-${sala}`;
 ---
 
-<Zaslepka strona="program/harmonogram" />
+<Baza tytul={napisy.strony['program/harmonogram']} strona="program/harmonogram">
+  <NaglowekStrony strona="program/harmonogram" podtytul={podtytul}>
+    <Fragment slot="akcje"><PrzelacznikWidoku aktywny="lista" /></Fragment>
+  </NaglowekStrony>
+
+  <div class="sekcja--jasna filtry" data-filtry-harmonogramu>
+    <div class="kontener filtry__wnetrze">
+      <div class="filtry__gora">
+        <nav class="dni" aria-label={napisy.program.filtry.dni}>
+          <ul>
+            {
+              dni.map((d) => (
+                <li>
+                  <a href={`#dzien-${d.dzien}`} data-dzien={d.dzien}>
+                    <span class="dni__nazwa">{dzienTygodnia(d.dzien)}</span>
+                    <span class="dni__data">{dataKrotko(d.dzien)}</span>
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href="#program" data-dzien="" hidden>
+                <span class="dni__nazwa">{napisy.program.filtry.calyTydzien}</span>
+                <span class="dni__data">{dataKrotko(p.dni[0]!)}–{dataKrotko(p.dni.at(-1)!)}</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <a class="link-planu" href={sciezka('program/moj-plan')}>
+          <Ikona nazwa="gwiazdka" />
+          <span>{napisy.strony['program/moj-plan']}</span>
+          <span data-plan-licznik data-formy={formyWystapien} hidden></span>
+        </a>
+      </div>
+
+      <form class="filtry__formularz" role="search" aria-label={napisy.program.filtry.etykieta} data-formularz hidden>
+        <div class="pole filtry__szukaj">
+          <label for="f-q">{napisy.program.filtry.szukaj}</label>
+          <div class="pole__wiersz">
+            <input id="f-q" name="q" type="search" autocomplete="off" aria-describedby="f-q-opis" />
+            <button class="przycisk przycisk--granat pole__przycisk" type="submit">
+              <Ikona nazwa="szukaj" />
+              {napisy.ogolne.szukaj}
+            </button>
+          </div>
+          <span id="f-q-opis" class="pole__opis">{napisy.program.filtry.szukajPodpowiedz}</span>
+        </div>
+        <div class="pole">
+          <label for="f-sala">{napisy.program.filtry.sala}</label>
+          <span class="pole__wybor">
+            <select id="f-sala" name="sala">
+              <option value="">{napisy.program.filtry.wszystkieSale}</option>
+              {p.sale.map((s) => <option value={s.id}>{s.nazwa}</option>)}
+            </select>
+          </span>
+        </div>
+        <div class="pole">
+          <label for="f-sesja">{napisy.program.filtry.sesja}</label>
+          <span class="pole__wybor">
+            <select id="f-sesja" name="sesja">
+              <option value="">{napisy.program.filtry.wszystkieSesje}</option>
+              <optgroup label={napisy.program.filtry.grupaSesje}>
+                {p.sesje.map((s) => <option value={s.id}>{s.tytul}</option>)}
+              </optgroup>
+              <optgroup label={napisy.program.filtry.grupaMsc}>
+                {dzialy.map((d) => <option value={`msc:${d}`}>{`MSC ${d} – ${nazwaDzialuMsc(d)}`}</option>)}
+              </optgroup>
+            </select>
+          </span>
+        </div>
+        <div class="pole">
+          <label for="f-typ">{napisy.program.filtry.typ}</label>
+          <span class="pole__wybor">
+            <select id="f-typ" name="typ">
+              <option value="">{napisy.program.filtry.wszystkieTypy}</option>
+              {typyWystapien.map((typ) => <option value={typ}>{napisy.program.typKrotko[typ]}</option>)}
+            </select>
+          </span>
+        </div>
+        <button class="przycisk przycisk--obrys filtry__wyczysc" type="button" data-wyczysc>
+          <Ikona nazwa="zamknij" />
+          {napisy.program.filtry.wyczysc}
+        </button>
+      </form>
+
+      <p class="filtry__godziny" data-godziny hidden>
+        <span>
+          {napisy.program.filtry.godziny}: <strong data-godziny-zakres></strong>
+        </span>
+        <button class="przycisk przycisk--obrys przycisk--maly" type="button" data-usun-godziny>
+          {napisy.program.filtry.usunGodziny}
+        </button>
+      </p>
+      <p class="filtry__wynik" role="status" data-wynik data-formy={formyWystapien} data-pokazano={napisy.program.filtry.pokazano}></p>
+    </div>
+  </div>
+
+  <div class="kontener harmonogram" id="program">
+    <ul class="legenda" aria-label={napisy.program.legenda}>
+      <li><span class="legenda__znak legenda__znak--wyklad"></span>{napisy.program.legendaWyklad}</li>
+      <li><span class="legenda__znak legenda__znak--referat"></span>{napisy.program.legendaReferat}</li>
+      <li data-tylko-js hidden><Ikona nazwa="gwiazdka" class="legenda__gwiazdka" />{napisy.program.wMoimPlanie}</li>
+    </ul>
+    <p class="komunikat" data-brak-wynikow hidden>{napisy.program.filtry.brakWynikow}</p>
+
+    {
+      dni.map((d) => (
+        <section class="dzien" id={`dzien-${d.dzien}`} data-dzien={d.dzien} aria-labelledby={`dzien-${d.dzien}-tytul`}>
+          <h2 class="dzien__tytul" id={`dzien-${d.dzien}-tytul`}>
+            {`${napisy.program.dzien} ${d.numer}`} <span class="dzien__data">· {nazwaDnia(d.dzien)}</span>
+          </h2>
+          <ol class="dzien__wiersze">
+            {d.wiersze.map((wiersz) => {
+              if (wiersz.rodzaj === 'wydarzenie') {
+                const e = wiersz.wydarzenie;
+                const miejsce = e.sala ? ix.sale.get(e.sala)?.nazwa : e.miejsce;
+                return (
+                  <li class="wiersz wiersz--wydarzenie" data-wydarzenie data-od={e.od} data-do={e.do}>
+                    <p class="wiersz__godzina">{godzina(e.od)}</p>
+                    <div class:list={['wydarzenie', `wydarzenie--${e.rodzaj}`]}>
+                      <p class="wydarzenie__nazwa">{e.nazwa}</p>
+                      <p class="wydarzenie__szczegoly">
+                        {zakresGodzin(e.od, e.do)}
+                        {miejsce && <span> · {miejsce}</span>}
+                      </p>
+                    </div>
+                  </li>
+                );
+              }
+              if (wiersz.rodzaj === 'wyklad') {
+                return (
+                  <li class="wiersz wiersz--wyklad" {...dane(wiersz.wystapienie)}>
+                    <p class="wiersz__godzina">{godzina(wiersz.od)}</p>
+                    <KartaWystapienia wystapienie={wiersz.wystapienie} ix={ix} wariant="wyklad" poziom={3} />
+                  </li>
+                );
+              }
+              return (
+                <li class="wiersz wiersz--blok" data-blok data-od={wiersz.od} data-do={wiersz.do}>
+                  <p class="wiersz__godzina">
+                    {godzina(wiersz.od)}
+                    <span class="wiersz__etykieta">{napisy.program.sesjeRownolegle}</span>
+                  </p>
+                  <div
+                    class="blok"
+                    role="group"
+                    tabindex="0"
+                    aria-label={`${napisy.program.sesjeRownolegle} ${zakresGodzin(wiersz.od, wiersz.do)}`}
+                  >
+                    <div class="blok__siatka" style={`--kolumny:${wiersz.kolumny.length};--wiersze:${wiersz.godziny.length}`}>
+                      {wiersz.kolumny.map((k) => {
+                        const id = idKolumny(d.dzien, wiersz.od, k.sala.id);
+                        return (
+                          <div class="kolumna" data-kolumna role="group" aria-labelledby={id}>
+                            <h3 class="kolumna__naglowek" id={id}>
+                              <span class="kolumna__sala">{k.sala.nazwa}</span>
+                              {k.sesje.map((s) => (
+                                <a class="kolumna__sesja" href={`${sciezka('program/sesje')}${s.id}/`}>
+                                  {s.tytul}
+                                </a>
+                              ))}
+                              {k.zgloszone && <span class="kolumna__sesja">{napisy.program.wystapieniaZgloszone}</span>}
+                              {k.msc.length > 0 && <span class="kolumna__msc">MSC {k.msc.join(', ')}</span>}
+                            </h3>
+                            <ol class="kolumna__wpisy">
+                              {k.wpisy.map(({ wiersz: nr, wystapienie }) => (
+                                <li class="kolumna__wpis" style={`--w:${nr}`} {...dane(wystapienie)}>
+                                  <KartaWystapienia wystapienie={wystapienie} ix={ix} wariant="referat" poziom={4} />
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+  <script src="../../scripts/harmonogram.ts"></script>
+</Baza>

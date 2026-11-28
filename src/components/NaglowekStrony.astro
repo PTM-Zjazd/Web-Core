@@ -1,0 +1,67 @@
+---
+/**
+ * Granatowy nagłówek podstrony: ścieżka, tytuł (h1), motyw działu w kadrze tej strony.
+ * Na telefonie motyw to wąski pas nad tytułem (najwyżej ok. 15% wysokości ekranu).
+ * Slot „akcje” – przyciski obok tytułu (np. Lista | Kalendarz).
+ */
+import Motyw from './motywy/Motyw.astro';
+import Sinusoidy from './motywy/Sinusoidy.astro';
+import { t } from '../i18n';
+import type { KluczStrony } from '../i18n/pl';
+import { okruszkiStrony, type Okruszek } from '../lib/okruszki';
+import { motywStrony } from '../motywy';
+
+interface Props {
+  strona: KluczStrony;
+  /** Tytuł zamiast nazwy strony z menu (np. tytuł wystąpienia). */
+  tytul?: string;
+  /** Ścieżka zamiast domyślnej (bez bieżącej strony). */
+  okruszki?: Okruszek[];
+  nadtytul?: string;
+  podtytul?: string;
+  /** Mniejszy krój tytułu dla długich tytułów (np. wystąpień). */
+  dlugiTytul?: boolean;
+}
+
+const { strona, tytul, okruszki, nadtytul, podtytul, dlugiTytul = false } = Astro.props;
+const napisy = t();
+const naglowek = tytul ?? napisy.strony[strona];
+const sciezkaDoStrony = okruszki ?? okruszkiStrony(strona);
+const { motyw, kadr } = motywStrony(strona);
+const maAkcje = Astro.slots.has('akcje');
+---
+
+<section class:list={['naglowek-strony', { 'naglowek-strony--dlugi': dlugiTytul }]} aria-labelledby="tytul-strony">
+  <div class="kontener naglowek-strony__uklad">
+    <div class="naglowek-strony__tekst">
+      {
+        strona !== '' && (
+          <nav class="okruszki" aria-label={napisy.ogolne.sciezka}>
+            <ol>
+              {sciezkaDoStrony.map((o) => (
+                <li>
+                  <a href={o.href}>{o.etykieta}</a>
+                </li>
+              ))}
+              <li aria-current="page">{naglowek}</li>
+            </ol>
+          </nav>
+        )
+      }
+      {nadtytul && <p class="naglowek-strony__nadtytul">{nadtytul}</p>}
+      <h1 id="tytul-strony" class="naglowek-strony__tytul">{naglowek}</h1>
+      {podtytul && <p class="naglowek-strony__podtytul">{podtytul}</p>}
+      {
+        maAkcje && (
+          <div class="naglowek-strony__akcje">
+            <slot name="akcje" />
+          </div>
+        )
+      }
+    </div>
+    <div class="naglowek-strony__motyw">
+      <Motyw motyw={motyw} kadr={kadr} />
+    </div>
+  </div>
+  <Sinusoidy class="naglowek-strony__fale" liczba={3} />
+</section>

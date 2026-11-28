@@ -1,0 +1,48 @@
+---
+/**
+ * Wpis z aktualności. Treść to Markdown z Web-Tresci renderowany przez Astro z rehype-sanitize
+ * (bez surowego HTML). Adres: /aktualnosci/RRRR-MM-DD-tytul/ (nazwa pliku z CMS).
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Baza from '../../layouts/Baza.astro';
+import Ikona from '../../components/Ikona.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import '../../styles/tresci.css';
+import { sciezka, t } from '../../i18n';
+import { dataPelna } from '../../lib/czas';
+import { okruszkiPodstrony } from '../../lib/okruszki';
+
+export async function getStaticPaths() {
+  const wpisy = await getCollection('aktualnosci', (w) => !w.data.szkic);
+  return wpisy.map((wpis) => ({ params: { id: wpis.id }, props: { wpis } }));
+}
+
+interface Props {
+  wpis: CollectionEntry<'aktualnosci'>;
+}
+
+const { wpis } = Astro.props;
+const napisy = t();
+const { Content } = await render(wpis);
+const data = wpis.data.data.toISOString().slice(0, 10);
+---
+
+<Baza tytul={wpis.data.tytul} strona="aktualnosci" opis={wpis.data.zajawka}>
+  <NaglowekStrony strona="aktualnosci" tytul={wpis.data.tytul} okruszki={okruszkiPodstrony('aktualnosci')} dlugiTytul />
+  <div class="kontener sekcja">
+    <article class="wpis" aria-labelledby="tytul-strony">
+      <p class="wpis__data">
+        {napisy.aktualnosci.opublikowano} <time datetime={data}>{dataPelna(data)}</time>
+      </p>
+      <div class="tresc">
+        <Content />
+      </div>
+    </article>
+    <p class="wpis__powrot">
+      <a class="link-strzalka" href={sciezka('aktualnosci')}>
+        {napisy.aktualnosci.wszystkie}
+        <Ikona nazwa="strzalka" />
+      </a>
+    </p>
+  </div>
+</Baza>

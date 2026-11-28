@@ -51,3 +51,16 @@ Pola jednego pola:
 - Bez danych szczególnych kategorii (zdrowie, dieta religijna) i bez PESEL, telefonu, adresu domowego.
 - W tym pliku są tylko definicje pól, nigdy dane uczestników ani przykładowe wartości.
 - Po zmianie tutaj uruchom w `Web-Backend`: `npm run sync-pola` i wypchnij backend (zob. jego README).
+
+# Schemat migawki „Publikacja” (`publikacja.schema.json`)
+
+Kontrakt między backendem (Apps Script) a stroną: jedna migawka JSON z programem, salami,
+sesjami, wydarzeniami i publiczną listą uczestników (tylko osoby ze zgodą). Strona pobiera ją przy
+buildzie z `API_URL?akcja=publikacja`. Dopóki `API_URL` jest puste, strona generuje dane testowe
+o tym samym kształcie.
+
+- Źródło prawdy: `src/data/publikacja.ts` (zod). Plik `publikacja.schema.json` jest z niego
+  generowany (`npm run dane-testowe`) i służy backendowi do sprawdzania wyniku. Nie edytujemy go ręcznie.
+- Zod sprawdza też spójność: unikalne identyfikatory, istniejące sale i sesje, dzień z dni Forum,
+  koniec po początku, dokładnie jedna osoba prezentująca. Tych reguł JSON Schema nie wyraża.
+- Daty `RRRR-MM-DD` i godziny `GG:MM` są w czasie lokalnym Forum (`Europe/Warsaw`).

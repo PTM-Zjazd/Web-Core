@@ -46,7 +46,12 @@ export default defineConfig({
   vite: {
     // Obrazy z treści leżą w Web-Tresci, poza katalogiem projektu.
     server: { fs: { allow: ['.', TRESCI_DIR] } },
-    // Panel Sveltia CMS (/admin/) to duży pakiet ładowany tylko w panelu.
-    build: { chunkSizeWarningLimit: 6000 },
+    build: {
+      // Panel Sveltia CMS (/admin/) to duży pakiet ładowany tylko w panelu.
+      chunkSizeWarningLimit: 6000,
+      // Skrypty zawsze jako osobne pliki (pod CSP script-src 'self'). Astro wkleja małe skrypty
+      // do HTML, jeśli mieszczą się w tym limicie; dla .js zwracamy false, reszta bez zmian.
+      assetsInlineLimit: (plik: string) => (plik.endsWith('.js') ? false : undefined),
+    },
   },
 });

@@ -1,0 +1,53 @@
+---
+/** Ważne daty: minione wyszarzone z „Minął”, przesunięte z przekreśloną starą datą. */
+import Ikona from '../Ikona.astro';
+import '../../styles/tresci.css';
+import { t } from '../../i18n';
+import { dataPelna } from '../../lib/czas';
+import type { Termin } from '../../data/tresci';
+
+interface Props {
+  terminy: Termin[];
+}
+
+const { terminy } = Astro.props;
+const napisy = t();
+---
+
+{
+  terminy.length === 0 ? (
+    <p class="pomocniczy">{napisy.glowna.brakTerminow}</p>
+  ) : (
+    <ol class="terminy-lista">
+      {terminy.map((tm) => (
+        <li class:list={['termin', { 'termin--minal': tm.minal }]}>
+          <p class="termin__data">
+            {tm.poprzedniaData && (
+              <>
+                <del class="termin__stara">
+                  <span class="sr-only">{napisy.glowna.poprzedniTermin}: </span>
+                  {dataPelna(tm.poprzedniaData)}
+                </del>{' '}
+              </>
+            )}
+            <time datetime={tm.data}>{dataPelna(tm.data)}</time>
+          </p>
+          <p class="termin__etykieta">
+            {tm.href ? (
+              <a href={tm.href}>
+                {tm.etykieta}
+                <Ikona nazwa="strzalka" rozmiar={16} />
+              </a>
+            ) : (
+              tm.etykieta
+            )}
+          </p>
+          <p class="termin__stan">
+            {tm.minal && <span class="znacznik znacznik--szary">{napisy.glowna.minal}</span>}
+            {tm.poprzedniaData && !tm.minal && <span class="znacznik znacznik--jasny">{napisy.glowna.terminZmieniony}</span>}
+          </p>
+        </li>
+      ))}
+    </ol>
+  )
+}

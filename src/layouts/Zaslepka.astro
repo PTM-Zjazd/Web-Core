@@ -1,9 +1,11 @@
 ---
 /**
- * Strona-zaślepka: tytuł i „Treść wkrótce”.
- * Strona działu (np. /program/) pokazuje też listę swoich podstron.
+ * Strona-zaślepka w docelowym wyglądzie: nagłówek z motywem działu i „Treść wkrótce”.
+ * Strona działu (np. /program/) pokazuje też kafelki swoich podstron.
  */
 import Baza from './Baza.astro';
+import Ikona from '../components/Ikona.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
 import { sciezka, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
 import { grupy } from '../nawigacja';
@@ -14,25 +16,32 @@ interface Props {
 
 const { strona } = Astro.props;
 const napisy = t();
-const tytul = strona === '' ? napisy.meta.nazwaForum : napisy.strony[strona];
+const tytul = napisy.strony[strona];
 const grupa = grupy.find((g) => g.klucz === strona);
 ---
 
 <Baza tytul={tytul} strona={strona}>
-  <h1>{tytul}</h1>
-  <p>{napisy.ogolne.trescWkrotce}</p>
-  {
-    grupa && (
-      <nav aria-labelledby="w-tej-czesci">
-        <h2 id="w-tej-czesci">{napisy.ogolne.wTejCzesci}</h2>
-        <ul>
-          {grupa.podstrony.map((p) => (
-            <li>
-              <a href={sciezka(p)}>{napisy.strony[p]}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
+  <NaglowekStrony strona={strona} />
+  <div class="kontener sekcja">
+    <p class="wstep">{napisy.ogolne.trescWkrotce}</p>
+    {
+      grupa && (
+        <nav class="podstrony" aria-labelledby="w-tej-czesci">
+          <h2 id="w-tej-czesci" class="sekcja__tytul">
+            {napisy.ogolne.wTejCzesci}
+          </h2>
+          <ul class="podstrony__lista">
+            {grupa.podstrony.map((p) => (
+              <li>
+                <a class="podstrony__link" href={sciezka(p)}>
+                  <span>{napisy.strony[p]}</span>
+                  <Ikona nazwa="strzalka" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </div>
 </Baza>

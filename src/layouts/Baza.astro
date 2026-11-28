@@ -1,6 +1,9 @@
 ---
+import '../styles/fonty.css';
 import '../styles/tokens.css';
 import '../styles/baza.css';
+import '../styles/szkielet.css';
+import Baner from '../components/Baner.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import { INDEKSOWANIE } from '../config';
@@ -28,11 +31,13 @@ const kanoniczny = strona === null ? null : new URL(Astro.url.pathname, Astro.si
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pelnyTytul}</title>
     <meta name="description" content={opis ?? napisy.meta.opisDomyslny} />
+    <meta name="theme-color" content="#0e1d36" />
     {!INDEKSOWANIE && <meta name="robots" content="noindex, nofollow" />}
     {kanoniczny && <link rel="canonical" href={kanoniczny} />}
   </head>
   <body>
     <a class="pomin" href="#tresc">{napisy.ogolne.przejdzDoTresci}</a>
+    <Baner />
     <Naglowek strona={strona} />
     <main id="tresc" tabindex="-1">
       <slot />

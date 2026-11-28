@@ -6,13 +6,19 @@
 // Skrypt znajduje wszystkie strony w dist/, uruchamia `astro preview`
 // i przekazuje listę adresów do pa11y-ci. Panel CMS (/admin/) pomijamy:
 // to gotowa aplikacja Sveltia, a nie nasza strona.
+//
+// Strony wystąpień i sesji (ponad 130, z dwóch szablonów) sprawdzamy na próbce:
+// przypadki brzegowe z danych testowych (błąd LaTeX, długi tytuł, 6 autorów, odwołane,
+// sesja z jednym wystąpieniem) i pierwszy wykład plenarny. Gdy strona działa na danych
+// z backendu i tych identyfikatorów nie ma, bierzemy pierwsze strony z listy.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { preview } from 'astro';
-import { BASE } from '../src/config.ts';
+import { BASE, TERMIN_FORUM, ZIARNO_DANYCH_TESTOWYCH } from '../src/config.ts';
+import { generujPublikacje, przypadkiBrzegowe } from './dane-testowe/generator.ts';
 
 const DIST = 'dist';
 const HOST = '127.0.0.1';
@@ -36,18 +42,41 @@ function plikiHtml(katalog) {
   });
 }
 
-const baza = BASE.replace(/\/$/, '');
-const adresy = plikiHtml(DIST)
+const brzegowe = przypadkiBrzegowe(
+  generujPublikacje({ ziarno: ZIARNO_DANYCH_TESTOWYCH, od: TERMIN_FORUM.od, do: TERMIN_FORUM.do }),
+);
+const PROBKI = {
+  'program/wystapienia/': [brzegowe.bladLatex, brzegowe.dlugiTytul, brzegowe.szesciuAutorow, brzegowe.odwolane, 'p1'],
+  'program/sesje/': [brzegowe.sesjaJednoWystapienie, 's01'],
+};
+const ZAPASOWO = 3;
+
+const sciezki = plikiHtml(DIST)
   .map((plik) => relative(DIST, plik).split(sep).join('/'))
   .map((plik) => plik.replace(/(^|\/)index\.html$/, '$1'))
-  .map((sciezka) => `http://${HOST}:${PORT}${baza}/${sciezka}`)
   .sort();
+
+/** Strony spoza próbkowanych katalogów w całości, z próbkowanych – tylko próbka. */
+const wybrane = sciezki.filter((s) => !Object.keys(PROBKI).some((k) => s.startsWith(k) && s !== k));
+for (const [katalog, id] of Object.entries(PROBKI)) {
+  const podstrony = sciezki.filter((s) => s.startsWith(katalog) && s !== katalog);
+  const probka = podstrony.filter((s) => id.includes(s.slice(katalog.length).replace(/\/$/, '')));
+  wybrane.push(...(probka.length > 0 ? probka : podstrony.slice(0, ZAPASOWO)));
+}
+
+const baza = BASE.replace(/\/$/, '');
+const adresy = wybrane.sort().map((sciezka) => `http://${HOST}:${PORT}${baza}/${sciezka}`);
 
 const konfiguracja = {
   defaults: {
     standard: 'WCAG2AA',
     runners: ['axe', 'htmlcs'],
     timeout: 60000,
+    // Pomijamy zgłoszenia z elementów ukrytych przed czytnikami ekranu i czysto wizualnych:
+    // - .katex-html: wzór złożony z pojedynczych znaków (axe nie umie ocenić kontrastu tak krótkich
+    //   tekstów); czytniki dostają wersję MathML (.katex-mathml), którą testujemy. Kolor wzoru = kolor tekstu.
+    // - svg[aria-hidden]: rysunki-motywy (dekoracja, WCAG 1.4.3 jej nie obejmuje).
+    hideElements: '.katex-html, svg[aria-hidden="true"]',
     // Na runnerach Ubuntu 24.04 sandbox Chrome blokuje AppArmor. Testujemy tylko własne strony z localhost.
     chromeLaunchConfig: { args: process.env.CI ? ['--no-sandbox'] : [] },
   },
@@ -62,7 +91,7 @@ const require = createRequire(import.meta.url);
 const pakiet = require.resolve('pa11y-ci/package.json');
 const bin = join(dirname(pakiet), JSON.parse(readFileSync(pakiet, 'utf8')).bin['pa11y-ci']);
 
-console.log(`pa11y-ci: ${adresy.length} stron`);
+console.log(`pa11y-ci: ${adresy.length} stron (z ${sciezki.length}; wystąpienia i sesje na próbce)`);
 // Serwer działa w tym procesie, więc pa11y-ci uruchamiamy asynchronicznie
 // (spawnSync zablokowałby serwer i test by się zawiesił).
 const serwer = await preview({ logLevel: 'warn', server: { host: HOST, port: PORT } });

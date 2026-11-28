@@ -1,0 +1,28 @@
+---
+/**
+ * Motyw graficzny podstrony: kadr 800 × 320 z płótna 1600 × 320 (src/motywy.ts).
+ * Dekoracja, więc aria-hidden. Wypełnia rodzica (slice), rodzic ustala wysokość.
+ */
+import Ksztalty from './Ksztalty.astro';
+import { PLOTNO, rysunek } from './rysunki';
+import type { NazwaMotywu } from '../../motywy';
+
+interface Props {
+  motyw: NazwaMotywu;
+  kadr: number;
+  class?: string;
+}
+
+const { motyw, kadr, class: klasa } = Astro.props;
+const x = Math.max(0, Math.min(PLOTNO.szerokosc - PLOTNO.kadr, kadr));
+---
+
+<svg
+  class:list={['motyw', klasa]}
+  viewBox={`${x} 0 ${PLOTNO.kadr} ${PLOTNO.wysokosc}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <Ksztalty ksztalty={rysunek(motyw)} />
+</svg>

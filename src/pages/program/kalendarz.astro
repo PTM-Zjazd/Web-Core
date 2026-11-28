@@ -1,0 +1,303 @@
+---
+/**
+ * Kalendarz obrad: mapa tygodnia (5 dni × 8–20) i siatka dnia (sale w kolumnach, oś co 15 minut).
+ * Bez JavaScriptu widać mapę i siatki wszystkich dni jedna pod drugą. Skrypt pokazuje jeden dzień,
+ * rysuje linię „Teraz” (czas Europe/Warsaw, test: ?teraz=2027-09-08T10:42) i wyszarza minione.
+ * Położenie bloków: zmienne CSS w atrybucie style (--a, --b – minuty od północy).
+ */
+import Baza from '../../layouts/Baza.astro';
+import Ikona from '../../components/Ikona.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Gwiazdka from '../../components/program/Gwiazdka.astro';
+import PrzelacznikWidoku from '../../components/program/PrzelacznikWidoku.astro';
+import '../../styles/program.css';
+import '../../styles/kalendarz.css';
+import { TERMIN_FORUM } from '../../config';
+import { sciezka, t } from '../../i18n';
+import { dataKrotko, dzienTygodnia, godzina, minuty, nazwaDnia, zakresDat, zakresGodzin } from '../../lib/czas';
+import { liczba } from '../../lib/odmiana';
+import { publikacja } from '../../data/zrodlo';
+import { blokiMapy, imieNazwisko, indeks, pozycjeSiatki, prezentujacy, typMapyWydarzenia, zakresOsi } from '../../data/widoki';
+
+const napisy = t();
+const p = await publikacja();
+const ix = indeks(p);
+
+const MAPA = { od: 8 * 60, do: 20 * 60 };
+const PX_MAPY = 52 / 60;
+const os = zakresOsi(p);
+const harmonogram = sciezka('program/harmonogram');
+const podtytul = `${zakresDat(TERMIN_FORUM.od, TERMIN_FORUM.do)}${TERMIN_FORUM.testowy ? ` ${napisy.glowna.terminTestowy}` : ''} · ${napisy.meta.miasto}`;
+
+const godzinyMapy = Array.from({ length: (MAPA.do - MAPA.od) / 120 + 1 }, (_, i) => MAPA.od + i * 120);
+// Bez etykiety na samym końcu osi: nic po niej nie następuje, a wystawałaby poza siatkę.
+const kwadranse = Array.from({ length: (os.do - os.od) / 15 }, (_, i) => os.od + i * 15);
+const naGodzine = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+
+const dni = p.dni.map((dzien, i) => {
+  const bloki = blokiMapy(p, ix, dzien, { sesjeZgloszone: napisy.program.wystapieniaZgloszone })
+    .map((b) => {
+      const a = Math.max(minuty(b.od), MAPA.od);
+      const z = Math.min(minuty(b.do), MAPA.do);
+      // Ile krótkich nazw sesji zmieści się w bloku (linia 16 px, nagłówek i link zajmują dwie).
+      const linie = Math.max(0, Math.floor(((z - a) * PX_MAPY - 10) / 16) - 2);
+      const skroty = b.skroty ?? [];
+      const widoczne = skroty.length <= linie ? skroty : skroty.slice(0, Math.max(0, linie - 1));
+      return { ...b, a, z, widoczne, ukryte: skroty.length - widoczne.length };
+    })
+    .filter((b) => b.z > b.a);
+  const pozycje = pozycjeSiatki(p, ix, dzien);
+  return {
+    dzien,
+    numer: i + 1,
+    bloki,
+    pelnaSzerokosc: pozycje.filter((x) => x.kolumna === null),
+    sale: p.sale.map((sala, k) => ({ sala, pozycje: pozycje.filter((x) => x.kolumna === k + 1) })),
+    poprzedni: p.dni[i - 1],
+    nastepny: p.dni[i + 1],
+  };
+});
+
+const nazwaBloku = (b: (typeof dni)[number]['bloki'][number]) => {
+  if (b.typ === 'wyklad' && (b.nazwa === 'plenarny' || b.nazwa === 'laureata')) return napisy.program.typKrotko[b.nazwa];
+  return b.nazwa;
+};
+---
+
+<Baza tytul={napisy.strony['program/kalendarz']} strona="program/kalendarz">
+  <NaglowekStrony strona="program/kalendarz" podtytul={podtytul}>
+    <Fragment slot="akcje"><PrzelacznikWidoku aktywny="kalendarz" /></Fragment>
+  </NaglowekStrony>
+
+  <div class="kalendarz" data-kalendarz data-os-od={os.od} data-teraz-etykieta={napisy.kalendarz.teraz} data-trwa={napisy.kalendarz.trwa}>
+    <section class="sekcja--jasna mapa" aria-labelledby="mapa-tytul">
+      <div class="kontener mapa__wnetrze">
+        <div class="mapa__naglowek">
+          <h2 id="mapa-tytul" class="mapa__tytul">{napisy.kalendarz.mapaTygodnia}</h2>
+          <ul class="legenda" aria-label={napisy.kalendarz.legendaMapy}>
+            <li><span class="legenda__znak legenda__znak--wyklad"></span>{napisy.kalendarz.wyklad}</li>
+            <li><span class="legenda__znak legenda__znak--sesje"></span>{napisy.kalendarz.sesjeRownolegle}</li>
+            <li><span class="legenda__znak legenda__znak--przerwa"></span>{napisy.kalendarz.przerwa}</li>
+            <li><span class="legenda__znak legenda__znak--towarzyszace"></span>{napisy.kalendarz.towarzyszace}</li>
+            <li data-tylko-js hidden><span class="legenda__znak legenda__znak--dzis"></span>{napisy.kalendarz.dzis}</li>
+            <li data-tylko-js hidden><span class="legenda__znak legenda__znak--teraz"></span>{napisy.kalendarz.teraz}</li>
+          </ul>
+        </div>
+        <p class="pomocniczy">{napisy.kalendarz.podpowiedz}</p>
+        <ol class="mapa__dni">
+          {
+            dni.map((d) => (
+              <li class="mapa__dzien" data-dzien={d.dzien}>
+                <a class="mapa__dzien-link" href={`#siatka-${d.dzien}`} data-pokaz-dzien={d.dzien}>
+                  <span class="mapa__dzien-tekst">
+                    <span class="sr-only">{napisy.kalendarz.pokazDzien} </span>
+                    <span class="mapa__dzien-nazwa">{dzienTygodnia(d.dzien)}</span>
+                    <span class="mapa__dzien-data">{dataKrotko(d.dzien)}</span>
+                  </span>
+                  <span class="znacznik" data-znacznik-dzis hidden>
+                    {napisy.kalendarz.dzis}
+                  </span>
+                  <Ikona nazwa="strzalka" rozmiar={16} />
+                </a>
+                <div class="mapa__os" data-os>
+                  {godzinyMapy.map((m) => (
+                    <span class="mapa__godzina" style={`--a:${m}`} aria-hidden="true">
+                      {naGodzine(m)}
+                    </span>
+                  ))}
+                  <ol class="mapa__bloki">
+                    {d.bloki.map((b) => {
+                      const czas = zakresGodzin(b.od, b.do);
+                      if (b.typ === 'sesje') {
+                        const url = `${harmonogram}?dzien=${d.dzien}&od=${b.od}&do=${b.do}#dzien-${d.dzien}`;
+                        return (
+                          <li class="mb mb--sesje" style={`--a:${b.a};--b:${b.z}`} data-od={b.od} data-do={b.do}>
+                            <a href={url}>
+                              <span class="mb__nazwa">
+                                {napisy.kalendarz.sesje}
+                                <span class="mb__dlugie">{napisy.kalendarz.rownolegle}</span> · {liczba(b.sale ?? 0, napisy.program.sale)}
+                              </span>
+                              <span class="sr-only">, {czas}: </span>
+                              {b.widoczne.map((s) => (
+                                <span class="mb__linia">{s}</span>
+                              ))}
+                              {b.ukryte > 0 && (
+                                <span class="mb__linia mb__wiecej">
+                                  +{b.ukryte} {napisy.kalendarz.wiecej}
+                                </span>
+                              )}
+                              <span class="mb__link">
+                                {napisy.kalendarz.zobaczWHarmonogramie}
+                                <Ikona nazwa="strzalka" rozmiar={14} />
+                              </span>
+                            </a>
+                          </li>
+                        );
+                      }
+                      return (
+                        <li
+                          class:list={['mb', `mb--${b.typ}`, { 'mb--krotki': (b.z - b.a) * PX_MAPY < 36 }]}
+                          style={`--a:${b.a};--b:${b.z}`}
+                          data-od={b.od}
+                          data-do={b.do}
+                        >
+                          <span class="mb__nazwa">{nazwaBloku(b)}</span>
+                          <span class="mb__czas">{czas}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  <div class="teraz teraz--mapa" data-teraz hidden aria-hidden="true"></div>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="siatki" id="siatka" aria-labelledby="siatki-tytul">
+      <div class="kontener siatki__wnetrze">
+        <div class="siatki__gora">
+          <h2 id="siatki-tytul" class="mapa__tytul">{napisy.kalendarz.siatkaDnia}</h2>
+          <ul class="legenda" aria-label={napisy.kalendarz.legendaSiatki}>
+            <li><span class="legenda__znak legenda__znak--wyklad"></span>{napisy.kalendarz.wyklad}</li>
+            <li><span class="legenda__znak legenda__znak--referat"></span>{napisy.program.typKrotko.referat}</li>
+            <li data-tylko-js hidden><span class="znacznik">{napisy.kalendarz.trwa}</span>{napisy.kalendarz.trwaOpis}</li>
+            <li data-tylko-js hidden><span class="legenda__znak legenda__znak--minione"></span>{napisy.kalendarz.zakonczone}</li>
+            <li data-tylko-js hidden><span class="legenda__znak legenda__znak--teraz"></span>{napisy.kalendarz.teraz}</li>
+          </ul>
+        </div>
+        {
+          dni.map((d) => (
+            <section class="dzien-siatki" id={`siatka-${d.dzien}`} data-dzien-siatki={d.dzien} aria-labelledby={`siatka-${d.dzien}-tytul`}>
+              <div class="dzien-siatki__pasek">
+                <div class="dzien-siatki__nawigacja">
+                  {d.poprzedni ? (
+                    <a class="przycisk-ikona" href={`#siatka-${d.poprzedni}`} data-pokaz-dzien={d.poprzedni}>
+                      <Ikona nazwa="w-lewo" rozmiar={20} />
+                      <span class="sr-only">
+                        {napisy.kalendarz.poprzedniDzien}: {nazwaDnia(d.poprzedni)}
+                      </span>
+                    </a>
+                  ) : (
+                    <span class="przycisk-ikona przycisk-ikona--pusty" aria-hidden="true" />
+                  )}
+                  <h3 class="dzien-siatki__tytul" id={`siatka-${d.dzien}-tytul`}>
+                    {dzienTygodnia(d.dzien)} · {dataKrotko(d.dzien)}
+                  </h3>
+                  <span class="znacznik" data-znacznik-dzis hidden>
+                    {napisy.kalendarz.dzis}
+                  </span>
+                  {d.nastepny ? (
+                    <a class="przycisk-ikona" href={`#siatka-${d.nastepny}`} data-pokaz-dzien={d.nastepny}>
+                      <Ikona nazwa="w-prawo" rozmiar={20} />
+                      <span class="sr-only">
+                        {napisy.kalendarz.nastepnyDzien}: {nazwaDnia(d.nastepny)}
+                      </span>
+                    </a>
+                  ) : (
+                    <span class="przycisk-ikona przycisk-ikona--pusty" aria-hidden="true" />
+                  )}
+                </div>
+                <button type="button" class="przycisk przycisk--granat do-teraz" data-do-teraz hidden>
+                  <span class="do-teraz__kropka" aria-hidden="true" />
+                  {napisy.kalendarz.przejdzDoTeraz}
+                </button>
+              </div>
+              <div
+                class="ramka-siatki"
+                tabindex="0"
+                role="group"
+                aria-label={`${napisy.kalendarz.siatkaDnia}: ${nazwaDnia(d.dzien)}. ${napisy.kalendarz.przewijanie}`}
+                data-ramka
+              >
+                <div class="siatka-dnia" style={`--sale:${p.sale.length};--os-od:${os.od};--os-do:${os.do}`}>
+                  <div class="siatka-dnia__naglowki" aria-hidden="true">
+                    <div class="siatka-dnia__rog">{napisy.kalendarz.godz}</div>
+                    {p.sale.map((s) => (
+                      <div class="siatka-dnia__sala">{s.nazwa}</div>
+                    ))}
+                  </div>
+                  <div class="siatka-dnia__cialo" data-os>
+                    <div class="siatka-dnia__os" aria-hidden="true">
+                      {kwadranse.map((m) => (
+                        <span class:list={['siatka-dnia__kwadrans', { 'siatka-dnia__kwadrans--pelna': m % 60 === 0 }]} style={`--a:${m}`}>
+                          {naGodzine(m)}
+                        </span>
+                      ))}
+                      <span class="teraz-etykieta" data-teraz-etykieta hidden />
+                    </div>
+                    {d.pelnaSzerokosc.length > 0 && (
+                      <ol class="siatka-dnia__wspolne" aria-label={napisy.kalendarz.przerwyIWydarzenia}>
+                        {d.pelnaSzerokosc.map((x) => {
+                          const e = x.wydarzenie!;
+                          return (
+                            <li class:list={['sb', `sb--${typMapyWydarzenia[e.rodzaj]}`]} style={`--a:${minuty(e.od)};--b:${minuty(e.do)}`} data-od={e.od} data-do={e.do}>
+                              <span class="sb__wiersz">
+                                <span class="sb__czas">{zakresGodzin(e.od, e.do)}</span>
+                                <span class="sb__tytul">{e.nazwa}</span>
+                              </span>
+                              {e.miejsce && <span class="sb__osoba">{e.miejsce}</span>}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    )}
+                    {d.sale.map(({ sala, pozycje }, k) => (
+                      <section class="siatka-dnia__kolumna" style={`--k:${k + 2}`} aria-label={sala.nazwa}>
+                        <ol>
+                          {pozycje.map((x) => {
+                            if (x.wydarzenie) {
+                              const e = x.wydarzenie;
+                              return (
+                                <li class:list={['sb', `sb--${typMapyWydarzenia[e.rodzaj]}`]} style={`--a:${minuty(e.od)};--b:${minuty(e.do)}`} data-od={e.od} data-do={e.do}>
+                                  <span class="sb__wiersz">
+                                    <span class="sb__czas">{zakresGodzin(e.od, e.do)}</span>
+                                    <span class="sb__tytul">{e.nazwa}</span>
+                                  </span>
+                                </li>
+                              );
+                            }
+                            const w = x.wystapienie!;
+                            const dlugosc = minuty(w.do) - minuty(w.od);
+                            const wyklad = w.typ === 'plenarny' || w.typ === 'laureata';
+                            const odwolane = w.status === 'odwolane';
+                            return (
+                              <li
+                                class:list={['sb', wyklad ? 'sb--wyklad' : 'sb--referat', { 'sb--odwolane': odwolane }]}
+                                style={`--a:${minuty(w.od)};--b:${minuty(w.do)}`}
+                                data-od={w.od}
+                                data-do={w.do}
+                                data-wpis={w.id}
+                              >
+                                <span class="sb__wiersz">
+                                  <span class="sb__czas">{dlugosc > 20 ? zakresGodzin(w.od, w.do) : godzina(w.od)}</span>
+                                  <a class="sb__tytul" href={`${sciezka('program/wystapienia')}${w.id}/`}>
+                                    {w.tytul}
+                                  </a>
+                                </span>
+                                <span class="sb__osoba">
+                                  {odwolane ? `${napisy.program.odwolane} · ` : ''}
+                                  {imieNazwisko(prezentujacy(w))}
+                                </span>
+                                {!odwolane && <Gwiazdka id={w.id} tytul={w.tytul} />}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </section>
+                    ))}
+                    <div class="teraz teraz--siatka" data-teraz hidden aria-hidden="true" />
+                  </div>
+                </div>
+              </div>
+            </section>
+          ))
+        }
+        <p class="pomocniczy" data-tylko-js hidden>{napisy.kalendarz.tylkoWDniachForum}</p>
+      </div>
+    </section>
+  </div>
+  <script src="../../scripts/kalendarz.ts"></script>
+</Baza>

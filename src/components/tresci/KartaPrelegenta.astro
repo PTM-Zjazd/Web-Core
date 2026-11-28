@@ -1,0 +1,62 @@
+---
+/**
+ * Karta prelegenta (wykład plenarny albo laureat). Zdjęcie z CMS albo zaślepka z podpisem.
+ * Tytuł i link do wykładu z programu, gdy w CMS jest identyfikator wystąpienia.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Ikona from '../Ikona.astro';
+import '../../styles/tresci.css';
+import { sciezka, t } from '../../i18n';
+import type { Wystapienie } from '../../data/publikacja';
+
+interface Props {
+  prelegent: CollectionEntry<'prelegenci'>;
+  wystapienie?: Wystapienie;
+  /** Poziom nagłówka z imieniem i nazwiskiem. */
+  poziom?: 2 | 3;
+  /** Pokaż tytuł wykładu na karcie. */
+  zTytulem?: boolean;
+}
+
+const { prelegent, wystapienie, poziom = 3, zTytulem = false } = Astro.props;
+const napisy = t();
+const d = prelegent.data;
+const Naglowek = poziom === 2 ? 'h2' : 'h3';
+const laureat = d.rodzaj === 'laureat';
+const tytul = wystapienie?.tytul ?? d.tytulWykladu;
+const href = wystapienie ? `${sciezka('program/wystapienia')}${wystapienie.id}/` : null;
+const akcja = laureat ? napisy.glowna.wykladLaureata : napisy.glowna.oWykladzie;
+---
+
+<article class:list={['prelegent', { 'prelegent--laureat': laureat }]}>
+  {
+    d.zdjecie ? (
+      <figure class="prelegent__zdjecie">
+        <Image src={d.zdjecie} alt="" widths={[240, 480]} sizes="240px" />
+        {d.zdjecieAutor && (
+          <figcaption>
+            {napisy.stopka.fot} {d.zdjecieAutor}
+          </figcaption>
+        )}
+      </figure>
+    ) : (
+      <p class="zaslepka-zdjecia prelegent__zdjecie">[{napisy.zdjecie.zdjeciePrelegenta}]</p>
+    )
+  }
+  <div class="prelegent__tekst">
+    {laureat && d.nagroda && <p class="prelegent__nagroda">{d.nagroda}</p>}
+    <Naglowek class="prelegent__imie">{`${d.imie} ${d.nazwisko}`}</Naglowek>
+    <p class="prelegent__afiliacja">{d.afiliacja}</p>
+    {zTytulem && tytul && <p class="prelegent__tytul">{tytul}</p>}
+    {
+      href && (
+        <a class="link-strzalka prelegent__link" href={href}>
+          {akcja}
+          <span class="sr-only">: {tytul}</span>
+          <Ikona nazwa="strzalka" />
+        </a>
+      )
+    }
+  </div>
+</article>

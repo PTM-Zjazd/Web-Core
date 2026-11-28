@@ -1,5 +1,59 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Wystąpienia według kodów MSC 2020: działy (dwie cyfry), w nich kody. */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import WpisListy from '../../components/program/WpisListy.astro';
+import '../../styles/program.css';
+import { t } from '../../i18n';
+import { liczba } from '../../lib/odmiana';
+import { nazwaDzialuMsc } from '../../data/msc';
+import { publikacja } from '../../data/zrodlo';
+import { grupyMsc, indeks } from '../../data/widoki';
+
+const napisy = t();
+const p = await publikacja();
+const ix = indeks(p);
+const grupy = grupyMsc(p);
 ---
 
-<Zaslepka strona="program/msc" />
+<Baza tytul={napisy.strony['program/msc']} strona="program/msc">
+  <NaglowekStrony strona="program/msc" />
+  <div class="kontener sekcja sekcja--waska">
+    <p class="wstep">{napisy.program.mscOpis}</p>
+    <nav class="spis-msc" aria-labelledby="spis-msc">
+      <h2 id="spis-msc" class="sr-only">{napisy.program.dzialMsc}</h2>
+      <ul class="bez-punktorow spis-msc__lista">
+        {
+          grupy.map((g) => (
+            <li>
+              <a href={`#msc-${g.dzial}`}>
+                <strong>{g.dzial}</strong> {nazwaDzialuMsc(g.dzial)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      grupy.map((g) => (
+        <section class="grupa-listy" id={`msc-${g.dzial}`} aria-labelledby={`msc-${g.dzial}-tytul`}>
+          <h2 class="grupa-listy__tytul" id={`msc-${g.dzial}-tytul`}>
+            {`MSC ${g.dzial} – ${nazwaDzialuMsc(g.dzial)}`}
+          </h2>
+          {g.kody.map((k) => (
+            <section aria-labelledby={`msc-${k.kod}`}>
+              <h3 class="grupa-listy__podtytul" id={`msc-${k.kod}`}>
+                {k.kod} <span class="pomocniczy">· {liczba(k.wystapienia.length, napisy.program.wystapienia)}</span>
+              </h3>
+              <ol class="lista-wystapien">
+                {k.wystapienia.map((w) => (
+                  <WpisListy wystapienie={w} ix={ix} poziom={4} />
+                ))}
+              </ol>
+            </section>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</Baza>

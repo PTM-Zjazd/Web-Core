@@ -37,13 +37,27 @@ jobs:
           path: Web-Core
           persist-credentials: false
 
+      # Gałąź treści: ta sama nazwa co gałąź Web-Core, jeśli istnieje w Web-Tresci (np. etap-1),
+      # w przeciwnym razie main. Wdrożenie (tylko z main) zawsze bierze treści z main.
+      - name: Gałąź Web-Tresci
+        id: tresci
+        working-directory: .
+        env:
+          GALAZ: ${{ github.ref_name }}
+        run: |
+          if [ "$GALAZ" != "main" ] && git ls-remote --exit-code --heads https://github.com/PTM-Zjazd/Web-Tresci.git "refs/heads/$GALAZ" > /dev/null; then
+            echo "ref=$GALAZ" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+
       # Repozytorium publiczne, więc wystarczy domyślny token tylko do odczytu.
       # Ląduje obok Web-Core, tak jak lokalnie (TRESCI_DIR = ../Web-Tresci).
       - name: Pobierz Web-Tresci
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: PTM-Zjazd/Web-Tresci
-          ref: main
+          ref: ${{ steps.tresci.outputs.ref }}
           path: Web-Tresci
           persist-credentials: false
 

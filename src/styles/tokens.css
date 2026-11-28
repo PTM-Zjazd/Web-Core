@@ -1,30 +1,67 @@
 /*
- * Zmienne wyglądu: kolory, typografia, odstępy.
- * Wartości są neutralne. Po wyborze koncepcji graficznej podmieniamy je tutaj,
- * a komponenty korzystają tylko z tych zmiennych.
+ * Zmienne wyglądu „Bałtycki granat” (kierunek A projektu graficznego).
+ * Komponenty korzystają tylko z tych zmiennych, nie z wartości wpisanych na sztywno.
  *
- * Czcionki: tylko pliki z repozytorium (public/fonts/ + @font-face w tym pliku).
- * Nigdy Google Fonts ani innych zewnętrznych serwerów czcionek.
+ * Kontrast tekstu (WCAG 2.1 AA, co najmniej 4,5:1), sprawdzony dla par użytych na stronie:
+ *   tekst #12203A na białym 16,2:1 · pomocniczy #4D5B70 na białym 6,9:1, na #F3F6F9 6,4:1, na #E4F2F0 6,0:1
+ *   link #0A6B66 na białym 6,4:1, na #F3F6F9 5,9:1, na #E4F2F0 5,5:1
+ *   turkus #5CC9BE na granacie 8,5:1 · jasny szary #B4C2D6 na granacie 9,3:1
+ *   wyszarzony #5C6B80 na #EEF1F5 4,8:1 · czerwień „teraz” #C62828 z białym 5,6:1
+ *
+ * Czcionki: pliki z pakietów @fontsource w repozytorium (src/styles/fonty.css),
+ * nigdy z Google Fonts ani innych zewnętrznych serwerów.
  */
 :root {
-  /* Kolory (kontrast tekstu z tłem co najmniej 4,5:1, WCAG 2.1 AA) */
-  --kolor-tlo: #ffffff;
-  --kolor-tlo-drugie: #f3f3f3;
-  --kolor-tekst: #1a1a1a;
-  --kolor-tekst-slaby: #555555;
-  --kolor-akcent: #1f4e8c;
-  --kolor-akcent-tekst: #ffffff;
-  --kolor-obramowanie: #c4c4c4;
-  --kolor-fokus: #1f4e8c;
+  /* Granat: nagłówek, hero, pas laureatów; ciemniejszy w stopce */
+  --granat: #0e1d36;
+  --granat-ciemny: #0a1528;
+  --granat-karta: #16294a;
+  --granat-linia: #22365a;
+  --granat-ramka: #7e91ad;
+  --na-granacie: #ffffff;
+  --na-granacie-slaby: #b4c2d6;
+
+  /* Akcent na ciemnym tle */
+  --turkus: #5cc9be;
+  --na-turkusie: #0e1d36;
+
+  /* Jasne sekcje */
+  --tlo: #ffffff;
+  --tlo-jasne: #f3f6f9;
+  --tlo-turkusowe: #e4f2f0;
+  --tlo-turkusowe-ramka: #c6e2de;
+  --tlo-zaslepki: #dce5ee;
+  --tekst-zaslepki: #3e4d63;
+  --tekst: #12203a;
+  --tekst-pomocniczy: #4d5b70;
+  --tekst-wyszarzony: #5c6b80;
+  --tlo-minione: #eef1f5;
+  --link: #0a6b66;
+  --link-hover: #064c48;
+  --obramowanie: #d9e0ea;
+  --obramowanie-mocne: #6f7f95;
+  --obramowanie-bloku: #b9c5d4;
+
+  /* Sygnały */
+  --teraz: #c62828;
+  --baner-testowy: #e8c170;
+
+  /* Fokus: turkus na granacie, ciemny turkus na jasnym tle */
+  --fokus-ciemne: #5cc9be;
+  --fokus-jasne: #0a6b66;
+  --grubosc-fokusu: 3px;
 
   /* Typografia */
-  --font-tekst: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Liberation Sans', sans-serif;
-  --font-naglowki: var(--font-tekst);
+  --font-tytuly: 'Brygada 1918', Georgia, 'Times New Roman', serif;
+  --font-tekst: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --rozmiar-tekst: 1rem;
   --rozmiar-maly: 0.875rem;
-  --rozmiar-h1: 2rem;
-  --rozmiar-h2: 1.5rem;
-  --wysokosc-linii: 1.6;
+  --rozmiar-etykieta: 0.8125rem;
+  --rozmiar-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  --rozmiar-h1-glowna: clamp(2.5rem, 1.5rem + 4vw, 4.625rem);
+  --rozmiar-h2: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+  --rozmiar-h3: 1.5rem;
+  --wysokosc-linii: 1.5;
 
   /* Odstępy */
   --odstep-1: 0.25rem;
@@ -33,10 +70,21 @@
   --odstep-4: 1.5rem;
   --odstep-5: 2rem;
   --odstep-6: 3rem;
+  --odstep-sekcji: clamp(3rem, 2rem + 4vw, 5.5rem);
+  --margines-boczny: clamp(1rem, 4vw, 2.5rem);
 
   /* Układ */
+  --szerokosc-strony: 80rem;
   --szerokosc-tresci: 70ch;
-  --szerokosc-strony: 72rem;
   --promien: 4px;
-  --grubosc-fokusu: 3px;
+  --promien-karty: 6px;
+  --wysokosc-naglowka: 4.5rem;
+  --cel-dotyku: 44px;
+  --cien-menu: 0 16px 40px rgb(5 12 26 / 35%);
+}
+
+@media (max-width: 63.99rem) {
+  :root {
+    --wysokosc-naglowka: 4rem;
+  }
 }

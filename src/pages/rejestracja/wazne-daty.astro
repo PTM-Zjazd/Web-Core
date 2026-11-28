@@ -1,5 +1,21 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Ważne daty z CMS (Web-Tresci): minione wyszarzone, przesunięte z przekreśloną poprzednią datą. */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import ListaTerminow from '../../components/tresci/ListaTerminow.astro';
+import { t } from '../../i18n';
+import { terminy } from '../../data/tresci';
+
+const napisy = t();
+const lista = await terminy();
 ---
 
-<Zaslepka strona="rejestracja/wazne-daty" />
+<Baza tytul={napisy.strony['rejestracja/wazne-daty']} strona="rejestracja/wazne-daty">
+  <NaglowekStrony strona="rejestracja/wazne-daty" />
+  <div class="kontener sekcja">
+    <p class="wstep">{napisy.wazneDaty.wstep}</p>
+    <div class="wazne-daty">
+      <ListaTerminow terminy={lista} />
+    </div>
+  </div>
+</Baza>

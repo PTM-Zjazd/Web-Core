@@ -1,0 +1,100 @@
+---
+/** Strona sesji tematycznej: opis, organizatorzy, MSC, terminy i sale, lista wystąpień. */
+import Baza from '../../../layouts/Baza.astro';
+import Ikona from '../../../components/Ikona.astro';
+import NaglowekStrony from '../../../components/NaglowekStrony.astro';
+import WpisListy from '../../../components/program/WpisListy.astro';
+import '../../../styles/program.css';
+import { sciezka, t } from '../../../i18n';
+import { nazwaDnia, zakresGodzin } from '../../../lib/czas';
+import { liczba } from '../../../lib/odmiana';
+import { okruszkiPodstrony } from '../../../lib/okruszki';
+import { publikacja } from '../../../data/zrodlo';
+import { imieNazwisko, indeks, terminySesji, wystapieniaSesji } from '../../../data/widoki';
+import type { Sesja } from '../../../data/publikacja';
+
+export async function getStaticPaths() {
+  const p = await publikacja();
+  return p.sesje.map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+
+interface Props {
+  s: Sesja;
+}
+
+const { s } = Astro.props;
+const napisy = t();
+const p = await publikacja();
+const ix = indeks(p);
+const lista = wystapieniaSesji(p, s.id);
+const terminy = terminySesji(lista);
+const pierwszy = terminy[0];
+const wHarmonogramie = pierwszy
+  ? `${sciezka('program/harmonogram')}?dzien=${pierwszy.dzien}&sesja=${s.id}#dzien-${pierwszy.dzien}`
+  : sciezka('program/harmonogram');
+---
+
+<Baza tytul={s.tytul} strona="program/sesje" opis={s.opis}>
+  <NaglowekStrony
+    strona="program/sesje"
+    tytul={s.tytul}
+    okruszki={okruszkiPodstrony('program/sesje')}
+    nadtytul={`${napisy.program.sesja} · MSC ${s.msc.join(', ')}`}
+    podtytul={liczba(lista.length, napisy.program.wystapienia)}
+    dlugiTytul
+  />
+  <div class="kontener sekcja sekcja--waska">
+    <div class="wystapienie">
+      <div class="wystapienie__glowna">
+        <section aria-labelledby="opis">
+          <h2 id="opis" class="sekcja__tytul sekcja__tytul--maly">{napisy.program.opis}</h2>
+          <p class="tresc">{s.opis}</p>
+        </section>
+        <section aria-labelledby="wystapienia">
+          <h2 id="wystapienia" class="sekcja__tytul sekcja__tytul--maly">{napisy.program.wystapieniaWSesji}</h2>
+          <ol class="lista-wystapien">
+            {lista.map((w) => <WpisListy wystapienie={w} ix={ix} poziom={3} pokazSesje={false} />)}
+          </ol>
+        </section>
+      </div>
+      <aside class="szczegoly" aria-labelledby="o-sesji">
+        <h2 id="o-sesji" class="sr-only">{napisy.program.terminySesji}</h2>
+        <dl class="szczegoly__lista">
+          <div>
+            <dt>{napisy.program.organizatorzy}</dt>
+            <dd>
+              <ul class="bez-punktorow organizatorzy-lista">
+                {
+                  s.organizatorzy.map((o) => (
+                    <li>
+                      {imieNazwisko(o)}
+                      <span class="autor__afiliacja">{o.afiliacja}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt>{napisy.program.terminySesji}</dt>
+            <dd>
+              <ul class="bez-punktorow">
+                {
+                  terminy.map((tm) => (
+                    <li>
+                      {nazwaDnia(tm.dzien)}, {zakresGodzin(tm.od, tm.do)} · {ix.sale.get(tm.sala)?.nazwa}
+                    </li>
+                  ))
+                }
+              </ul>
+            </dd>
+          </div>
+        </dl>
+        <a class="link-strzalka" href={wHarmonogramie}>
+          {napisy.kalendarz.zobaczWHarmonogramie}
+          <Ikona nazwa="strzalka" />
+        </a>
+      </aside>
+    </div>
+  </div>
+</Baza>

@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "wersja": {
+      "type": "number",
+      "const": 1
+    },
+    "wygenerowano": {
+      "type": "string",
+      "minLength": 1
+    },
+    "testowe": {
+      "type": "boolean"
+    },
+    "strefaCzasowa": {
+      "type": "string",
+      "const": "Europe/Warsaw"
+    },
+    "dni": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+    },
+    "sale": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "nazwa": {
+            "type": "string",
+            "minLength": 1
+          },
+          "opis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nazwa",
+          "opis"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sesje": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "tytul": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skrot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "opis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "msc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{2}[A-Z-](\\d{2}|xx)$"
+            }
+          },
+          "organizatorzy": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "imie": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nazwisko": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "afiliacja": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "imie",
+                "nazwisko",
+                "afiliacja"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "tytul",
+          "skrot",
+          "opis",
+          "msc",
+          "organizatorzy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wystapienia": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "typ": {
+            "type": "string",
+            "enum": [
+              "plenarny",
+              "laureata",
+              "referat",
+              "zgloszony"
+            ]
+          },
+          "tytul": {
+            "type": "string",
+            "minLength": 1
+          },
+          "autorzy": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "imie": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nazwisko": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "afiliacja": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "prezentuje": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "imie",
+                "nazwisko",
+                "afiliacja",
+                "prezentuje"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sesja": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "msc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{2}[A-Z-](\\d{2}|xx)$"
+            }
+          },
+          "abstrakt": {
+            "type": "string"
+          },
+          "nagroda": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dzien": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "od": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "do": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "sala": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planowane",
+              "odwolane"
+            ]
+          },
+          "poprzedniaSala": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "typ",
+          "tytul",
+          "autorzy",
+          "sesja",
+          "msc",
+          "abstrakt",
+          "nagroda",
+          "dzien",
+          "od",
+          "do",
+          "sala",
+          "status",
+          "poprzedniaSala"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wydarzenia": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "rodzaj": {
+            "type": "string",
+            "enum": [
+              "otwarcie",
+              "zamkniecie",
+              "przerwa",
+              "obiad",
+              "bankiet",
+              "wycieczka",
+              "towarzyszace"
+            ]
+          },
+          "nazwa": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dzien": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "od": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "do": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "sala": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "miejsce": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "rodzaj",
+          "nazwa",
+          "dzien",
+          "od",
+          "do",
+          "sala",
+          "miejsce"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "uczestnicy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "imie": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nazwisko": {
+            "type": "string",
+            "minLength": 1
+          },
+          "afiliacja": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "imie",
+          "nazwisko",
+          "afiliacja"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "wersja",
+    "wygenerowano",
+    "testowe",
+    "strefaCzasowa",
+    "dni",
+    "sale",
+    "sesje",
+    "wystapienia",
+    "wydarzenia",
+    "uczestnicy"
+  ],
+  "additionalProperties": false
+}

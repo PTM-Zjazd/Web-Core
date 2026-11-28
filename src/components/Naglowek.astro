@@ -1,8 +1,12 @@
 ---
 /**
- * Nagłówek: nazwa Forum, menu (cztery rozwijane grupy i trzy linki) i przycisk fazy.
- * Grupy działają bez JavaScriptu (<details>).
+ * Nagłówek (przyklejony do góry): znak Forum, menu (cztery rozwijane grupy i trzy linki), przycisk fazy.
+ *
+ * Komputer: grupy to <details>, więc rozwijają się także bez JavaScriptu.
+ * Telefon: przycisk 44 × 44 otwiera panel z tym samym menu (src/scripts/menu.ts).
+ * Bez JavaScriptu zamiast przycisku jest link do mapy strony w stopce.
  */
+import Ikona from './Ikona.astro';
 import { sciezka, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
 import { przyciskFazy } from '../lib/przyciskFazy';
@@ -17,55 +21,88 @@ const napisy = t();
 const przycisk = przyciskFazy();
 const biezaca = (klucz: KluczStrony) => (klucz === strona ? 'page' : undefined);
 const wGrupie = (klucz: KluczStrony) => strona !== null && (strona === klucz || strona.startsWith(`${klucz}/`));
+const atrybutyFazy = przycisk.zewnetrzny ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
-<header class="naglowek">
-  <a class="naglowek__nazwa" href={sciezka('')} aria-current={biezaca('')}>{napisy.meta.nazwaForum}</a>
-  <nav class="menu" aria-label={napisy.ogolne.menuGlowne}>
-    <ul class="menu__lista">
-      {
-        grupy.map((g) => (
-          <li class="menu__grupa">
-            <details>
-              <summary class:list={{ 'menu__summary--aktywna': wGrupie(g.klucz) }}>{napisy.strony[g.klucz]}</summary>
-              <ul class="menu__podstrony">
-                <li>
-                  <a href={sciezka(g.klucz)} aria-current={biezaca(g.klucz)}>
-                    {napisy.ogolne.przeglad}
-                  </a>
-                </li>
-                {g.podstrony.map((p) => (
+<header class="naglowek" data-naglowek>
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__znak" href={sciezka('')} aria-current={biezaca('')}>
+      <svg class="naglowek__emblemat" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect x="1.5" y="1.5" width="45" height="45" rx="5"></rect>
+        <path d="M7 27Q12.5 13 18 27T29 27T40 27"></path>
+        <path d="M7 34Q12.5 26 18 34T29 34T40 34" opacity="0.55"></path>
+      </svg>
+      <span class="naglowek__nazwa"><span>11. Forum</span> <span>Matematyków Polskich</span></span>
+    </a>
+
+    <nav id="menu-glowne" class="menu" aria-label={napisy.ogolne.menuGlowne} data-menu>
+      <ul class="menu__lista">
+        {
+          grupy.map((g) => (
+            <li class="menu__grupa">
+              <details data-menu-grupa>
+                <summary class:list={['menu__przycisk', { 'menu__przycisk--aktywny': wGrupie(g.klucz) }]}>
+                  {napisy.strony[g.klucz]}
+                  <Ikona nazwa="w-dol" rozmiar={14} class="menu__strzalka" />
+                </summary>
+                <ul class="menu__podstrony">
                   <li>
-                    <a href={sciezka(p)} aria-current={biezaca(p)}>
-                      {napisy.strony[p]}
+                    <a href={sciezka(g.klucz)} aria-current={biezaca(g.klucz)}>
+                      {napisy.ogolne.przeglad}
                     </a>
                   </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-        ))
-      }
-      {
-        linki.map((k) => (
-          <li>
-            <a href={sciezka(k)} aria-current={biezaca(k)}>
-              {napisy.strony[k]}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
-  {
-    przycisk.zewnetrzny ? (
-      <a class="naglowek__przycisk" href={przycisk.href} target="_blank" rel="noopener noreferrer">
-        {przycisk.etykieta} <span class="sr-only">{napisy.ogolne.otwieraSieWNowejKarcie}</span>
-      </a>
-    ) : (
-      <a class="naglowek__przycisk" href={przycisk.href}>
+                  {g.podstrony.map((p) => (
+                    <li>
+                      <a href={sciezka(p)} aria-current={biezaca(p)}>
+                        {napisy.strony[p]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))
+        }
+        {
+          linki.map((k) => (
+            <li class="menu__link">
+              <a class="menu__przycisk" href={sciezka(k)} aria-current={biezaca(k)}>
+                {napisy.strony[k]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="przycisk przycisk--akcent menu__faza" href={przycisk.href} {...atrybutyFazy}>
         {przycisk.etykieta}
+        {przycisk.zewnetrzny && <span class="sr-only">{napisy.ogolne.otwieraSieWNowejKarcie}</span>}
       </a>
-    )
-  }
+    </nav>
+
+    <a class="przycisk przycisk--akcent naglowek__faza" href={przycisk.href} {...atrybutyFazy}>
+      {przycisk.etykieta}
+      {przycisk.zewnetrzny && <span class="sr-only">{napisy.ogolne.otwieraSieWNowejKarcie}</span>}
+    </a>
+
+    <a class="naglowek__hamburger" href="#mapa-strony" data-menu-zastepcze>
+      <Ikona nazwa="menu" rozmiar={22} />
+      <span class="sr-only">{napisy.ogolne.menuBezSkryptow}</span>
+    </a>
+    <button
+      class="naglowek__hamburger"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu-glowne"
+      aria-label={napisy.ogolne.otworzMenu}
+      data-etykieta-otworz={napisy.ogolne.otworzMenu}
+      data-etykieta-zamknij={napisy.ogolne.zamknijMenu}
+      data-menu-przycisk
+      hidden
+    >
+      <Ikona nazwa="menu" rozmiar={22} class="naglowek__ikona-otworz" />
+      <Ikona nazwa="zamknij" rozmiar={22} class="naglowek__ikona-zamknij" />
+    </button>
+  </div>
 </header>
+
+<script src="../scripts/menu.ts"></script>

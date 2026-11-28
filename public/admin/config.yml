@@ -118,6 +118,8 @@ collections:
       - { name: tytulWykladu, label: Tytuł wykładu, widget: string, required: false }
       - { name: stronaDomowa, label: Strona domowa (adres https://), widget: string, required: false }
       - { name: zdjecie, label: Zdjęcie, widget: image, required: false }
+      - { name: zdjecieAutor, label: Autor zdjęcia, widget: string, required: false, hint: 'Imię i nazwisko fotografa – trafi do podpisu i listy zdjęć w stopce.' }
+      - { name: wystapienie, label: Identyfikator wystąpienia w programie, widget: string, required: false, hint: 'Np. p1 (wykład plenarny) albo l2 (wykład laureata). Strona połączy kartę z wykładem.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - { name: kolejnosc, label: Kolejność, widget: number, value_type: int, default: 0, required: false }
       - { name: body, label: Opis, widget: markdown, required: false }
 

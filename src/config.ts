@@ -39,3 +39,21 @@ export const TRESCI_DIR = '../Web-Tresci';
 
 /** Czy wyszukiwarki mogą indeksować stronę. Wyłączone do startu fazy 1. */
 export const INDEKSOWANIE = false;
+
+/** Baner „Strona w budowie – dane testowe” nad nagłówkiem każdej strony. */
+export const BANER_TESTOWY = true;
+
+/**
+ * Termin Forum (daty w strefie Europe/Warsaw). Licznik dni, linia „teraz” i dni programu
+ * biorą daty stąd. `testowy: true` – zmyślony tydzień danych testowych, strona dopisuje „(termin testowy)”.
+ */
+export const TERMIN_FORUM = { od: '2027-09-06', do: '2027-09-10', testowy: true } as const;
+
+/** Miejsce obrad. Puste – strona pokazuje „[miejsce obrad]”. */
+export const MIEJSCE_OBRAD = '';
+
+/** Adres e-mail Forum. Pusty – strona pisze, że adres podamy wkrótce (bez linku mailto). */
+export const EMAIL_KONTAKTOWY = '';
+
+/** Ziarno generatora danych testowych (scripts/dane-testowe). Ta sama liczba daje te same dane. */
+export const ZIARNO_DANYCH_TESTOWYCH = 2027;

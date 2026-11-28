@@ -1,0 +1,1183 @@
+/*
+ * Program: harmonogram (lista), karty wystąpień, filtry, listy wystąpień i strona wystąpienia.
+ */
+
+/* ---------------------------------------------------------------- filtry i zakładki dni */
+.filtry {
+  border-bottom: 1px solid var(--obramowanie);
+}
+
+.filtry__wnetrze {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-4);
+  padding-block: var(--odstep-4) var(--odstep-4);
+}
+
+.filtry__gora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--odstep-3) var(--odstep-5);
+}
+
+.dni ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-2);
+  padding: 0;
+  list-style: none;
+}
+
+.dni a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 7.5rem;
+  min-height: 3.5rem;
+  padding: var(--odstep-2) var(--odstep-3);
+  border: 1px solid var(--obramowanie-mocne);
+  border-radius: var(--promien);
+  background: var(--tlo);
+  color: var(--tekst);
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.dni a:hover {
+  border-color: var(--tekst);
+}
+
+.dni a[aria-current] {
+  border-color: var(--granat);
+  background: var(--granat);
+  color: var(--na-granacie);
+  box-shadow: inset 0 -4px 0 var(--turkus);
+}
+
+.dni__nazwa {
+  font-weight: 800;
+}
+
+.dni__data {
+  font-size: var(--rozmiar-maly);
+  font-variant-numeric: tabular-nums;
+}
+
+.link-planu {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--odstep-2);
+  min-height: var(--cel-dotyku);
+  font-weight: 700;
+}
+
+.link-planu [data-plan-licznik]::before {
+  content: '· ';
+}
+
+.filtry__formularz {
+  display: grid;
+  grid-template-columns: minmax(14rem, 2fr) repeat(3, minmax(10rem, 1fr)) auto;
+  align-items: end;
+  gap: var(--odstep-3);
+}
+
+.pole__opis {
+  font-size: var(--rozmiar-maly);
+  color: var(--tekst-pomocniczy);
+}
+
+.filtry__szukaj {
+  grid-row: span 1;
+}
+
+.filtry__szukaj .pole__opis {
+  order: 3;
+}
+
+.filtry__wyczysc {
+  align-self: end;
+}
+
+.filtry__formularz .filtry__wyczysc {
+  margin-bottom: 0;
+}
+
+@media (min-width: 72rem) {
+  /* Wyrównanie przycisku z polami, gdy pod wyszukiwarką jest podpowiedź. */
+  .filtry__formularz {
+    align-items: start;
+  }
+
+  .filtry__formularz .pole:not(.filtry__szukaj),
+  .filtry__wyczysc {
+    margin-top: 0;
+  }
+
+  .filtry__wyczysc {
+    margin-top: calc(var(--rozmiar-maly) * 1.5 + var(--odstep-1));
+  }
+}
+
+@media (max-width: 71.99rem) {
+  .filtry__formularz {
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  }
+
+  .filtry__szukaj {
+    grid-column: 1 / -1;
+  }
+
+  .filtry__wyczysc {
+    justify-self: start;
+  }
+}
+
+.filtry__godziny {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--odstep-2) var(--odstep-3);
+}
+
+.filtry__wynik {
+  font-size: var(--rozmiar-maly);
+  color: var(--tekst-pomocniczy);
+}
+
+.filtry__wynik:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- legenda */
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-1) var(--odstep-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--rozmiar-maly);
+  color: var(--tekst-pomocniczy);
+}
+
+.legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--odstep-2);
+}
+
+.legenda__znak {
+  flex: none;
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.legenda__znak--wyklad {
+  background: var(--granat);
+}
+
+.legenda__znak--referat {
+  border: 1px solid var(--obramowanie-bloku);
+  background: var(--tlo);
+}
+
+.legenda__znak--sesje {
+  border: 1px solid var(--link);
+  background: var(--tlo-turkusowe);
+}
+
+.legenda__znak--przerwa {
+  border: 1px solid var(--obramowanie);
+  background: repeating-linear-gradient(135deg, #e9eef4 0 6px, #f7f9fb 6px 12px);
+}
+
+.legenda__znak--towarzyszace {
+  border: 2px dashed var(--tekst-pomocniczy);
+  background: var(--tlo);
+}
+
+.legenda__znak--dzis {
+  border: 1px solid var(--obramowanie);
+  background: var(--tlo-jasne);
+}
+
+.legenda__znak--minione {
+  border: 1px solid var(--obramowanie);
+  background: var(--tlo-minione);
+}
+
+.legenda__znak--teraz {
+  position: relative;
+  border-radius: 0;
+}
+
+.legenda__znak--teraz::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 2px;
+  background: var(--teraz);
+}
+
+.legenda__znak--teraz::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teraz);
+}
+
+.legenda__gwiazdka {
+  color: var(--link);
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------- harmonogram: dni i wiersze */
+.harmonogram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-5);
+  padding-block: var(--odstep-5) var(--odstep-sekcji);
+}
+
+.dzien {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-4);
+}
+
+.dzien + .dzien {
+  padding-top: var(--odstep-5);
+  border-top: 1px solid var(--obramowanie);
+}
+
+.dzien__tytul {
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2rem);
+}
+
+.dzien__data {
+  font-weight: 500;
+}
+
+.dzien__wiersze {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.wiersz {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 10px;
+}
+
+.wiersz__godzina {
+  padding-top: 0.75rem;
+  font-family: var(--font-tytuly);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.wiersz__etykieta {
+  display: block;
+  font-family: var(--font-tekst);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tekst-pomocniczy);
+}
+
+.wydarzenie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--odstep-1) var(--odstep-3);
+  min-height: 52px;
+  padding: 0.75rem var(--odstep-3);
+  border-radius: var(--promien-karty);
+  background: var(--tlo-jasne);
+  color: var(--tekst-pomocniczy);
+}
+
+.wydarzenie__nazwa {
+  font-weight: 700;
+  color: var(--tekst);
+}
+
+.wydarzenie__szczegoly {
+  font-size: var(--rozmiar-maly);
+}
+
+.wydarzenie--bankiet,
+.wydarzenie--wycieczka,
+.wydarzenie--towarzyszace {
+  border: 2px dashed var(--obramowanie-mocne);
+  background: var(--tlo);
+}
+
+/* ---------------------------------------------------------------- karty wystąpień */
+.karta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  height: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--obramowanie);
+  border-radius: var(--promien-karty);
+  background: var(--tlo);
+}
+
+.karta__meta {
+  min-height: 1.5rem;
+  padding-right: 2.25rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tekst-pomocniczy);
+}
+
+.karta__godzina {
+  font-variant-numeric: tabular-nums;
+}
+
+.karta__tytul {
+  font-family: var(--font-tekst);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.karta__tytul a {
+  color: var(--tekst);
+  text-decoration: none;
+}
+
+.karta__tytul a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+/* Cała karta klikalna – rozszerzony obszar linku pod gwiazdką. */
+.karta__tytul a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.karta:has(.karta__tytul a:focus-visible) {
+  outline: var(--grubosc-fokusu) solid var(--fokus-jasne);
+  outline-offset: 2px;
+}
+
+.karta__tytul a:focus-visible {
+  outline: none;
+}
+
+.karta__osoba {
+  font-size: 0.875rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.karta__zmiany {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-1);
+}
+
+.karta__zmiany .znacznik {
+  white-space: normal;
+}
+
+.karta__wczesniej {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.karta--odwolane .karta__tytul a {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.karta--odwolane {
+  background: var(--tlo-minione);
+}
+
+.karta--wyklad {
+  gap: 0.375rem;
+  padding: 1rem 4rem 1rem 1.25rem;
+  border-color: var(--granat);
+  background: var(--granat);
+  color: var(--na-granacie);
+}
+
+.karta--wyklad .karta__meta {
+  color: var(--turkus);
+}
+
+.karta--wyklad .karta__tytul {
+  font-family: var(--font-tytuly);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.karta--wyklad .karta__tytul a,
+.karta--wyklad .karta__tytul a:hover {
+  color: var(--na-granacie);
+}
+
+.karta--wyklad .karta__osoba {
+  font-size: 0.9375rem;
+  color: var(--na-granacie-slaby);
+}
+
+.karta--wyklad:has(.karta__tytul a:focus-visible) {
+  outline-color: var(--fokus-jasne);
+}
+
+.w-planie > .karta:not(.karta--wyklad) {
+  border-color: var(--link);
+  box-shadow: inset 4px 0 0 var(--link);
+}
+
+/* Gwiazdka „Mój plan” (ikona jako maska: kontur albo pełna) */
+:root {
+  --gwiazdka-pusta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E");
+  --gwiazdka-pelna: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E");
+}
+
+.gwiazdka {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cel-dotyku);
+  height: var(--cel-dotyku);
+  padding: 0;
+  border: 0;
+  border-radius: var(--promien);
+  background: transparent;
+  color: var(--tekst-pomocniczy);
+  cursor: pointer;
+}
+
+.gwiazdka::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask: var(--gwiazdka-pusta) center / contain no-repeat;
+  mask: var(--gwiazdka-pusta) center / contain no-repeat;
+}
+
+.gwiazdka:hover {
+  color: var(--link-hover);
+}
+
+.gwiazdka[aria-pressed='true'] {
+  color: var(--link);
+}
+
+.gwiazdka[aria-pressed='true']::before {
+  -webkit-mask-image: var(--gwiazdka-pelna);
+  mask-image: var(--gwiazdka-pelna);
+}
+
+@media (forced-colors: active) {
+  .gwiazdka::before {
+    background-color: ButtonText;
+    forced-color-adjust: none;
+  }
+}
+
+.karta--wyklad .gwiazdka {
+  color: var(--na-granacie-slaby);
+}
+
+.karta--wyklad .gwiazdka[aria-pressed='true'],
+.karta--wyklad .gwiazdka:hover {
+  color: var(--turkus);
+}
+
+.karta--wyklad .gwiazdka:focus-visible {
+  outline-color: var(--fokus-ciemne);
+}
+
+/* ---------------------------------------------------------------- blok sesji równoległych */
+.blok {
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: var(--odstep-1);
+}
+
+.blok__siatka {
+  display: grid;
+  grid-template-columns: repeat(var(--kolumny), minmax(11rem, 1fr));
+  grid-template-rows: auto repeat(var(--wiersze), auto);
+  gap: 10px;
+}
+
+.kolumna {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.kolumna__naglowek {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.625rem 2px 0.75rem;
+  border-bottom: 2px solid var(--tekst);
+  font-family: var(--font-tekst);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.kolumna__sesja {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--tekst-pomocniczy);
+}
+
+a.kolumna__sesja {
+  color: var(--link);
+}
+
+.kolumna__msc {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--link);
+}
+
+.kolumna__wpisy {
+  display: grid;
+  min-width: 0;
+  grid-row: 2 / -1;
+  grid-template-rows: subgrid;
+  padding: 0;
+  list-style: none;
+}
+
+.kolumna__wpis {
+  grid-row: var(--w);
+  min-width: 0;
+  min-height: 8rem;
+}
+
+/* Telefon i wąskie okna: sale jedna pod drugą, godzina na każdej karcie. */
+@media (max-width: 63.99rem) {
+  .wiersz {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--odstep-1);
+  }
+
+  .wiersz__godzina {
+    padding-top: var(--odstep-2);
+  }
+
+  .wiersz--wydarzenie .wiersz__godzina,
+  .wiersz--wyklad .wiersz__godzina {
+    display: none;
+  }
+
+  .wiersz__etykieta {
+    display: inline;
+    margin-left: var(--odstep-2);
+  }
+
+  .blok {
+    overflow: visible;
+  }
+
+  .blok__siatka {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+  }
+
+  .kolumna {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+  }
+
+  .kolumna__wpisy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+  }
+
+  .kolumna__wpis {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .blok__siatka {
+    grid-template-columns: repeat(var(--kolumny), minmax(10.5rem, 1fr));
+  }
+
+  /* Bez fokusu na bloku, który się mieści (przewijanie tylko przy wielu salach). */
+  .blok:focus-visible {
+    outline-offset: 4px;
+  }
+}
+
+/* ---------------------------------------------------------------- listy wystąpień */
+.lista-wystapien {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--obramowanie);
+}
+
+.wpis-listy {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--odstep-1) var(--odstep-4);
+  padding: var(--odstep-3) 3.5rem var(--odstep-3) 0;
+  border-bottom: 1px solid var(--obramowanie);
+}
+
+.wpis-listy__kiedy {
+  font-size: var(--rozmiar-maly);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tekst-pomocniczy);
+}
+
+.wpis-listy__kiedy span {
+  display: block;
+  font-weight: 500;
+}
+
+.wpis-listy__tytul {
+  font-family: var(--font-tekst);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.wpis-listy__osoby {
+  margin-top: 0.125rem;
+  font-size: var(--rozmiar-maly);
+  color: var(--tekst-pomocniczy);
+}
+
+.wpis-listy__dodatki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-1) var(--odstep-2);
+  margin-top: var(--odstep-2);
+  font-size: var(--rozmiar-maly);
+}
+
+.wpis-listy--odwolane .wpis-listy__tytul a {
+  text-decoration: line-through;
+}
+
+.wpis-listy .gwiazdka {
+  top: var(--odstep-2);
+  right: 0;
+}
+
+.wpis-listy.w-planie {
+  box-shadow: inset 4px 0 0 var(--link);
+  padding-left: var(--odstep-3);
+}
+
+@media (max-width: 40rem) {
+  .wpis-listy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wpis-listy__kiedy span {
+    display: inline;
+  }
+
+  .wpis-listy__kiedy span::before {
+    content: ' · ';
+  }
+}
+
+.grupa-listy + .grupa-listy {
+  margin-top: var(--odstep-6);
+}
+
+.grupa-listy__tytul {
+  margin-bottom: var(--odstep-3);
+  font-size: 1.75rem;
+}
+
+.grupa-listy__podtytul {
+  margin: var(--odstep-4) 0 var(--odstep-2);
+  font-family: var(--font-tekst);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+/* ---------------------------------------------------------------- strona wystąpienia */
+.sekcja__tytul--maly {
+  margin-bottom: var(--odstep-3);
+  font-size: 1.75rem;
+}
+
+.wystapienie {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--odstep-6);
+  align-items: start;
+}
+
+@media (max-width: 63.99rem) {
+  .wystapienie {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--odstep-5);
+  }
+}
+
+.wystapienie__glowna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-5);
+  min-width: 0;
+}
+
+.autorzy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-2);
+  padding: 0;
+  list-style: none;
+}
+
+.autor {
+  padding: var(--odstep-2) var(--odstep-3);
+  border-left: 3px solid var(--obramowanie);
+}
+
+.autor__imie {
+  font-weight: 700;
+}
+
+.autor__afiliacja {
+  display: block;
+  font-size: var(--rozmiar-maly);
+  color: var(--tekst-pomocniczy);
+}
+
+.autor--prezentuje {
+  border-left-color: var(--turkus);
+  background: var(--tlo-turkusowe);
+}
+
+.autor--prezentuje .autor__afiliacja {
+  color: var(--tekst);
+}
+
+.autor__rola {
+  margin-left: var(--odstep-2);
+}
+
+.szczegoly {
+  display: grid;
+  gap: var(--odstep-3);
+  padding: var(--odstep-4);
+  border-radius: var(--promien-karty);
+  background: var(--tlo-jasne);
+}
+
+.szczegoly div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.szczegoly dt {
+  font-size: var(--rozmiar-etykieta);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tekst-pomocniczy);
+}
+
+.szczegoly dd {
+  font-weight: 600;
+}
+
+.szczegoly__akcje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-2);
+  margin-top: var(--odstep-2);
+}
+
+.szczegoly__akcje .przycisk {
+  justify-content: flex-start;
+}
+
+.przycisk-planu[aria-pressed] .ikona,
+.przycisk-planu.w-planie .ikona {
+  fill: currentColor;
+}
+
+.abstrakt {
+  max-width: var(--szerokosc-tresci);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.abstrakt p + p {
+  margin-top: var(--odstep-3);
+}
+
+.wzor-blokowy {
+  display: block;
+  margin: var(--odstep-3) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--odstep-1);
+}
+
+.blad-wzoru {
+  padding: 0 0.25rem;
+  border-radius: 3px;
+  background: #fbeaea;
+  color: #8e1c1c;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}
+
+.blad-wzoru__znak {
+  font-family: var(--font-tekst);
+  font-weight: 800;
+}
+
+.kody-msc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-1);
+  padding: 0;
+  list-style: none;
+}
+
+.kody-msc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--odstep-2);
+  border: 1px solid var(--tlo-turkusowe-ramka);
+  border-radius: 3px;
+  background: var(--tlo-turkusowe);
+  font-size: var(--rozmiar-maly);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- sesja */
+.organizatorzy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-2) var(--odstep-5);
+  padding: 0;
+  list-style: none;
+}
+
+.terminy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-2);
+  padding: 0;
+  list-style: none;
+}
+
+.terminy li {
+  padding: var(--odstep-2) var(--odstep-3);
+  border-radius: var(--promien);
+  background: var(--tlo-jasne);
+  font-weight: 600;
+}
+
+.siatka-sesji {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  gap: var(--odstep-3);
+  padding: 0;
+  list-style: none;
+}
+
+.karta-sesji {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-2);
+  height: 100%;
+  padding: var(--odstep-4);
+  border: 1px solid var(--obramowanie);
+  border-radius: var(--promien-karty);
+}
+
+.karta-sesji__tytul {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.karta-sesji__tytul a {
+  color: var(--tekst);
+  text-decoration: none;
+}
+
+.karta-sesji__tytul a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.karta-sesji:hover {
+  border-color: var(--link);
+}
+
+.karta-sesji:has(a:focus-visible) {
+  outline: var(--grubosc-fokusu) solid var(--fokus-jasne);
+  outline-offset: 2px;
+}
+
+.karta-sesji__tytul a:focus-visible {
+  outline: none;
+}
+
+.karta-sesji__meta {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: var(--odstep-2);
+  font-size: var(--rozmiar-maly);
+  font-weight: 700;
+  color: var(--tekst-pomocniczy);
+}
+
+.karta-sesji__termin {
+  font-weight: 500;
+}
+
+.szczegoly__lista {
+  display: grid;
+  gap: var(--odstep-3);
+}
+
+.organizatorzy-lista li + li {
+  margin-top: var(--odstep-2);
+}
+
+.spis-msc {
+  margin: var(--odstep-5) 0 var(--odstep-6);
+}
+
+.spis-msc__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--odstep-1) var(--odstep-4);
+}
+
+.spis-msc__lista a {
+  display: flex;
+  align-items: center;
+  gap: var(--odstep-2);
+  min-height: var(--cel-dotyku);
+}
+
+.sekcja--odstep {
+  margin-top: var(--odstep-6);
+}
+
+.wyszukiwarka__wynik {
+  flex-basis: 100%;
+  font-size: var(--rozmiar-maly);
+  color: var(--tekst-pomocniczy);
+}
+
+.wyszukiwarka__wynik:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- mój plan */
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-4);
+}
+
+.plan__pasek {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--odstep-2) var(--odstep-4);
+  padding: var(--odstep-3) var(--odstep-4);
+  border-radius: var(--promien-karty);
+  background: var(--tlo-jasne);
+}
+
+.plan__liczba {
+  font-family: var(--font-tytuly);
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.plan__liczba:focus,
+.plan [data-pusty]:focus {
+  outline: none;
+}
+
+.plan__opis {
+  flex-basis: 100%;
+  font-size: var(--rozmiar-maly);
+}
+
+.plan__przyciski {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-2);
+}
+
+.plan__import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-3);
+}
+
+.plan__link {
+  margin-top: var(--odstep-5);
+  padding-top: var(--odstep-5);
+  border-top: 1px solid var(--obramowanie);
+}
+
+.plan__kopiuj {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--odstep-3);
+  margin-top: var(--odstep-3);
+}
+
+.plan__kopiuj .pole {
+  flex: 1 1 24rem;
+  max-width: 44rem;
+}
+
+.wpis-listy.wpis-listy--kolizja {
+  box-shadow: inset 4px 0 0 var(--teraz);
+  padding-left: var(--odstep-3);
+}
+
+.wpis-listy__kolizja {
+  margin-top: var(--odstep-2);
+  font-size: var(--rozmiar-maly);
+  font-weight: 700;
+  color: #a32020;
+}
+
+/* ---------------------------------------------------------------- uczestnicy */
+.litery {
+  margin: var(--odstep-4) 0;
+}
+
+.litery ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-1);
+  padding: 0;
+  list-style: none;
+}
+
+.litery a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--cel-dotyku);
+  min-height: var(--cel-dotyku);
+  border: 1px solid var(--obramowanie);
+  border-radius: var(--promien);
+  font-family: var(--font-tytuly);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.litery a:hover {
+  border-color: var(--link);
+  background: var(--tlo-turkusowe);
+}
+
+.uczestnicy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-5);
+}
+
+.uczestnicy__grupa {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--odstep-3);
+  padding-top: var(--odstep-4);
+  border-top: 1px solid var(--obramowanie);
+}
+
+.uczestnicy__litera {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.uczestnicy__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--odstep-3) var(--odstep-5);
+  padding: 0;
+  list-style: none;
+}
+
+.uczestnik {
+  display: flex;
+  flex-direction: column;
+}
+
+.uczestnik__nazwisko {
+  font-weight: 700;
+}
+
+.uczestnik__afiliacja {
+  font-size: var(--rozmiar-maly);
+  color: var(--tekst-pomocniczy);
+}
+
+@media (max-width: 40rem) {
+  .uczestnicy__grupa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

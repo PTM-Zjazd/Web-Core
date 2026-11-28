@@ -1,5 +1,72 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/**
+ * Lista uczestników: tylko osoby ze zgodą na publikację (imię, nazwisko, afiliacja).
+ * Alfabetycznie po nazwisku (polska kolejność liter), grupy według pierwszej litery, wyszukiwarka.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Wyszukiwarka from '../../components/Wyszukiwarka.astro';
+import '../../styles/program.css';
+import { t } from '../../i18n';
+import { liczba } from '../../lib/odmiana';
+import { publikacja } from '../../data/zrodlo';
+
+const napisy = t();
+const p = await publikacja();
+const porzadek = new Intl.Collator('pl', { sensitivity: 'base' });
+const osoby = [...p.uczestnicy].sort(
+  (a, b) => porzadek.compare(a.nazwisko, b.nazwisko) || porzadek.compare(a.imie, b.imie) || porzadek.compare(a.afiliacja, b.afiliacja),
+);
+const litery = new Map<string, typeof osoby>();
+for (const o of osoby) {
+  const litera = o.nazwisko.charAt(0).toLocaleUpperCase('pl');
+  litery.set(litera, [...(litery.get(litera) ?? []), o]);
+}
+const kotwica = (litera: string) => `litera-${litera.normalize('NFD').replace(/\p{M}/gu, '').replace('Ł', 'L2')}`;
 ---
 
-<Zaslepka strona="rejestracja/uczestnicy" />
+<Baza tytul={napisy.strony['rejestracja/uczestnicy']} strona="rejestracja/uczestnicy">
+  <NaglowekStrony strona="rejestracja/uczestnicy" podtytul={liczba(osoby.length, napisy.uczestnicy.osoby)} />
+  <div class="kontener sekcja sekcja--waska" data-filtr-listy>
+    <p class="wstep">{napisy.uczestnicy.opis}</p>
+    <nav class="litery" aria-label={napisy.uczestnicy.litery}>
+      <ul>
+        {
+          [...litery.keys()].map((l) => (
+            <li>
+              <a href={`#${kotwica(l)}`}>{l}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <Wyszukiwarka
+      id="szukaj-uczestnika"
+      etykieta={napisy.uczestnicy.szukaj}
+      podpowiedz={napisy.uczestnicy.szukajPodpowiedz}
+      formy={napisy.uczestnicy.osoby}
+      brak={napisy.uczestnicy.brak}
+    />
+    <div class="uczestnicy">
+      {
+        [...litery].map(([litera, lista]) => (
+          <section class="uczestnicy__grupa" aria-labelledby={kotwica(litera)} data-filtr-grupa>
+            <h2 class="uczestnicy__litera" id={kotwica(litera)}>
+              {litera}
+            </h2>
+            <ul class="uczestnicy__lista">
+              {lista.map((o) => (
+                <li class="uczestnik" data-filtr-element>
+                  <span class="uczestnik__nazwisko">
+                    {o.nazwisko} {o.imie}
+                  </span>
+                  <span class="uczestnik__afiliacja">{o.afiliacja}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Baza>

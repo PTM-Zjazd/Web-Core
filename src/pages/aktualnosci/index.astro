@@ -1,5 +1,31 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Aktualności: wszystkie opublikowane wpisy z Web-Tresci, od najnowszego. */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import KartaAktualnosci from '../../components/tresci/KartaAktualnosci.astro';
+import { t } from '../../i18n';
+import { aktualnosci } from '../../data/tresci';
+
+const napisy = t();
+const wpisy = await aktualnosci();
 ---
 
-<Zaslepka strona="aktualnosci" />
+<Baza tytul={napisy.strony.aktualnosci} strona="aktualnosci">
+  <NaglowekStrony strona="aktualnosci" />
+  <div class="kontener sekcja">
+    <p class="wstep">{napisy.aktualnosci.wstep}</p>
+    {
+      wpisy.length > 0 ? (
+        <ul class="lista-aktualnosci">
+          {wpisy.map((w) => (
+            <li>
+              <KartaAktualnosci wpis={w} poziom={2} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="pomocniczy">{napisy.aktualnosci.brak}</p>
+      )
+    }
+  </div>
+</Baza>

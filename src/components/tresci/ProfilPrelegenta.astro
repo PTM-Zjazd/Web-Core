@@ -1,0 +1,95 @@
+---
+/**
+ * Pełny profil prelegenta na stronach „Wykłady plenarne” i „Laureaci”: zdjęcie lub zaślepka,
+ * nagroda, imię i nazwisko (h2), afiliacja, wykład z terminem i salą z programu, biogram z CMS.
+ * Biogram to Markdown z Web-Tresci renderowany przez Astro z rehype-sanitize (bez surowego HTML).
+ */
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Ikona from '../Ikona.astro';
+import '../../styles/tresci.css';
+import { sciezka, t } from '../../i18n';
+import { nazwaDnia, zakresGodzin } from '../../lib/czas';
+import type { Wystapienie } from '../../data/publikacja';
+
+interface Props {
+  prelegent: CollectionEntry<'prelegenci'>;
+  wystapienie?: Wystapienie;
+  sala?: string;
+}
+
+const { prelegent, wystapienie, sala } = Astro.props;
+const napisy = t();
+const d = prelegent.data;
+const { Content } = await render(prelegent);
+const tytul = wystapienie?.tytul ?? d.tytulWykladu;
+const idNaglowka = `prelegent-${prelegent.id}`;
+const odwolane = wystapienie?.status === 'odwolane';
+---
+
+<article class="profil" aria-labelledby={idNaglowka}>
+  {
+    d.zdjecie ? (
+      <figure class="prelegent__zdjecie profil__zdjecie">
+        <Image src={d.zdjecie} alt="" widths={[240, 480]} sizes="240px" />
+        {d.zdjecieAutor && <figcaption>{`${napisy.stopka.fot} ${d.zdjecieAutor}`}</figcaption>}
+      </figure>
+    ) : (
+      <p class="zaslepka-zdjecia prelegent__zdjecie profil__zdjecie">[{napisy.zdjecie.zdjeciePrelegenta}]</p>
+    )
+  }
+  <div class="profil__tekst">
+    {d.rodzaj === 'laureat' && d.nagroda && <p class="prelegent__nagroda">{d.nagroda}</p>}
+    <h2 id={idNaglowka} class="profil__imie">{`${d.imie} ${d.nazwisko}`}</h2>
+    <p class="prelegent__afiliacja">{d.afiliacja}</p>
+    {
+      tytul && (
+        <div class="profil__wyklad">
+          <p class="etykieta profil__etykieta">{napisy.prelegenci.wyklad}</p>
+          <p class="profil__tytul">
+            {wystapienie ? <a href={`${sciezka('program/wystapienia')}${wystapienie.id}/`}>{tytul}</a> : tytul}
+          </p>
+          {wystapienie && (
+            <p class="profil__termin">
+              <Ikona nazwa="kalendarz" />
+              <span>
+                {`${nazwaDnia(wystapienie.dzien)}, ${zakresGodzin(wystapienie.od, wystapienie.do)}`}
+                {sala && ` · ${sala}`}
+              </span>
+              {odwolane && <span class="znacznik znacznik--ostrzezenie">{napisy.program.odwolane}</span>}
+            </p>
+          )}
+          {wystapienie && !odwolane && (
+            <button
+              type="button"
+              class="przycisk przycisk--obrys przycisk--maly przycisk-planu profil__plan"
+              data-plan={wystapienie.id}
+              data-plan-tekst
+              data-etykieta-dodaj={napisy.program.dodajDoPlanu}
+              data-etykieta-usun={napisy.program.usunZPlanu}
+              hidden
+            >
+              <Ikona nazwa="gwiazdka" />
+              <span data-napis>{napisy.program.dodajDoPlanu}</span>
+              <span class="sr-only">: {tytul}</span>
+            </button>
+          )}
+        </div>
+      )
+    }
+    <div class="tresc profil__bio">
+      <Content />
+    </div>
+    {
+      d.stronaDomowa && (
+        <a class="link-strzalka" href={d.stronaDomowa}>
+          {napisy.prelegenci.stronaDomowa}
+          <span class="sr-only">: {`${d.imie} ${d.nazwisko}`}</span>
+          <Ikona nazwa="strzalka" />
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<script src="../../scripts/gwiazdki.ts"></script>

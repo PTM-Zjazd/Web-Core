@@ -35,7 +35,8 @@ npm run dev        # http://localhost:4321/Web-Core/
 | `npm run check:cms` | `public/admin/config.yml` zgodny ze schematem Sveltia CMS |
 | `npm run build` | build do `dist/` |
 | `npm run preview` | podgląd zbudowanej strony |
-| `npm run test:a11y` | pa11y-ci (WCAG 2.1 AA) na wszystkich stronach z `dist/`; za pierwszym razem `npx puppeteer browsers install chrome` |
+| `npm run test:a11y` | pa11y-ci (WCAG 2.1 AA) na stronach z `dist/` (wystąpienia i sesje na próbce przypadków brzegowych); za pierwszym razem `npx puppeteer browsers install chrome` |
+| `npm run dane-testowe` | zapisuje dane testowe do `dane/testowe/publikacja.json` (poza gitem) i schemat `schema/publikacja.schema.json`; wypisuje identyfikatory przypadków brzegowych |
 | `npm run test:links` | lychee na `dist/` (wymaga [lychee](https://lychee.cli.rs/installation/); bez niego tylko przygotowuje pliki) |
 
 ## Ustawienia: `src/config.ts`
@@ -60,14 +61,43 @@ src/
   nawigacja.ts         grupy menu i linki stopki
   content.config.ts    kolekcje treści (zod): aktualnosci, strony, wazne-daty, prelegenci, faq
   layouts/             Baza.astro (szkielet HTML), Zaslepka.astro („Treść wkrótce”)
-  components/          Naglowek.astro, Stopka.astro
-  lib/przyciskFazy.ts  przycisk w nagłówku zależny od FAZA
+  components/          nagłówek, stopka, motywy (rysunki), program/ (karty wystąpień), tresci/ (CMS)
+  data/publikacja.ts   schemat migawki „Publikacja” (zod) – kontrakt z backendem
+  data/zrodlo.ts       skąd program: dane testowe albo backend (API_URL)
+  data/widoki.ts       układ harmonogramu i kalendarza (bloki, kolumny sal, mapa tygodnia)
+  data/tresci.ts       aktualności, terminy, prelegenci z Web-Tresci
+  lib/                 daty (strefa Europe/Warsaw), LaTeX → KaTeX, pliki .ics, odmiana liczebników
+  scripts/             skrypty przeglądarki (filtry, kalendarz, Mój plan, menu); żadnych inline
   styles/tokens.css    zmienne wyglądu (tu podmieniamy wygląd)
   pages/               strony; admin/index.astro to panel Sveltia CMS
 public/admin/config.yml  konfiguracja Sveltia CMS
 schema/pola.json         schemat pól formularzy (zob. schema/README.md)
-scripts/                 testy a11y i linków
+schema/publikacja.schema.json  JSON Schema migawki „Publikacja” (generowany: npm run dane-testowe)
+scripts/                 testy a11y i linków, generator danych testowych
 ```
+
+## Program i dane testowe
+
+Program, sesje, sale, wydarzenia i publiczna lista uczestników przychodzą z jednej migawki
+„Publikacja” (schemat: `src/data/publikacja.ts`, JSON Schema: `schema/publikacja.schema.json`).
+
+- `API_URL` puste → deterministyczny generator `scripts/dane-testowe/` (ziarno `ZIARNO_DANYCH_TESTOWYCH`)
+  liczy dane przy każdym buildzie. Nic z tego nie trafia do gita. Na stronie wisi baner
+  „Strona w budowie – dane testowe”. Wszystkie osoby i uczelnie są zmyślone.
+- `API_URL` ustawione → build pobiera `GET API_URL?akcja=publikacja`. Migawka niezgodna ze schematem
+  zatrzymuje build.
+- Skala danych testowych: 5 dni, 6 sal, 15 sesji (w tym jedna z jednym wystąpieniem), 123 wystąpienia
+  (8 plenarnych, 3 laureatów, 92 w sesjach, 20 zgłoszonych), 19 wydarzeń, ok. 250 uczestników,
+  z czego ok. 70% zgodziło się na publikację.
+- Przypadki brzegowe (identyfikatory wypisuje `npm run dane-testowe`): błąd w LaTeX-u (`w061`),
+  długi tytuł (`w001`), długie nazwisko (`w002`), 6 współautorów (`w044`), odwołane (`w086`),
+  zmiana sali (`w007`), sesja z jednym wystąpieniem (`s15`).
+
+Wzory LaTeX w abstraktach renderuje KaTeX przy buildzie (HTML + MathML). Na stronie nie ma
+JavaScriptu KaTeX-a. Błędny wzór pokazuje się jako kod źródłowy z oznaczeniem błędu, reszta abstraktu
+renderuje się normalnie.
+
+Kalendarz do testów: `program/kalendarz/?teraz=2027-09-08T10:42` udaje podaną chwilę w strefie Forum.
 
 ## Treści i CMS
 
@@ -95,6 +125,8 @@ Polskie adresy są bez prefiksu. Żeby dodać angielski pod `/en/`:
 (ręcznie albo z `Web-Tresci` po zmianie treści) i nocnym cronem (02:17 UTC).
 
 Kroki: `npm ci` → `astro check` → schemat CMS → build → lychee → pa11y-ci → artefakt Pages → wdrożenie.
+Treści: build gałęzi pobiera `Web-Tresci` z gałęzi o tej samej nazwie, jeśli istnieje (np. `etap-1`),
+w przeciwnym razie z `main`.
 Wdrożenie tylko z `main`. Strona trafia do Pages jako artefakt (`upload-pages-artifact` +
 `deploy-pages`), bez gałęzi `gh-pages`, więc zbudowane pliki nie lądują w historii gita.
 Akcje są przypięte do SHA commitów.

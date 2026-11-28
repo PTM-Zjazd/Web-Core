@@ -1,0 +1,354 @@
+/* Elementy z treści CMS: aktualności, prelegenci, ważne daty. */
+
+/* ---------------------------------------------------------------- aktualności */
+.siatka-aktualnosci {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--odstep-4);
+  padding: 0;
+  list-style: none;
+}
+
+.aktualnosc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-2);
+  height: 100%;
+  padding-top: var(--odstep-3);
+  border-top: 3px solid var(--turkus);
+}
+
+.aktualnosc__data {
+  font-size: var(--rozmiar-maly);
+  font-weight: 700;
+  color: var(--tekst-pomocniczy);
+}
+
+.aktualnosc__tytul {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.aktualnosc__tytul a {
+  color: var(--tekst);
+  text-decoration: none;
+}
+
+.aktualnosc__tytul a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.aktualnosc__zajawka {
+  color: var(--tekst-pomocniczy);
+}
+
+/* ---------------------------------------------------------------- prelegenci */
+.siatka-prelegentow,
+.siatka-laureatow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--odstep-5) var(--odstep-4);
+  padding: 0;
+  list-style: none;
+}
+
+.siatka-laureatow {
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+}
+
+.prelegent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-3);
+  height: 100%;
+}
+
+.prelegent__zdjecie {
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  margin: 0;
+}
+
+.prelegent__zdjecie img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--promien);
+  object-fit: cover;
+}
+
+.prelegent__zdjecie figcaption {
+  margin-top: var(--odstep-1);
+  font-size: 0.75rem;
+  color: var(--tekst-pomocniczy);
+}
+
+.prelegent__tekst {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-1);
+  flex: 1;
+}
+
+.prelegent__nagroda {
+  font-size: var(--rozmiar-etykieta);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+
+.prelegent__imie {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.prelegent__afiliacja {
+  color: var(--tekst-pomocniczy);
+}
+
+.prelegent__tytul {
+  font-weight: 600;
+}
+
+.prelegent__link {
+  margin-top: auto;
+}
+
+/* Laureaci na granatowym tle */
+.ciemne .prelegent__nagroda {
+  color: var(--turkus);
+}
+
+.ciemne .prelegent__afiliacja {
+  color: var(--na-granacie-slaby);
+}
+
+.ciemne .prelegent__link {
+  color: var(--na-granacie);
+}
+
+.ciemne .zaslepka-zdjecia {
+  border: 1px dashed var(--granat-ramka);
+  background: var(--granat-karta);
+  color: var(--na-granacie-slaby);
+}
+
+.laureaci .prelegent {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.laureaci .prelegent__zdjecie {
+  flex: none;
+  width: 7.5rem;
+}
+
+/* Telefon: zdjęcie obok tekstu, żeby 8 kart nie zajmowało kilku ekranów. */
+@media (max-width: 40rem) {
+  .siatka-prelegentow {
+    gap: var(--odstep-4);
+  }
+
+  .siatka-prelegentow .prelegent {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .siatka-prelegentow .prelegent__zdjecie,
+  .laureaci .prelegent__zdjecie {
+    flex: none;
+    width: 6rem;
+  }
+
+  .siatka-prelegentow .zaslepka-zdjecia,
+  .laureaci .zaslepka-zdjecia {
+    padding: var(--odstep-1);
+    font-size: 0.6875rem;
+  }
+}
+
+/* ---------------------------------------------------------------- ważne daty */
+.terminy-lista {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--obramowanie);
+}
+
+.termin {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--odstep-1) var(--odstep-4);
+  padding: var(--odstep-3) 0;
+  border-bottom: 1px solid var(--obramowanie);
+}
+
+.termin__data {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.termin__stara {
+  display: block;
+  font-weight: 500;
+  color: var(--tekst-pomocniczy);
+}
+
+.termin__etykieta a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--odstep-1);
+  font-weight: 600;
+}
+
+.termin--minal {
+  color: var(--tekst-wyszarzony);
+}
+
+.termin--minal .termin__data {
+  font-weight: 600;
+}
+
+.termin--minal a {
+  color: var(--tekst-wyszarzony);
+}
+
+.znacznik--szary {
+  background: var(--tlo-minione);
+  color: var(--tekst-wyszarzony);
+}
+
+@media (max-width: 40rem) {
+  .termin {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .termin__data {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------- wpis aktualności */
+.wpis {
+  max-width: var(--szerokosc-tresci);
+}
+
+.wpis__powrot {
+  margin-top: var(--odstep-6);
+}
+
+/* ---------------------------------------------------------------- profile prelegentów (strony list) */
+.lista-profili {
+  margin-top: var(--odstep-6);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-profili > li + li {
+  margin-top: var(--odstep-6);
+  padding-top: var(--odstep-6);
+  border-top: 1px solid var(--obramowanie);
+}
+
+.profil {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--odstep-5);
+}
+
+.profil__tekst {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--odstep-2);
+  max-width: var(--szerokosc-tresci);
+}
+
+.profil__imie {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  line-height: 1.15;
+}
+
+.profil__wyklad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--odstep-1);
+  width: 100%;
+  margin-block: var(--odstep-2);
+  padding: var(--odstep-3) var(--odstep-4);
+  border-left: 3px solid var(--turkus);
+  background: var(--tlo-jasne);
+}
+
+.profil__etykieta {
+  color: var(--tekst-pomocniczy);
+}
+
+.profil__tytul {
+  font-family: var(--font-tytuly);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.profil__termin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--odstep-2);
+  color: var(--tekst-pomocniczy);
+}
+
+.profil__termin .ikona {
+  flex: none;
+  color: var(--link);
+}
+
+.profil__plan {
+  margin-top: var(--odstep-2);
+}
+
+.profil__bio {
+  margin-top: var(--odstep-1);
+}
+
+@media (max-width: 40rem) {
+  .profil {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--odstep-3);
+  }
+
+  .profil__zdjecie {
+    width: 9rem;
+  }
+}
+
+/* ---------------------------------------------------------------- lista aktualności */
+.lista-aktualnosci {
+  display: flex;
+  margin-top: var(--odstep-5);
+  flex-direction: column;
+  gap: var(--odstep-5);
+  max-width: var(--szerokosc-tresci);
+  padding: 0;
+  list-style: none;
+}
+
+.wpis__data {
+  margin-bottom: var(--odstep-4);
+  font-weight: 700;
+  color: var(--tekst-pomocniczy);
+}
+
+.wazne-daty {
+  max-width: 52rem;
+  margin-top: var(--odstep-5);
+}

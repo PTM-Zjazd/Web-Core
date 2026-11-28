@@ -1,5 +1,39 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Wykłady plenarne: profile prelegentów z CMS (Web-Tresci) z terminem i salą z programu. */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import ProfilPrelegenta from '../../components/tresci/ProfilPrelegenta.astro';
+import '../../styles/program.css';
+import { t } from '../../i18n';
+import { prelegenci } from '../../data/tresci';
+import { publikacja } from '../../data/zrodlo';
+import { indeks } from '../../data/widoki';
+
+const napisy = t();
+const p = await publikacja();
+const ix = indeks(p);
+const lista = await prelegenci('plenarny');
 ---
 
-<Zaslepka strona="program/plenarne" />
+<Baza tytul={napisy.strony['program/plenarne']} strona="program/plenarne">
+  <NaglowekStrony strona="program/plenarne" />
+  <div class="kontener sekcja">
+    <p class="wstep">{napisy.prelegenci.wstepPlenarne}</p>
+    {
+      lista.length > 0 ? (
+        <ul class="lista-profili">
+          {lista.map((pr) => {
+            const w = pr.data.wystapienie ? ix.wystapienia.get(pr.data.wystapienie) : undefined;
+            return (
+              <li>
+                <ProfilPrelegenta prelegent={pr} wystapienie={w} sala={w ? ix.sale.get(w.sala)?.nazwa : undefined} />
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="pomocniczy">{napisy.prelegenci.brak}</p>
+      )
+    }
+  </div>
+</Baza>

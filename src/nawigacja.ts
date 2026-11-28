@@ -11,6 +11,7 @@ export const grupy: Grupa[] = [
     klucz: 'program',
     podstrony: [
       'program/harmonogram',
+      'program/kalendarz',
       'program/wystapienia',
       'program/sesje',
       'program/msc',
