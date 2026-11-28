@@ -1,5 +1,57 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/**
+ * Księga abstraktów: lista wszystkich wystąpień z wyszukiwarką (tytuł, autorzy, sesja, treść
+ * abstraktu; bez polskich znaków i wielkości liter). PDF księgi – po zamknięciu programu.
+ * Bez JavaScriptu lista jest pełna, a pole wyszukiwania ukryte.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import '../../styles/program.css';
+import { sciezka, t } from '../../i18n';
+import { dzienTygodnia, godzina } from '../../lib/czas';
+import { normalizuj } from '../../lib/szukaj';
+import { publikacja } from '../../data/zrodlo';
+import { imieNazwisko, porownajWystapienia, program } from '../../data/widoki';
+
+const napisy = t();
+const n = napisy.program;
+const p = await publikacja();
+const prog = program(p);
+const lista = [...p.wystapienia].sort(porownajWystapienia).map((w) => {
+  const sesja = w.sesja ? prog.ix.sesje.get(w.sesja) : undefined;
+  const autorzy = w.autorzy.map(imieNazwisko).join(', ');
+  const gdzie = sesja?.tytul ?? n.typ[w.typ];
+  return {
+    w,
+    autorzy,
+    kiedy: `${dzienTygodnia(w.dzien)}, ${godzina(w.od)} · ${prog.ix.sale.get(w.sala)?.nazwa ?? ''} · ${gdzie}`,
+    szukaj: normalizuj([w.tytul, autorzy, w.autorzy.map((a) => a.afiliacja).join(' '), gdzie, w.abstrakt].join(' ')),
+  };
+});
 ---
 
-<Zaslepka strona="program/ksiega" />
+<Baza tytul={napisy.strony['program/ksiega']} strona="program/ksiega">
+  <div class="kontener strona ksiega" data-ksiega data-formy={n.wyniki.join('|')}>
+    <NaglowekStrony strona="program/ksiega" wstep={napisy.wstepy['program/ksiega']} />
+    <p class="pomocniczy">{n.ksiegaWkrotce}</p>
+    <div class="pole" data-szukajka hidden>
+      <label for="szukaj">{n.szukajWAbstraktach}</label>
+      <input id="szukaj" type="search" placeholder={n.przykladSzukania} autocomplete="off" data-pole />
+    </div>
+    <p class="pomocniczy" role="status" data-licznik></p>
+    <ol class="ksiega__lista linie" data-lista>
+      {
+        lista.map(({ w, autorzy, kiedy, szukaj }) => (
+          <li id={w.id} data-szukaj={szukaj}>
+            <a href={`${sciezka('program/wystapienia')}${w.id}/`}>{w.tytul}</a>
+            <span>{autorzy}</span>
+            <small>{kiedy}</small>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="komunikat" data-brak hidden>{n.brakWynikow}</p>
+    <p class="probne">{n.probne}</p>
+  </div>
+  <script src="../../scripts/ksiega.ts"></script>
+</Baza>

@@ -1,0 +1,185 @@
+/* Rejestracja: pole konta, kroki, terminy, tabela opłat. Komputer: dwie kolumny. */
+.rejestracja {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 16px;
+  padding-bottom: 48px;
+}
+
+.rejestracja__tresc {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: var(--szerokosc-tekstu);
+}
+
+.rejestracja__tresc h2:not(.etykieta) {
+  margin-bottom: 8px;
+}
+
+.rejestracja__tresc .etykieta {
+  margin-bottom: 6px;
+}
+
+.konto {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--linia);
+  background: var(--tlo-1);
+}
+
+.konto h2 {
+  font-size: 22px;
+}
+
+.konto__formularz {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.konto__formularz .przycisk {
+  align-self: flex-start;
+}
+
+.konto__kod {
+  max-width: 10em;
+  font: 400 22px/1.2 var(--szeryf);
+  letter-spacing: 0.25em;
+}
+
+.konto__ok {
+  padding: 10px 12px;
+  border-left: 3px solid var(--akcent);
+  background: var(--tlo-2);
+  font-weight: 700;
+}
+
+.konto__blad:empty {
+  display: none;
+}
+
+.konto__blad {
+  font-weight: 700;
+  color: var(--czerwien);
+}
+
+.konto__uwaga {
+  font-size: 13px;
+}
+
+.kroki > li {
+  display: flex;
+  flex-direction: column;
+  padding: 9px 0;
+}
+
+.kroki b {
+  font: 600 17px/1.3 var(--szeryf);
+}
+
+.kroki span {
+  font: italic 400 15px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+.terminy > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.terminy > li > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.terminy b {
+  font: 600 17px/1.3 var(--szeryf);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+.terminy small {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--link);
+  white-space: nowrap;
+}
+
+.terminy .minal,
+.terminy .minal small {
+  color: var(--pomocniczy);
+  font-weight: 500;
+}
+
+.oplaty {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.oplaty thead th {
+  padding: 6px 0 6px 8px;
+  border-bottom: 2px solid var(--tekst);
+  font: italic 400 14px/1.3 var(--szeryf);
+  color: var(--pomocniczy);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.oplaty thead th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.oplaty td,
+.oplaty tbody th {
+  padding: 10px 0 10px 8px;
+  border-bottom: 1px solid var(--linia);
+}
+
+.oplaty tbody th {
+  padding-left: 0;
+  font: 400 15px/1.35 var(--bezszeryf);
+  text-align: left;
+}
+
+.oplaty td {
+  font: 400 16px/1.3 var(--szeryf);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  color: var(--pomocniczy);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.oplaty .biezaca {
+  color: var(--tekst);
+  font-weight: 600;
+}
+
+.oplaty thead th.biezaca {
+  font-style: normal;
+}
+
+.dane--szerokie {
+  grid-template-columns: 8.5em minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .rejestracja {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: start;
+    gap: 48px;
+  }
+
+  .konto {
+    position: sticky;
+    top: calc(var(--wysokosc-naglowka) + 24px);
+  }
+}

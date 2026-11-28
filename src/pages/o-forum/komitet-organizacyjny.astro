@@ -1,5 +1,13 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Komitet organizacyjny: siatka zdjęć, alfabetycznie (src/components/Komitet.astro). */
+import Baza from '../../layouts/Baza.astro';
+import Komitet from '../../components/Komitet.astro';
+import '../../styles/o-forum.css';
+import { t } from '../../i18n';
+
+const napisy = t();
 ---
 
-<Zaslepka strona="o-forum/komitet-organizacyjny" />
+<Baza tytul={napisy.strony['o-forum/komitet-organizacyjny']} strona="o-forum/komitet-organizacyjny">
+  <Komitet nazwa="organizacyjny" strona="o-forum/komitet-organizacyjny" />
+</Baza>

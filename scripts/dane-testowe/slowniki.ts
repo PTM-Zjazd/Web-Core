@@ -1,92 +1,21 @@
 /**
- * Słowniki danych testowych. Wszystko zmyślone: nazwiska „matematyczne”, uczelnie z wymyślonych miast.
- * Żadnych prawdziwych osób ani adresów e-mail.
+ * Słowniki danych testowych. Wszystkie wpisy nazywamy wprost „… testowy N” (Prelegent testowy 3,
+ * Uczelnia testowa 5, Referat testowy 12), więc nikt nie weźmie ich za prawdziwe. Prawdziwe są tylko
+ * wzory LaTeX w abstraktach – żeby sprawdzić ich wygląd.
  */
 
-export const imionaKobiet = [
-  'Anna', 'Maria', 'Zofia', 'Katarzyna', 'Agnieszka', 'Magdalena', 'Joanna', 'Ewa', 'Barbara',
-  'Krystyna', 'Małgorzata', 'Aleksandra', 'Natalia', 'Julia', 'Helena', 'Alicja', 'Marta', 'Dorota',
-  'Teresa', 'Elżbieta', 'Hanna', 'Weronika', 'Irena', 'Jadwiga',
-] as const;
+/** Bardzo długi tytuł (przypadek brzegowy). Na początku strona dopisze „Referat testowy N”. */
+export const DLUGI_TYTUL_DOPISEK =
+  ' o bardzo długim tytule, który sprawdza zawijanie: istnienie, jednoznaczność i regularność słabych ' +
+  'rozwiązań nieliniowych układów równań eliptyczno-parabolicznych z warunkami brzegowymi typu Robina';
 
-export const imionaMezczyzn = [
-  'Jan', 'Piotr', 'Tomasz', 'Paweł', 'Marcin', 'Krzysztof', 'Andrzej', 'Michał', 'Jakub', 'Łukasz',
-  'Wojciech', 'Adam', 'Stanisław', 'Grzegorz', 'Mateusz', 'Kamil', 'Bartosz', 'Szymon', 'Rafał',
-  'Jerzy', 'Zbigniew', 'Antoni', 'Witold', 'Kacper',
-] as const;
+/** Bardzo długa afiliacja (przypadek brzegowy). */
+export const DLUGA_AFILIACJA_DOPISEK =
+  ' – Wydział Matematyki, Informatyki i Mechaniki Teoretycznej, Zakład Równań Różniczkowych Cząstkowych ' +
+  'i Analizy Nieliniowej';
 
-/** Nazwiska [męskie, żeńskie]. */
-export const nazwiska: readonly (readonly [string, string])[] = [
-  ['Całkowy', 'Całkowa'], ['Pochodny', 'Pochodna'], ['Macierzowy', 'Macierzowa'], ['Wektorowy', 'Wektorowa'],
-  ['Sinusowy', 'Sinusowa'], ['Cosinusowy', 'Cosinusowa'], ['Tangensowy', 'Tangensowa'],
-  ['Logarytmiczny', 'Logarytmiczna'], ['Wykładniczy', 'Wykładnicza'], ['Wielomianowy', 'Wielomianowa'],
-  ['Tensorowy', 'Tensorowa'], ['Szeregowy', 'Szeregowa'], ['Ułamkowy', 'Ułamkowa'], ['Grafowy', 'Grafowa'],
-  ['Węzłowy', 'Węzłowa'], ['Funktorowy', 'Funktorowa'], ['Iloczynowy', 'Iloczynowa'], ['Ilorazowy', 'Ilorazowa'],
-  ['Pierwiastkowy', 'Pierwiastkowa'], ['Cyrklowy', 'Cyrklowa'], ['Liczydłowy', 'Liczydłowa'],
-  ['Ekierkowy', 'Ekierkowa'], ['Kątomierzowy', 'Kątomierzowa'], ['Mnożnikowy', 'Mnożnikowa'],
-  ['Dzielnikowy', 'Dzielnikowa'], ['Wyznacznikowy', 'Wyznacznikowa'], ['Całkowalny', 'Całkowalna'],
-  ['Różniczkowy', 'Różniczkowa'], ['Spektralny', 'Spektralna'], ['Eliptyczny', 'Eliptyczna'],
-  ['Hiperboliczny', 'Hiperboliczna'], ['Paraboliczny', 'Paraboliczna'], ['Topologiczny', 'Topologiczna'],
-  ['Algebraiczny', 'Algebraiczna'], ['Ortogonalny', 'Ortogonalna'], ['Afiniczny', 'Afiniczna'],
-  ['Stochastyczny', 'Stochastyczna'], ['Kombinatoryczny', 'Kombinatoryczna'], ['Homotopijny', 'Homotopijna'],
-  ['Metryczny', 'Metryczna'], ['Rzutowy', 'Rzutowa'], ['Skalarny', 'Skalarna'], ['Sferyczny', 'Sferyczna'],
-  ['Stożkowy', 'Stożkowa'], ['Dyskretny', 'Dyskretna'], ['Modularny', 'Modularna'], ['Wymierny', 'Wymierna'],
-  ['Kwaternionowy', 'Kwaternionowa'], ['Asymptotyczny', 'Asymptotyczna'], ['Wariacyjny', 'Wariacyjna'],
-  ['Cyklotomiczny', 'Cyklotomiczna'], ['Fraktalny', 'Fraktalna'], ['Ergodyczny', 'Ergodyczna'],
-  ['Simpleksowy', 'Simpleksowa'], ['Kohomologiczny', 'Kohomologiczna'], ['Permutacyjny', 'Permutacyjna'],
-];
-
-export const uczelniePolskie = [
-  'Uniwersytet w Abakowie',
-  'Politechnika Cyrklowa',
-  'Uniwersytet Ekierkowy w Kątowie',
-  'Akademia Liczydłowa w Rachunkowie',
-  'Instytut Matematyczny w Całkowicach',
-  'Uniwersytet Pierwiastkowy w Potęgowie',
-  'Politechnika Wektorowa w Osiowie',
-  'Uniwersytet w Ułamkowie',
-  'Akademia Nauk Ścisłych w Sinusowie',
-  'Wyższa Szkoła Geometrii w Okręgowie',
-  'Uniwersytet Trygonometryczny w Kątnie',
-] as const;
-
-export const uczelnieZagraniczne = [
-  'University of Abacusville',
-  'Université de Compasville',
-  'Technische Universität Zirkelstadt',
-  'Università di Squadrella',
-  'Universidad de Ábaco Alto',
-] as const;
-
-export const DLUGA_AFILIACJA =
-  'Wydział Matematyki, Informatyki i Mechaniki Teoretycznej Uniwersytetu Ekierkowego w Kątowie Wielkim ' +
-  '(Zakład Równań Różniczkowych Cząstkowych i Analizy Nieliniowej)';
-
-export const DLUGIE_NAZWISKO = { imie: 'Maria Magdalena Konstancja', nazwisko: 'Całkowo-Różniczkowa-Wielomianowska' };
-
-export const DLUGI_TYTUL =
-  'O istnieniu, jednoznaczności i regularności słabych rozwiązań nieliniowych układów równań ' +
-  'eliptyczno-parabolicznych z niejednorodnymi warunkami brzegowymi typu Robina w obszarach o brzegu ' +
-  'lipschitzowskim oraz o zastosowaniach tych wyników w modelowaniu przepływu wód gruntowych pod dnem Motławy';
-
-/** Wykłady plenarne: stała lista, ta sama co w Web-Tresci/prelegenci (identyfikatory p1–p8). */
-export const plenarne = [
-  { imie: 'Anna', nazwisko: 'Całkowa', afiliacja: 'Uniwersytet w Abakowie', tytul: 'Nierówności izoperymetryczne: od Dydony do przestrzeni metrycznych z miarą', msc: ['49Q20', '28A75'] },
-  { imie: 'Piotr', nazwisko: 'Pochodny', afiliacja: 'Politechnika Cyrklowa', tytul: 'Pochodne ułamkowe i modele dyfuzji anomalnej', msc: ['26A33', '35R11'] },
-  { imie: 'Maria', nazwisko: 'Macierzowa', afiliacja: 'Instytut Matematyczny w Całkowicach', tytul: 'Macierze losowe i uniwersalność rozkładów spektralnych', msc: ['60B20', '15B52'] },
-  { imie: 'Jan', nazwisko: 'Wektorowy', afiliacja: 'Université de Compasville', tytul: 'Geometria przestrzeni Banacha a struktura operatorów', msc: ['46B20', '47B01'] },
-  { imie: 'Zofia', nazwisko: 'Sinusowa', afiliacja: 'Uniwersytet Ekierkowy w Kątowie', tytul: 'Szeregi Fouriera po stu latach: zbieżność, sumowalność i niespodzianki', msc: ['42A20'] },
-  { imie: 'Tomasz', nazwisko: 'Tensorowy', afiliacja: 'Technische Universität Zirkelstadt', tytul: 'Tensory, rangi i złożoność mnożenia macierzy', msc: ['15A69', '68Q17'] },
-  { imie: 'Helena', nazwisko: 'Hiperboliczna', afiliacja: 'Uniwersytet Pierwiastkowy w Potęgowie', tytul: 'Rozmaitości hiperboliczne w wymiarze trzy', msc: ['57K32'] },
-  { imie: 'Witold', nazwisko: 'Węzłowy', afiliacja: 'University of Abacusville', tytul: 'Niezmienniki węzłów i ich kategoryfikacja', msc: ['57K18'] },
-] as const;
-
-/** Wykłady laureatów (identyfikatory l1–l3). */
-export const laureaci = [
-  { imie: 'Alicja', nazwisko: 'Algebraiczna', afiliacja: 'Università di Squadrella', nagroda: 'Międzynarodowa Nagroda im. Stefana Banacha', tytul: 'Operatory na przestrzeniach Banacha bez bazy bezwarunkowej', msc: ['46B15', '47A15'] },
-  { imie: 'Kacper', nazwisko: 'Kombinatoryczny', afiliacja: 'Uniwersytet w Ułamkowie', nagroda: 'Nagroda Główna PTM (kategoria testowa I)', tytul: 'Twierdzenia typu Ramseya dla grafów rzadkich', msc: ['05D10', '05C55'] },
-  { imie: 'Ewa', nazwisko: 'Eliptyczna', afiliacja: 'Akademia Liczydłowa w Rachunkowie', nagroda: 'Nagroda Główna PTM (kategoria testowa II)', tytul: 'Krzywe eliptyczne nad ciałami skończonymi i liczby punktów', msc: ['11G20', '14H52'] },
-] as const;
+/** Bardzo długie nazwisko (przypadek brzegowy): dopisek do „testowy N”. */
+export const DLUGIE_NAZWISKO_DOPISEK = '-Całkowo-Różniczkowo-Wielomianowski';
 
 export interface Dziedzina {
   tytul: string;
@@ -300,14 +229,6 @@ export const dziedzinaHistoria: Dziedzina = {
     'Omawiamy też skalę temperatur, w której woda zamarza w $32\\,^{\\circ}\\mathrm{F}$, a wrze w $212\\,^{\\circ}\\mathrm{F}$, czyli $t_C = \\frac{5}{9}(t_F - 32)$.',
   ],
 };
-
-/** Kody MSC wystąpień zgłoszonych spoza sesji (grupy po kilka wystąpień). */
-export const grupyZgloszone: { msc: string; dziedzina: number }[] = [
-  { msc: '05C10', dziedzina: 3 },
-  { msc: '35B40', dziedzina: 0 },
-  { msc: '60J65', dziedzina: 4 },
-  { msc: '11A41', dziedzina: 2 },
-];
 
 /** Zdania ogólne abstraktów (z wzorami w tekście). */
 export const zdaniaOgolne = [

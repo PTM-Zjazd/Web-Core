@@ -1,100 +1,169 @@
 ---
-/** Strona sesji tematycznej: opis, organizatorzy, MSC, terminy i sale, lista wystąpień. */
+/**
+ * Strona sesji: opis, sala, organizatorzy i bloki sesji do przesuwania (na komputerze 2–3 obok
+ * siebie, ze strzałkami i klawiszami ← →). Każdy blok to kalendarz referatów. Strona otwiera się
+ * na bieżącym bloku albo na tym z kotwicy (#blok-3 – z panelu w programie).
+ * Referat otwiera panel ze szczegółami; bez JavaScriptu link prowadzi na stronę referatu.
+ * Ta sama strona pokazuje referaty zgłoszone spoza sesji (/program/sesje/zgloszone/).
+ */
 import Baza from '../../../layouts/Baza.astro';
+import Arkusz from '../../../components/Arkusz.astro';
 import Ikona from '../../../components/Ikona.astro';
 import NaglowekStrony from '../../../components/NaglowekStrony.astro';
-import WpisListy from '../../../components/program/WpisListy.astro';
+import SzczegolyReferatu from '../../../components/program/SzczegolyReferatu.astro';
 import '../../../styles/program.css';
 import { sciezka, t } from '../../../i18n';
-import { nazwaDnia, zakresGodzin } from '../../../lib/czas';
+import { dzienTygodnia, godzina, minuty, zakresGodzin } from '../../../lib/czas';
 import { liczba } from '../../../lib/odmiana';
-import { okruszkiPodstrony } from '../../../lib/okruszki';
 import { publikacja } from '../../../data/zrodlo';
-import { imieNazwisko, indeks, terminySesji, wystapieniaSesji } from '../../../data/widoki';
+import { imieNazwisko, prezentujacy, program, ZGLOSZONE } from '../../../data/widoki';
 import type { Sesja } from '../../../data/publikacja';
 
 export async function getStaticPaths() {
   const p = await publikacja();
-  return p.sesje.map((s) => ({ params: { id: s.id }, props: { s } }));
+  const prog = program(p);
+  const sciezki: { params: { id: string }; props: { sesja: Sesja | null } }[] = p.sesje.map((sesja) => ({
+    params: { id: sesja.id },
+    props: { sesja },
+  }));
+  if (prog.blokiSesji.has(ZGLOSZONE)) sciezki.push({ params: { id: ZGLOSZONE }, props: { sesja: null } });
+  return sciezki;
 }
 
 interface Props {
-  s: Sesja;
+  sesja: Sesja | null;
 }
 
-const { s } = Astro.props;
+const { sesja } = Astro.props;
 const napisy = t();
+const n = napisy.program;
 const p = await publikacja();
-const ix = indeks(p);
-const lista = wystapieniaSesji(p, s.id);
-const terminy = terminySesji(lista);
-const pierwszy = terminy[0];
-const wHarmonogramie = pierwszy
-  ? `${sciezka('program/harmonogram')}?dzien=${pierwszy.dzien}&sesja=${s.id}#dzien-${pierwszy.dzien}`
-  : sciezka('program/harmonogram');
+const prog = program(p);
+const klucz = sesja?.id ?? ZGLOSZONE;
+const bloki = prog.blokiSesji.get(klucz) ?? [];
+const tytul = sesja?.tytul ?? n.zgloszone;
+const sale = [...new Set(bloki.map((b) => b.sala.nazwa))];
+const wstep = `${sale.join(', ')} · ${liczba(bloki.length, n.bloki)} ${n.wCzasieForum}`;
+const dzienMaly = (d: string) => dzienTygodnia(d).toLocaleLowerCase('pl');
+const etykieta = (i: number) => {
+  const b = bloki[i]!;
+  return `${n.blokDuze} ${b.numer} ${napisy.os.zN} ${bloki.length} · ${dzienMaly(b.dzien)}, ${zakresGodzin(b.od, b.do)}`;
+};
+const wszystkie = bloki.flatMap((b) => b.wystapienia.map((w) => ({ w, blok: b })));
 ---
 
-<Baza tytul={s.tytul} strona="program/sesje" opis={s.opis}>
-  <NaglowekStrony
-    strona="program/sesje"
-    tytul={s.tytul}
-    okruszki={okruszkiPodstrony('program/sesje')}
-    nadtytul={`${napisy.program.sesja} · MSC ${s.msc.join(', ')}`}
-    podtytul={liczba(lista.length, napisy.program.wystapienia)}
-    dlugiTytul
-  />
-  <div class="kontener sekcja sekcja--waska">
-    <div class="wystapienie">
-      <div class="wystapienie__glowna">
-        <section aria-labelledby="opis">
-          <h2 id="opis" class="sekcja__tytul sekcja__tytul--maly">{napisy.program.opis}</h2>
-          <p class="tresc">{s.opis}</p>
-        </section>
-        <section aria-labelledby="wystapienia">
-          <h2 id="wystapienia" class="sekcja__tytul sekcja__tytul--maly">{napisy.program.wystapieniaWSesji}</h2>
-          <ol class="lista-wystapien">
-            {lista.map((w) => <WpisListy wystapienie={w} ix={ix} poziom={3} pokazSesje={false} />)}
-          </ol>
-        </section>
-      </div>
-      <aside class="szczegoly" aria-labelledby="o-sesji">
-        <h2 id="o-sesji" class="sr-only">{napisy.program.terminySesji}</h2>
-        <dl class="szczegoly__lista">
-          <div>
-            <dt>{napisy.program.organizatorzy}</dt>
-            <dd>
-              <ul class="bez-punktorow organizatorzy-lista">
-                {
-                  s.organizatorzy.map((o) => (
+<Baza tytul={tytul} strona="program/sesje" opis={sesja?.opis}>
+  <div class="kontener strona">
+    <NaglowekStrony
+      strona="program/sesje"
+      tytul={tytul}
+      wstep={wstep}
+      sciezka={[
+        { nazwa: napisy.strony.program, href: sciezka('program') },
+        { nazwa: napisy.strony['program/sesje'], href: sciezka('program/sesje') },
+        { nazwa: tytul },
+      ]}
+    />
+    <p class="sesja__opis">{sesja?.opis ?? n.zgloszoneOpis}</p>
+    {
+      sesja && (
+        <p class="sesja__org">
+          <span class="pomocniczy">{n.organizuja}:</span> {sesja.organizatorzy.map((o) => `${imieNazwisko(o)} (${o.afiliacja})`).join(', ')}
+        </p>
+      )
+    }
+    <p class="probne">{n.probne}</p>
+  </div>
+
+  <div class="kontener bloki" data-bloki data-teraz={n.teraz} data-trwa={n.trwa}>
+    <div class="bloki__strzalki">
+      <button type="button" class="przycisk-ikona" data-blok-wstecz>
+        <Ikona nazwa="w-lewo" rozmiar={24} />
+        <span class="sr-only">{n.poprzedniBlok}</span>
+      </button>
+      <button type="button" class="przycisk-ikona" data-blok-dalej>
+        <Ikona nazwa="w-prawo" rozmiar={24} />
+        <span class="sr-only">{n.nastepnyBlok}</span>
+      </button>
+    </div>
+    <div class="bloki__pas" tabindex="0" role="group" aria-label={n.blokiSesji} data-pas>
+      {
+        bloki.map((b, i) => (
+          <section class="blok" id={`blok-${b.numer}`} aria-labelledby={`etykieta-${b.numer}`} data-blok data-dzien={b.dzien} data-od={b.od} data-do={b.do}>
+            <div class="blok__etykieta">
+              <h2 id={`etykieta-${b.numer}`} data-etykieta={etykieta(i)}>
+                {etykieta(i)}
+              </h2>
+              <span class="kropki" aria-hidden="true">
+                {bloki.map((_, j) => (
+                  <i class:list={{ wlaczona: j === i }} />
+                ))}
+              </span>
+            </div>
+            <div class="kal-sesji" style={`--minut:${minuty(b.do) - minuty(b.od)}`} data-kal>
+              <ol>
+                {b.wystapienia.map((w) => {
+                  const osoba = prezentujacy(w);
+                  const styl = `--od:${minuty(w.od) - minuty(b.od)};--dl:${minuty(w.do) - minuty(w.od)}`;
+                  const poprzednia = w.poprzedniaSala ? prog.ix.sale.get(w.poprzedniaSala) : undefined;
+                  return (
                     <li>
-                      {imieNazwisko(o)}
-                      <span class="autor__afiliacja">{o.afiliacja}</span>
+                      <span class="kal-sesji__godzina" style={`--od:${minuty(w.od) - minuty(b.od)}`} aria-hidden="true">
+                        {godzina(w.od)}
+                      </span>
+                      <a
+                        class:list={['referat', { 'referat--odwolany': w.status === 'odwolane' }]}
+                        style={styl}
+                        href={`${sciezka('program/wystapienia')}${w.id}/`}
+                        data-arkusz={`referat-${w.id}`}
+                        data-referat
+                        data-od={w.od}
+                        data-do={w.do}
+                      >
+                        <b>
+                          <span class="sr-only">{`${godzina(w.od)} `}</span>
+                          {w.tytul}
+                        </b>
+                        <span>
+                          {`${imieNazwisko(osoba)} · ${osoba.afiliacja}`}
+                          {w.status === 'odwolane' && <em class="referat__znacznik">{` · ${n.odwolane}`}</em>}
+                          {poprzednia && <em class="referat__znacznik">{` · ${prog.ix.sale.get(w.sala)?.nazwa} (${n.zmianaSali} ${poprzednia.nazwa})`}</em>}
+                        </span>
+                      </a>
                     </li>
-                  ))
-                }
-              </ul>
-            </dd>
-          </div>
-          <div>
-            <dt>{napisy.program.terminySesji}</dt>
-            <dd>
-              <ul class="bez-punktorow">
-                {
-                  terminy.map((tm) => (
-                    <li>
-                      {nazwaDnia(tm.dzien)}, {zakresGodzin(tm.od, tm.do)} · {ix.sale.get(tm.sala)?.nazwa}
-                    </li>
-                  ))
-                }
-              </ul>
-            </dd>
-          </div>
-        </dl>
-        <a class="link-strzalka" href={wHarmonogramie}>
-          {napisy.kalendarz.zobaczWHarmonogramie}
-          <Ikona nazwa="strzalka" />
-        </a>
-      </aside>
+                  );
+                })}
+              </ol>
+            </div>
+          </section>
+        ))
+      }
     </div>
   </div>
+
+  <div hidden>
+    {
+      wszystkie.map(({ w, blok }) => {
+        const osoba = prezentujacy(w);
+        return (
+          <article id={`referat-${w.id}`} data-tytul={w.tytul} data-meta={`${imieNazwisko(osoba)} · ${osoba.afiliacja}`}>
+            <div data-tresc>
+              <SzczegolyReferatu
+                w={w}
+                sala={prog.ix.sale.get(w.sala)!}
+                poprzedniaSala={w.poprzedniaSala ? prog.ix.sale.get(w.poprzedniaSala) : undefined}
+                sesja={sesja ?? undefined}
+                numerBloku={blok.numer}
+                linkDoStrony
+              />
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <Arkusz slot="po-stopce" />
+  <script src="../../../scripts/sesja.ts"></script>
+  <script src="../../../scripts/gwiazdki.ts"></script>
 </Baza>

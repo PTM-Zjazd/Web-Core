@@ -1,0 +1,39 @@
+---
+/** Organizatorzy i patronat: organizatorzy, patroni i sponsorzy z miejscem na logo (z CMS). */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import '../../styles/o-forum.css';
+import { t } from '../../i18n';
+import { partnerzy } from '../../data/tresci';
+
+const napisy = t();
+const { organizatorzy, patroni, sponsorzy } = await partnerzy();
+const lista = [
+  ...organizatorzy.map((x) => ({ ...x, rola: x.rola ?? napisy.oForum.organizator })),
+  ...patroni.map((x) => ({ ...x, rola: x.rola ?? napisy.oForum.patronat })),
+  ...sponsorzy.map((x) => ({ ...x, rola: x.rola ?? napisy.oForum.sponsor })),
+];
+---
+
+<Baza tytul={napisy.strony['o-forum/organizatorzy']} strona="o-forum/organizatorzy">
+  <div class="kontener strona">
+    <NaglowekStrony strona="o-forum/organizatorzy" wstep={napisy.wstepy['o-forum/organizatorzy']} />
+    <ul class="organizatorzy">
+      {
+        lista.map((x) => (
+          <li>
+            <span class="miejsce-na-logo" aria-hidden="true">
+              {napisy.ogolne.logo}
+            </span>
+            <span>
+              <span class="organizatorzy__rola">{x.rola}</span>
+              <strong>{x.link ? <a href={x.link}>{x.nazwa}</a> : x.nazwa}</strong>
+              {x.opis && <small>{x.opis}</small>}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="probne">{napisy.oForum.probnePartnerzy}</p>
+  </div>
+</Baza>

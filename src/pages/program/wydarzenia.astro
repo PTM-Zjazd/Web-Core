@@ -1,5 +1,39 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Wydarzenia towarzyszące: wieczory, wycieczka i bankiet z programu (z miniaturą motywu). */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Zdjecie from '../../components/Zdjecie.astro';
+import '../../styles/program.css';
+import { t } from '../../i18n';
+import { dzienTygodnia, zakresGodzin } from '../../lib/czas';
+import { publikacja } from '../../data/zrodlo';
+import { zdjeciaWydarzen } from '../../zdjecia';
+
+const napisy = t();
+const p = await publikacja();
+const towarzyszace = new Set(['towarzyszace', 'bankiet', 'wycieczka']);
+const wydarzenia = p.wydarzenia
+  .filter((w) => towarzyszace.has(w.rodzaj))
+  .sort((a, b) => a.dzien.localeCompare(b.dzien) || a.od.localeCompare(b.od));
+const sala = (id: string | null) => (id ? (p.sale.find((s) => s.id === id)?.nazwa ?? '') : '');
 ---
 
-<Zaslepka strona="program/wydarzenia" />
+<Baza tytul={napisy.strony['program/wydarzenia']} strona="program/wydarzenia">
+  <div class="kontener strona">
+    <NaglowekStrony strona="program/wydarzenia" wstep={napisy.wstepy['program/wydarzenia']} />
+    <ul class="wydarzenia linie">
+      {
+        wydarzenia.map((w, i) => (
+          <li id={w.id} class="wydarzenie">
+            <Zdjecie plik={zdjeciaWydarzen[i % zdjeciaWydarzen.length] ?? 'neptun'} />
+            <div>
+              <h2>{w.nazwa}</h2>
+              <p>{`${dzienTygodnia(w.dzien)}, ${zakresGodzin(w.od, w.do)} · ${w.miejsce ?? sala(w.sala)}`}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="probne">{napisy.program.probne}</p>
+  </div>
+</Baza>

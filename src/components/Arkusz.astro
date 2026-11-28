@@ -1,0 +1,33 @@
+---
+/**
+ * Panel z dołu (na komputerze – z prawej, ok. 420 px): natywny <dialog>, otwierany skryptem.
+ * Treść nie jest pobierana z sieci: skrypt kopiuje ukrytą sekcję z tej samej strony
+ * (element o id z linku: <a href="#blok-…" data-arkusz>). Bez JavaScriptu link prowadzi do tej sekcji
+ * albo do osobnej strony (np. referatu), więc wszystko działa także bez panelu.
+ *
+ * Zamykanie: ×, kliknięcie w przyciemnienie, Esc, przeciągnięcie w dół za górną belkę.
+ */
+import Ikona from './Ikona.astro';
+import { t } from '../i18n';
+
+const napisy = t();
+---
+
+<dialog class="arkusz" aria-labelledby="arkusz-tytul" data-arkusz-okno>
+  <div class="arkusz__gora" data-arkusz-belka>
+    <span class="arkusz__uchwyt" aria-hidden="true"></span>
+    <div class="arkusz__wiersz">
+      <div class="arkusz__tytul">
+        <h2 id="arkusz-tytul" data-arkusz-tytul>{napisy.ogolne.szczegoly}</h2>
+        <p data-arkusz-meta></p>
+      </div>
+      <button type="button" class="przycisk-ikona" data-arkusz-zamknij>
+        <Ikona nazwa="zamknij" rozmiar={24} />
+        <span class="sr-only">{napisy.ogolne.zamknij}</span>
+      </button>
+    </div>
+  </div>
+  <div class="arkusz__tresc" data-arkusz-tresc></div>
+</dialog>
+
+<script src="../scripts/arkusz.ts"></script>

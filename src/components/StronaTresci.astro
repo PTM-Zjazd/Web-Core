@@ -1,0 +1,49 @@
+---
+/**
+ * Podstrona z CMS (Web-Tresci/strony/<klucz>.md): ścieżka, tytuł, jedno zdanie wstępu, krótkie
+ * zestawienie (np. Miejsce, Dworzec, Lotnisko), treść z Markdownu (bez surowego HTML)
+ * i dopisek o danych przykładowych. Listy „**Nazwa** opis” wyglądają jak wiersze z liniami.
+ */
+import { render } from 'astro:content';
+import NaglowekStrony from './NaglowekStrony.astro';
+import { stronaTresci } from '../data/tresci';
+import type { KluczStrony } from '../i18n/pl';
+
+interface Props {
+  klucz: string;
+  strona: KluczStrony;
+  /** Listy jako wiersze z liniami (Pobyt). */
+  wiersze?: boolean;
+}
+
+const { klucz, strona, wiersze = false } = Astro.props;
+const wpis = await stronaTresci(klucz);
+const { Content } = await render(wpis);
+const pusta = !wpis.body?.trim();
+---
+
+<div class="kontener strona">
+  <NaglowekStrony strona={strona} tytul={wpis.data.tytul} wstep={wpis.data.wstep} />
+  {
+    wpis.data.zestawienie.length > 0 && (
+      <dl class="dane">
+        {wpis.data.zestawienie.map((z) => (
+          <>
+            <dt>{z.etykieta}</dt>
+            <dd>{z.tekst}</dd>
+          </>
+        ))}
+      </dl>
+    )
+  }
+  <slot name="przed" />
+  {
+    !pusta && (
+      <div class:list={['tresc', { 'tresc--wiersze': wiersze }]}>
+        <Content />
+      </div>
+    )
+  }
+  <slot />
+  {wpis.data.uwaga && <p class="probne">{wpis.data.uwaga}</p>}
+</div>

@@ -23,22 +23,22 @@ if (strona) {
       const jest = wPlanie.has(w.dataset.wpis!);
       w.hidden = !jest;
       if (jest) widoczne.push(w);
-      w.classList.remove('wpis-listy--kolizja');
+      w.classList.remove('wpis-planu--kolizja');
       w.querySelector('[data-kolizja]')?.remove();
     }
     // Kolizje: nakładające się w czasie wystąpienia z planu (odwołanych nie liczymy).
-    const aktywne = widoczne.filter((w) => !w.classList.contains('wpis-listy--odwolane'));
+    const aktywne = widoczne.filter((w) => !w.classList.contains('wpis-planu--odwolane'));
     for (const a of aktywne) {
       const koliduje = aktywne.some(
         (b) => a !== b && a.dataset.dzien === b.dataset.dzien && a.dataset.od! < b.dataset.do! && b.dataset.od! < a.dataset.do!,
       );
       if (!koliduje) continue;
-      a.classList.add('wpis-listy--kolizja');
+      a.classList.add('wpis-planu--kolizja');
       const uwaga = document.createElement('p');
-      uwaga.className = 'wpis-listy__kolizja';
+      uwaga.className = 'wpis-planu__kolizja';
       uwaga.dataset.kolizja = '';
       uwaga.textContent = strona!.dataset.kolizja ?? '';
-      a.querySelector('.wpis-listy__dodatki')?.after(uwaga);
+      a.querySelector('.wpis-planu__tresc')?.after(uwaga);
     }
     for (const d of dni) d.hidden = !d.querySelector('[data-plan-wpis]:not([hidden])');
 

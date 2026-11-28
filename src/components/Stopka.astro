@@ -1,118 +1,34 @@
 ---
-/**
- * Stopka: organizatorzy i patroni (zaślepki logo), mapa strony (cel linku „Menu” bez JavaScriptu),
- * podpisy zdjęć i ilustracji, linki prawne.
- */
+/** Stopka: organizatorzy, adres kontaktowy, O Forum, polityka prywatności, deklaracja dostępności. */
+import { EMAIL_KONTAKTOWY } from '../config';
 import { sciezka, t } from '../i18n';
-import type { KluczStrony } from '../i18n/pl';
-import { grupy, linki, linkiStopki } from '../nawigacja';
-import { AUTOR_RYSUNKOW, zdjecia } from '../zdjecia';
+import { linkiStopki } from '../nawigacja';
+import { partnerzy } from '../data/tresci';
+import { zdjeciaWlaczone } from '../zdjecia';
 
-interface Props {
-  strona: KluczStrony | null;
-}
-
-const { strona } = Astro.props;
 const napisy = t();
-const biezaca = (k: KluczStrony) => (k === strona ? 'page' : undefined);
-const s = napisy.stopka;
+const { organizatorzy } = await partnerzy();
 ---
 
-<footer class="stopka">
+<footer class="stopka na-granacie">
   <div class="kontener stopka__wnetrze">
-    <div class="stopka__loga">
-      <div class="stopka__blok">
-        <p class="stopka__naglowek">{s.organizatorzy}</p>
-        <ul class="stopka__lista-log">
-          <li class="logo-zaslepka">{s.logoPtm}</li>
-          <li class="logo-zaslepka">{s.logoWspolorganizatora}</li>
-          <li class="logo-zaslepka">{s.logoWspolorganizatora}</li>
-        </ul>
-      </div>
-      <div class="stopka__blok">
-        <p class="stopka__naglowek">{s.patronat}</p>
-        <ul class="stopka__lista-log">
-          <li class="logo-zaslepka">{s.logoPatrona}</li>
-          <li class="logo-zaslepka">{s.logoPatrona}</li>
-        </ul>
-      </div>
-    </div>
-
-    <nav id="mapa-strony" class="stopka__mapa" aria-labelledby="mapa-strony-tytul" tabindex="-1">
-      <h2 id="mapa-strony-tytul" class="stopka__naglowek">{s.mapaStrony}</h2>
-      <ul class="stopka__mapa-grupy">
+    <p class="stopka__etykieta">{napisy.stopka.organizatorzy}</p>
+    <p>{organizatorzy.map((o) => o.nazwa).join(' · ')}</p>
+    <p>
+      {`${napisy.stopka.kontakt}: `}
+      {EMAIL_KONTAKTOWY ? <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : napisy.stopka.emailWkrotce}
+    </p>
+    <nav aria-label={napisy.stopka.informacje}>
+      <ul class="stopka__linki">
         {
-          grupy.map((g) => (
+          linkiStopki.map((k) => (
             <li>
-              <a class="stopka__mapa-dzial" href={sciezka(g.klucz)} aria-current={biezaca(g.klucz)}>
-                {napisy.strony[g.klucz]}
-              </a>
-              <ul>
-                {g.podstrony.map((p) => (
-                  <li>
-                    <a href={sciezka(p)} aria-current={biezaca(p)}>
-                      {napisy.strony[p]}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <a href={sciezka(k)}>{napisy.strony[k]}</a>
             </li>
           ))
         }
-        <li>
-          <a class="stopka__mapa-dzial" href={sciezka('')} aria-current={biezaca('')}>{napisy.strony['']}</a>
-          <ul>
-            {
-              [...linki, 'na-miejscu' as const].map((k) => (
-                <li>
-                  <a href={sciezka(k)} aria-current={biezaca(k)}>
-                    {napisy.strony[k]}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </li>
       </ul>
     </nav>
-
-    <section class="stopka__zdjecia" aria-labelledby="zdjecia-tytul">
-      <h2 id="zdjecia-tytul" class="stopka__naglowek">{s.zdjecia}</h2>
-      <ul>
-        {
-          zdjecia.map((z) => (
-            <li>
-              {z.opis} –{' '}
-              {z.autor ? (
-                <>
-                  {s.fot} {z.autor}
-                  {z.licencja && `, ${z.licencja}`}
-                </>
-              ) : (
-                s.zdjecieNiewybrane
-              )}
-            </li>
-          ))
-        }
-        <li>{AUTOR_RYSUNKOW}</li>
-      </ul>
-    </section>
-
-    <div class="stopka__dol">
-      <p>{napisy.meta.nazwaForum} · {napisy.meta.organizator}</p>
-      <nav aria-label={s.nawigacja}>
-        <ul>
-          {
-            linkiStopki.map((k) => (
-              <li>
-                <a href={sciezka(k)} aria-current={biezaca(k)}>
-                  {napisy.strony[k]}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </div>
+    {zdjeciaWlaczone && <p class="stopka__uwaga">{napisy.zdjecia.testowe}</p>}
   </div>
 </footer>

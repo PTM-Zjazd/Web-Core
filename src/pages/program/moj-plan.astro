@@ -1,81 +1,104 @@
 ---
 /**
- * Mój plan: wystąpienia oznaczone gwiazdką (localStorage). Lista wszystkich wystąpień jest w HTML
- * (ukryta), skrypt pokazuje te z planu, zaznacza kolizje, robi link do udostępnienia (?plan=w001,p1)
- * i eksport .ics całego planu. Bez JavaScriptu – komunikat, że funkcja wymaga JS.
+ * Mój plan: wystąpienia dodane przyciskiem „Dodaj do mojego planu” (localStorage). Lista wszystkich
+ * wystąpień jest w HTML (ukryta), skrypt pokazuje te z planu, zaznacza kolizje, robi link do
+ * przeniesienia planu (?plan=w001,p1) i eksport .ics całego planu. Bez JavaScriptu – komunikat.
  */
 import Baza from '../../layouts/Baza.astro';
-import Ikona from '../../components/Ikona.astro';
 import NaglowekStrony from '../../components/NaglowekStrony.astro';
-import WpisListy from '../../components/program/WpisListy.astro';
 import '../../styles/program.css';
 import { sciezka, t } from '../../i18n';
-import { nazwaDnia } from '../../lib/czas';
+import { godzina, nazwaDnia, zakresGodzin } from '../../lib/czas';
 import { publikacja } from '../../data/zrodlo';
-import { indeks, porownajWystapienia } from '../../data/widoki';
+import { imieNazwisko, porownajWystapienia, prezentujacy, program } from '../../data/widoki';
 
 const napisy = t();
+const n = napisy.plan;
 const p = await publikacja();
-const ix = indeks(p);
+const prog = program(p);
 const wystapienia = [...p.wystapienia].sort(porownajWystapienia);
+const wielka = (s: string) => s.charAt(0).toLocaleUpperCase('pl') + s.slice(1);
 const dni = p.dni.map((dzien) => ({ dzien, lista: wystapienia.filter((w) => w.dzien === dzien) }));
 ---
 
 <Baza tytul={napisy.strony['program/moj-plan']} strona="program/moj-plan">
-  <NaglowekStrony strona="program/moj-plan" />
   <div
-    class="kontener sekcja sekcja--waska plan"
+    class="kontener strona plan"
     data-plan-strona
     data-dane={`${sciezka('program')}plan.json`}
-    data-kolizja={napisy.plan.kolizja}
+    data-kolizja={n.kolizja}
     data-nazwa-pliku="moj-plan-11-fmp.ics"
     data-nazwa-kalendarza={`${napisy.meta.nazwaForum} – ${napisy.strony['program/moj-plan']}`}
-    data-skopiowano={napisy.plan.skopiowano}
-    data-formy={napisy.plan.wPlanie.join('|')}
+    data-skopiowano={n.skopiowano}
+    data-formy={n.wPlanie.join('|')}
   >
-    <p class="wstep">{napisy.plan.wstep}</p>
+    <NaglowekStrony strona="program/moj-plan" wstep={napisy.wstepy['program/moj-plan']} />
     <p class="komunikat" data-bez-js>{napisy.ogolne.wymagaJs}</p>
 
     <div class="komunikat plan__import" data-import hidden>
-      <p>
-        <strong>{napisy.plan.zLinku}</strong>: <span data-import-liczba></span>.
-      </p>
+      <p><strong>{n.zLinku}</strong>: <span data-import-liczba></span>.</p>
       <div class="plan__przyciski">
-        <button type="button" class="przycisk przycisk--granat przycisk--maly" data-import-akcja="zastap">{napisy.plan.zastap}</button>
-        <button type="button" class="przycisk przycisk--obrys przycisk--maly" data-import-akcja="dolacz">{napisy.plan.dolacz}</button>
-        <button type="button" class="przycisk przycisk--obrys przycisk--maly" data-import-akcja="pomin">{napisy.plan.pomin}</button>
+        <button type="button" class="przycisk" data-import-akcja="zastap">{n.zastap}</button>
+        <button type="button" class="przycisk przycisk--obrys" data-import-akcja="dolacz">{n.dolacz}</button>
+        <button type="button" class="przycisk przycisk--obrys" data-import-akcja="pomin">{n.pomin}</button>
       </div>
     </div>
-    <p class="komunikat komunikat--blad" data-brak-pamieci hidden>{napisy.plan.brakPamieci}</p>
-    <p class="komunikat" data-nieznane hidden>{napisy.plan.nieznane}: <span data-nieznane-lista></span></p>
+    <p class="komunikat komunikat--blad" data-brak-pamieci hidden>{n.brakPamieci}</p>
+    <p class="komunikat" data-nieznane hidden>{n.nieznane}: <span data-nieznane-lista></span></p>
 
     <div class="plan__pasek" data-pasek hidden>
       <p class="plan__liczba" role="status" tabindex="-1" data-licznik-planu></p>
-      <div class="plan__przyciski">
-        <button type="button" class="przycisk przycisk--granat" data-eksport>
-          <Ikona nazwa="pobierz" />
-          {napisy.plan.eksport}
-        </button>
-      </div>
-      <p class="pomocniczy plan__opis">{napisy.plan.eksportOpis}</p>
+      <button type="button" class="przycisk" data-eksport>{n.eksport}</button>
+      <p class="pomocniczy">{n.eksportOpis}</p>
     </div>
 
     <p class="komunikat" data-pusty tabindex="-1" hidden>
-      {napisy.plan.pusty}
-      <a href={sciezka('program/harmonogram')}>{napisy.strony['program/harmonogram']}</a>
+      {n.pusty} <a href={sciezka('program')}>{n.doProgramu}</a>
     </p>
 
     <div class="plan__lista" data-lista>
       {
         dni.map((d) => (
-          <section class="grupa-listy" aria-labelledby={`plan-${d.dzien}`} data-dzien-planu hidden>
-            <h2 class="grupa-listy__tytul" id={`plan-${d.dzien}`}>
-              {nazwaDnia(d.dzien)}
-            </h2>
-            <ol class="lista-wystapien">
-              {d.lista.map((w) => (
-                <WpisListy wystapienie={w} ix={ix} poziom={3} zawszeGwiazdka data-plan-wpis="" data-dzien={w.dzien} data-od={w.od} data-do={w.do} hidden />
-              ))}
+          <section aria-labelledby={`plan-${d.dzien}`} data-dzien-planu hidden>
+            <h2 id={`plan-${d.dzien}`}>{wielka(nazwaDnia(d.dzien))}</h2>
+            <ol class="linie">
+              {d.lista.map((w) => {
+                const sala = prog.ix.sale.get(w.sala);
+                const sesja = w.sesja ? prog.ix.sesje.get(w.sesja) : undefined;
+                return (
+                  <li
+                    class:list={['wpis-planu', { 'wpis-planu--odwolane': w.status === 'odwolane' }]}
+                    data-plan-wpis
+                    data-wpis={w.id}
+                    data-dzien={w.dzien}
+                    data-od={w.od}
+                    data-do={w.do}
+                    hidden
+                  >
+                    <span class="wpis-planu__godzina">{godzina(w.od)}</span>
+                    <div class="wpis-planu__tresc">
+                      <a href={`${sciezka('program/wystapienia')}${w.id}/`}>{w.tytul}</a>
+                      <span>
+                        {`${imieNazwisko(prezentujacy(w))} · ${zakresGodzin(w.od, w.do)} · ${sala?.nazwa ?? ''}`}
+                        {sesja && ` · ${sesja.tytul}`}
+                        {w.status === 'odwolane' && <em>{` · ${napisy.program.odwolane}`}</em>}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      class="przycisk przycisk--obrys wpis-planu__usun"
+                      data-plan={w.id}
+                      data-plan-tekst
+                      data-etykieta-dodaj={napisy.program.dodajDoPlanu}
+                      data-etykieta-usun={napisy.program.usunZPlanu}
+                      hidden
+                    >
+                      <span data-napis>{napisy.program.usunZPlanu}</span>
+                      <span class="sr-only">{`: ${w.tytul}`}</span>
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
           </section>
         ))
@@ -83,20 +106,16 @@ const dni = p.dni.map((dzien) => ({ dzien, lista: wystapienia.filter((w) => w.dz
     </div>
 
     <section class="plan__link" aria-labelledby="przenies" data-udostepnij hidden>
-      <h2 id="przenies" class="sekcja__tytul sekcja__tytul--maly">{napisy.plan.przenies}</h2>
-      <p class="pomocniczy">{napisy.plan.przeniesOpis}</p>
-      <div class="plan__kopiuj">
-        <div class="pole">
-          <label for="link-planu">{napisy.plan.linkDoPlanu}</label>
-          <input id="link-planu" type="text" readonly data-link-planu />
-        </div>
-        <button type="button" class="przycisk przycisk--obrys" data-kopiuj>
-          <Ikona nazwa="link" />
-          {napisy.plan.kopiuj}
-        </button>
+      <h2 id="przenies">{n.przenies}</h2>
+      <p class="pomocniczy">{n.przeniesOpis}</p>
+      <div class="pole">
+        <label for="link-planu">{n.linkDoPlanu}</label>
+        <input id="link-planu" type="text" readonly data-link-planu />
       </div>
+      <p><button type="button" class="przycisk przycisk--obrys" data-kopiuj>{n.kopiuj}</button></p>
       <p class="pomocniczy" role="status" data-kopiuj-status></p>
     </section>
   </div>
   <script src="../../scripts/moj-plan.ts"></script>
+  <script src="../../scripts/gwiazdki.ts"></script>
 </Baza>

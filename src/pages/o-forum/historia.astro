@@ -1,5 +1,31 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Poprzednie Fora: numer, miasto i rok, link do strony (z CMS; puste – „do uzupełnienia”). */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import '../../styles/o-forum.css';
+import { t } from '../../i18n';
+import { poprzednieFora } from '../../data/tresci';
+
+const napisy = t();
+const fora = await poprzednieFora();
 ---
 
-<Zaslepka strona="o-forum/historia" />
+<Baza tytul={napisy.strony['o-forum/historia']} strona="o-forum/historia">
+  <div class="kontener strona">
+    <NaglowekStrony strona="o-forum/historia" wstep={napisy.wstepy['o-forum/historia']} />
+    <ul class="wiersze linie fora">
+      {
+        fora.map((f) => (
+          <li>
+            <span>
+              <b>{`${f.numer}. ${napisy.oForum.forum}`}</b>
+              <span>{f.miasto || f.rok ? [f.miasto, f.rok].filter(Boolean).join(', ') : napisy.oForum.miastoIRok}</span>
+            </span>
+            <span>{f.link ? <a href={f.link}>{napisy.oForum.stronaForum}</a> : napisy.ogolne.doUzupelnienia}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="probne">{napisy.oForum.probneHistoria}</p>
+  </div>
+</Baza>

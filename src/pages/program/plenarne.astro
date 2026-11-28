@@ -1,39 +1,71 @@
 ---
-/** Wykłady plenarne: profile prelegentów z CMS (Web-Tresci) z terminem i salą z programu. */
+/**
+ * Wykłady plenarne: rozwijana lista – osoba, dzień i godzina, uczelnia; w środku temat, streszczenie
+ * i biogram z CMS (Web-Tresci/prelegenci, połączone polem „wystapienie”).
+ */
+import { render } from 'astro:content';
 import Baza from '../../layouts/Baza.astro';
 import NaglowekStrony from '../../components/NaglowekStrony.astro';
-import ProfilPrelegenta from '../../components/tresci/ProfilPrelegenta.astro';
+import Abstrakt from '../../components/program/Abstrakt.astro';
 import '../../styles/program.css';
-import { t } from '../../i18n';
-import { prelegenci } from '../../data/tresci';
+import { sciezka, t } from '../../i18n';
+import { dzienTygodnia, zakresGodzin } from '../../lib/czas';
 import { publikacja } from '../../data/zrodlo';
-import { indeks } from '../../data/widoki';
+import { prelegenci } from '../../data/tresci';
+import { imieNazwisko, porownajWystapienia, prezentujacy } from '../../data/widoki';
 
 const napisy = t();
+const n = napisy.program;
 const p = await publikacja();
-const ix = indeks(p);
-const lista = await prelegenci('plenarny');
+const osoby = await prelegenci();
+const wyklady = await Promise.all(
+  p.wystapienia
+    .filter((w) => w.typ === 'plenarny' || w.typ === 'laureata')
+    .sort(porownajWystapienia)
+    .map(async (w) => {
+      const wpis = osoby.find((o) => o.data.wystapienie === w.id);
+      return { w, osoba: prezentujacy(w), biogram: wpis ? (await render(wpis)).Content : null };
+    }),
+);
+const sala = (id: string) => p.sale.find((s) => s.id === id)?.nazwa ?? '';
 ---
 
 <Baza tytul={napisy.strony['program/plenarne']} strona="program/plenarne">
-  <NaglowekStrony strona="program/plenarne" />
-  <div class="kontener sekcja">
-    <p class="wstep">{napisy.prelegenci.wstepPlenarne}</p>
-    {
-      lista.length > 0 ? (
-        <ul class="lista-profili">
-          {lista.map((pr) => {
-            const w = pr.data.wystapienie ? ix.wystapienia.get(pr.data.wystapienie) : undefined;
-            return (
-              <li>
-                <ProfilPrelegenta prelegent={pr} wystapienie={w} sala={w ? ix.sale.get(w.sala)?.nazwa : undefined} />
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p class="pomocniczy">{napisy.prelegenci.brak}</p>
-      )
-    }
+  <div class="kontener strona">
+    <NaglowekStrony strona="program/plenarne" wstep={napisy.wstepy['program/plenarne']} />
+    <div class="rozwijane plenarne">
+      {
+        wyklady.map(({ w, osoba, biogram: Biogram }) => (
+          <details id={w.id}>
+            <summary>
+              <span class="zdjecie zaslepka zaslepka--osoba plenarne__zdjecie">
+                <span aria-hidden="true">{napisy.zdjecia.zaslepka}</span>
+              </span>
+              <span>
+                <span class="plenarne__osoba">{imieNazwisko(osoba)}</span>
+                <span class="plenarne__kiedy">{`${dzienTygodnia(w.dzien)}, ${zakresGodzin(w.od, w.do)} · ${osoba.afiliacja}`}</span>
+              </span>
+            </summary>
+            <div>
+              <p class="plenarne__temat">{w.tytul}</p>
+              <p class="pomocniczy">{`${sala(w.sala)}${w.nagroda ? ` · ${w.nagroda}` : ''}`}</p>
+              <section class="referat-sekcja">
+                <h2 class="sr-only">{n.oWykladzie}</h2>
+                {w.abstrakt ? <Abstrakt tekst={w.abstrakt} /> : <p>{n.streszczenieWkrotce}</p>}
+              </section>
+              {Biogram && (
+                <div class="tresc plenarne__biogram">
+                  <Biogram />
+                </div>
+              )}
+              <p>
+                <a href={`${sciezka('program/wystapienia')}${w.id}/`}>{n.stronaReferatu}</a>
+              </p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+    <p class="probne">{n.probne}</p>
   </div>
 </Baza>

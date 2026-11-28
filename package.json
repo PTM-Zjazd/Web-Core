@@ -6,14 +6,17 @@
   "description": "Strona 11. Forum Matematyków Polskich, Gdańsk 2027",
   "scripts": {
     "dev": "astro dev",
+    "dev:zdjecia": "node scripts/zdjecia-testowe.mjs --dev",
     "build": "astro build",
+    "build:zdjecia": "node scripts/zdjecia-testowe.mjs --build",
     "preview": "astro preview",
     "check": "astro check",
     "check:cms": "node scripts/sprawdz-cms.mjs",
     "test:a11y": "node scripts/a11y.mjs",
     "test:links": "node scripts/linki.mjs",
     "astro": "astro",
-    "dane-testowe": "node scripts/dane-testowe/zapisz.ts"
+    "dane-testowe": "node scripts/dane-testowe/zapisz.ts",
+    "zdjecia-testowe": "node scripts/zdjecia-testowe.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

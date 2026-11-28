@@ -1,0 +1,16 @@
+---
+/** Pasek zdjęcia działu na górze podstrony (wchodzi pod nagłówek), podpis kursywą w prawym dolnym rogu. */
+import Zdjecie from './Zdjecie.astro';
+import type { Kadr } from '../zdjecia';
+
+interface Props {
+  kadr: Kadr;
+}
+
+const { kadr } = Astro.props;
+---
+
+<div class="pasek na-granacie">
+  <Zdjecie plik={kadr.plik} pozycja={kadr.pozycja} leniwe={false} />
+  {kadr.podpis && <p class="pasek__podpis">{kadr.podpis}</p>}
+</div>

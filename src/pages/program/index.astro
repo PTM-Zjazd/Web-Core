@@ -1,5 +1,165 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/**
+ * Program: kalendarz dnia z osią 9–21. Na telefonie dni przesuwa się palcem (scroll-snap) albo
+ * strzałkami w przyklejonym nagłówku dnia; na komputerze cały tydzień w pięciu kolumnach.
+ * Blok sesji równoległych otwiera panel: sesje z salą, organizatorami i pierwszym (albo bieżącym)
+ * referatem. Treść panelu jest na tej stronie (sekcje .zrodla-panelu) – bez JavaScriptu to zwykłe
+ * kotwice. Czerwona linia „teraz” w strefie Europe/Warsaw; ?teraz=2027-09-06T11:47 symuluje czas.
+ */
+import Baza from '../../layouts/Baza.astro';
+import Arkusz from '../../components/Arkusz.astro';
+import Ikona from '../../components/Ikona.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Zdjecie from '../../components/Zdjecie.astro';
+import ZrodlaBlokow from '../../components/program/ZrodlaBlokow.astro';
+import '../../styles/program.css';
+import { sciezka, t } from '../../i18n';
+import { godzina, minuty, nazwaDnia } from '../../lib/czas';
+import { publikacja } from '../../data/zrodlo';
+import { imieNazwisko, prezentujacy, program, wpisyDnia, zakresOsi } from '../../data/widoki';
+import { kafelkiProgramu } from '../../zdjecia';
+
+const napisy = t();
+const n = napisy.program;
+const p = await publikacja();
+const prog = program(p);
+const os = zakresOsi(p);
+const godziny = Array.from({ length: (os.do - os.od) / 60 + 1 }, (_, i) => os.od + i * 60);
+const wielka = (s: string) => s.charAt(0).toLocaleUpperCase('pl') + s.slice(1);
+const nazwa = (d: string) => wielka(nazwaDnia(d));
+const od = (g: string) => minuty(g) - os.od;
+const dl = (a: string, b: string) => minuty(b) - minuty(a);
+const typTowarzyszacy = new Set(['towarzyszace', 'bankiet', 'wycieczka']);
+const typWykladu = new Set(['otwarcie', 'zamkniecie']);
+const dni = p.dni.map((dzien) => ({ dzien, wpisy: wpisyDnia(p, prog, dzien) }));
+const kafelki = (['sesje', 'plenarne', 'ksiega', 'wydarzenia'] as const).map((k) => ({
+  klucz: k,
+  href: sciezka(`program/${k}`),
+  ...n.kafelki[k],
+  kadr: kafelkiProgramu[k],
+}));
 ---
 
-<Zaslepka strona="program" />
+<Baza tytul={napisy.strony.program} strona="program">
+  <div class="kontener strona">
+    <NaglowekStrony strona="program" />
+    <p class="wstep">
+      <span class="tylko-telefon">{napisy.wstepy.program}</span>
+      <span class="tylko-komputer">{napisy.wstepy.programKomputer}</span>
+    </p>
+    <p class="probne">{n.probne}</p>
+  </div>
+
+  <div class="kontener program" data-program data-teraz={n.teraz}>
+    <div class="dzien-naglowek" data-dzien-naglowek hidden>
+      <button type="button" class="przycisk-ikona" data-dzien-wstecz>
+        <Ikona nazwa="w-lewo" rozmiar={24} />
+        <span class="sr-only">{n.poprzedniDzien}</span>
+      </button>
+      <p class="dzien-naglowek__nazwa" aria-hidden="true" data-dzien-nazwa>{nazwa(p.dni[0] ?? '')}</p>
+      <button type="button" class="przycisk-ikona" data-dzien-dalej>
+        <Ikona nazwa="w-prawo" rozmiar={24} />
+        <span class="sr-only">{n.nastepnyDzien}</span>
+      </button>
+    </div>
+
+    <div class="dni" tabindex="0" role="group" aria-label={n.dniForum} data-dni style={`--dni:${p.dni.length}`}>
+      {
+        dni.map(({ dzien, wpisy }) => (
+          <section class="dzien" id={`dzien-${dzien}`} aria-labelledby={`tytul-${dzien}`} data-dzien={dzien} data-nazwa={nazwa(dzien)}>
+            <h2 class="dzien__tytul" id={`tytul-${dzien}`}>
+              {nazwa(dzien)}
+            </h2>
+            <div class="kal" style={`--minut:${os.do - os.od}`} data-kal data-os={os.od}>
+              {godziny.map((g) => (
+                <div class="kal__godzina" style={`--od:${g - os.od}`} aria-hidden="true">
+                  <span>{`${g / 60}:00`}</span>
+                </div>
+              ))}
+              <ol class="kal__wpisy">
+                {wpisy.map((wpis) => {
+                  const styl = `--od:${od(wpis.od)};--dl:${dl(wpis.od, wpis.do)}`;
+                  const wysoki = dl(wpis.od, wpis.do) >= 50;
+                  if (wpis.rodzaj === 'blok') {
+                    const b = wpis.blok;
+                    return (
+                      <li>
+                        <a class="kal__wpis kal__wpis--blok" style={styl} href={`#blok-${b.id}`} data-arkusz={`blok-${b.id}`}>
+                          <b>
+                            {godzina(b.od)} {n.sesjeRownolegle}
+                          </b>
+                          <span class="kal__nazwy">{b.sesje.map((s) => s.sesja?.skrot ?? n.zgloszone).join(' · ')}</span>
+                          {dl(b.od, b.do) >= 90 && <span class="kal__wskazowka">{n.sesjeSaleReferaty}</span>}
+                        </a>
+                      </li>
+                    );
+                  }
+                  if (wpis.rodzaj === 'wyklad') {
+                    const w = wpis.wystapienie;
+                    return (
+                      <li>
+                        <a class="kal__wpis kal__wpis--wyklad" style={styl} href={`${sciezka('program/wystapienia')}${w.id}/`}>
+                          <b>
+                            {godzina(w.od)} {n.typ[w.typ]}
+                          </b>
+                          {wysoki && <span class="kal__opis">{`${w.tytul} – ${imieNazwisko(prezentujacy(w))}`}</span>}
+                        </a>
+                      </li>
+                    );
+                  }
+                  const e = wpis.wydarzenie;
+                  if (typTowarzyszacy.has(e.rodzaj)) {
+                    return (
+                      <li>
+                        <a class="kal__wpis kal__wpis--towarzyszace" style={styl} href={`${sciezka('program/wydarzenia')}#${e.id}`}>
+                          <b>
+                            {godzina(e.od)} {e.nazwa}
+                          </b>
+                          {wysoki && e.miejsce && <span class="kal__opis">{e.miejsce}</span>}
+                        </a>
+                      </li>
+                    );
+                  }
+                  return (
+                    <li>
+                      <div class:list={['kal__wpis', typWykladu.has(e.rodzaj) ? 'kal__wpis--wyklad' : 'kal__wpis--przerwa']} style={styl}>
+                        <span>
+                          <b>{godzina(e.od)}</b> {e.nazwa}
+                        </span>
+                        {wysoki && e.miejsce && <span class="kal__opis">{e.miejsce}</span>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="kontener strona">
+    <ZrodlaBlokow bloki={prog.bloki} />
+
+    <section class="wiecej szeroko" aria-labelledby="wiecej">
+      <h2 id="wiecej">{n.wiecejWProgramie}</h2>
+      <ul class="kafelki">
+        {
+          kafelki.map((k) => (
+            <li>
+              <a href={k.href}>
+                <Zdjecie plik={k.kadr.plik} pozycja={'pozycja' in k.kadr ? k.kadr.pozycja : undefined} />
+                <strong>{k.tytul}</strong>
+                <small>{k.opis}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <Arkusz slot="po-stopce" />
+  <script src="../../scripts/program.ts"></script>
+</Baza>

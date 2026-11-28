@@ -1,0 +1,88 @@
+---
+/**
+ * Szczegóły referatu: kiedy, gdzie, sesja, autorzy z afiliacjami, abstrakt (KaTeX przy buildzie),
+ * „Dodaj do mojego planu” i link do księgi abstraktów. To samo na stronie referatu i w panelu
+ * na stronie sesji (panel kopiuje ten fragment z HTML strony – bez pobierania z sieci).
+ */
+import Abstrakt from './Abstrakt.astro';
+import { sciezka, t } from '../../i18n';
+import { dzienTygodnia, zakresGodzin } from '../../lib/czas';
+import { imieNazwisko } from '../../data/widoki';
+import type { Sala, Sesja, Wystapienie } from '../../data/publikacja';
+
+interface Props {
+  w: Wystapienie;
+  sala: Sala;
+  poprzedniaSala?: Sala | undefined;
+  sesja?: Sesja | undefined;
+  /** Numer bloku sesji, w którym jest referat. */
+  numerBloku?: number | undefined;
+  /** Link „Strona referatu” (w panelu). */
+  linkDoStrony?: boolean;
+  /** Poziom nagłówków sekcji (na stronie h2, w panelu h3). */
+  poziom?: 2 | 3;
+}
+
+const { w, sala, poprzedniaSala, sesja, numerBloku, linkDoStrony = false, poziom = 3 } = Astro.props;
+const napisy = t();
+const n = napisy.program;
+const Naglowek = `h${poziom}` as 'h2' | 'h3';
+const odwolane = w.status === 'odwolane';
+const adresSesji = sesja ? `${sciezka('program/sesje')}${sesja.id}/${numerBloku ? `#blok-${numerBloku}` : ''}` : null;
+---
+
+{
+  odwolane && (
+    <p class="komunikat komunikat--blad referat-dane">
+      <strong>{n.odwolane}</strong>
+    </p>
+  )
+}
+<dl class="dane referat-dane">
+  <dt>{n.kiedy}</dt>
+  <dd>{`${dzienTygodnia(w.dzien)}, ${zakresGodzin(w.od, w.do)}`}</dd>
+  <dt>{n.gdzie}</dt>
+  <dd>
+    {sala.nazwa}{sala.opis && `, ${sala.opis}`}
+    {poprzedniaSala && <em>{` (${n.zmianaSali} ${poprzedniaSala.nazwa})`}</em>}
+  </dd>
+  {
+    sesja && adresSesji && (
+      <>
+        <dt>{n.sesja}</dt>
+        <dd>
+          <a href={adresSesji}>{sesja.tytul}</a>
+          {numerBloku && `, ${n.blok} ${numerBloku}`}
+        </dd>
+      </>
+    )
+  }
+  <dt>{n.autorzy}</dt>
+  <dd>{w.autorzy.map((a) => `${imieNazwisko(a)} (${a.afiliacja})`).join(', ')}</dd>
+</dl>
+
+<section class="referat-sekcja">
+  <Naglowek>{n.abstrakt}</Naglowek>
+  {w.abstrakt ? <Abstrakt tekst={w.abstrakt} /> : <p class="pomocniczy">{n.streszczenieWkrotce}</p>}
+</section>
+
+<div class="referat-akcje">
+  {
+    !odwolane && (
+      <button
+        type="button"
+        class="przycisk"
+        data-plan={w.id}
+        data-plan-tekst
+        data-etykieta-dodaj={n.dodajDoPlanu}
+        data-etykieta-usun={n.usunZPlanu}
+        hidden
+      >
+        <span data-napis>{n.dodajDoPlanu}</span>
+      </button>
+    )
+  }
+  <a href={`${sciezka('program/ksiega')}#${w.id}`}>{napisy.strony['program/ksiega']}</a>
+  {!odwolane && <a href={`${sciezka('program/wystapienia')}${w.id}.ics`} download={`${w.id}.ics`}>{n.plikIcs}</a>}
+  {linkDoStrony && <a href={`${sciezka('program/wystapienia')}${w.id}/`}>{n.stronaReferatu}</a>}
+</div>

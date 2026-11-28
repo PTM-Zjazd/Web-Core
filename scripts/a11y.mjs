@@ -46,8 +46,16 @@ const brzegowe = przypadkiBrzegowe(
   generujPublikacje({ ziarno: ZIARNO_DANYCH_TESTOWYCH, od: TERMIN_FORUM.od, do: TERMIN_FORUM.do }),
 );
 const PROBKI = {
-  'program/wystapienia/': [brzegowe.bladLatex, brzegowe.dlugiTytul, brzegowe.szesciuAutorow, brzegowe.odwolane, 'p1'],
-  'program/sesje/': [brzegowe.sesjaJednoWystapienie, 's01'],
+  'program/wystapienia/': [
+    brzegowe.bladLatex,
+    brzegowe.dlugiTytul,
+    brzegowe.szesciuAutorow,
+    brzegowe.dlugieNazwisko,
+    brzegowe.odwolane,
+    brzegowe.przeniesione,
+    'p1',
+  ],
+  'program/sesje/': [brzegowe.sesjaJednoWystapienie, 's01', 'zgloszone'],
 };
 const ZAPASOWO = 3;
 
@@ -65,7 +73,17 @@ for (const [katalog, id] of Object.entries(PROBKI)) {
 }
 
 const baza = BASE.replace(/\/$/, '');
-const adresy = wybrane.sort().map((sciezka) => `http://${HOST}:${PORT}${baza}/${sciezka}`);
+const adres = (sciezka) => `http://${HOST}:${PORT}${baza}/${sciezka}`;
+// Tryb ciemny (?tryb=dark – public/tryb.js) na stronach z każdego szablonu.
+const CIEMNE = ['', 'program/', 'program/sesje/s01/', 'program/wystapienia/p1/', 'program/ksiega/', 'rejestracja/', 'aktualnosci/', 'pobyt/', 'o-forum/', 'o-forum/komitet-naukowy/', 'na-miejscu/'];
+// Karuzele (oś czasu na głównej, bloki na stronie sesji) mają slajdy poza widokiem. axe nie mierzy
+// kontrastu tekstu przyciętego przez przewijany kontener i zgłasza go jako „do sprawdzenia”, a pa11y
+// domyślnie liczy to jako błąd. Na tych stronach takie zgłoszenia są ostrzeżeniami: slajdy widoczne
+// (te same kolory i klasy) axe sprawdza normalnie, a każde zgłoszenie o zmierzonym kontraście dalej jest błędem.
+const KARUZELE = (s) => s === '' || (s.startsWith('program/sesje/') && s !== 'program/sesje/');
+const wpis = (s, dopisek = '') =>
+  KARUZELE(s) ? { url: adres(s) + dopisek, levelCapWhenNeedsReview: 'warning' } : adres(s) + dopisek;
+const adresy = [...wybrane.sort().map((s) => wpis(s)), ...CIEMNE.filter((s) => sciezki.includes(s)).map((s) => wpis(s, '?tryb=dark'))];
 
 const konfiguracja = {
   defaults: {
@@ -78,7 +96,9 @@ const konfiguracja = {
     // - svg[aria-hidden]: rysunki-motywy (dekoracja, WCAG 1.4.3 jej nie obejmuje).
     hideElements: '.katex-html, svg[aria-hidden="true"]',
     // Na runnerach Ubuntu 24.04 sandbox Chrome blokuje AppArmor. Testujemy tylko własne strony z localhost.
-    chromeLaunchConfig: { args: process.env.CI ? ['--no-sandbox'] : [] },
+    // Animacje wyłączone (prefers-reduced-motion): pa11y mierzy zaraz po załadowaniu, więc pojawiający się
+    // tekst na pierwszym ekranie łapałby w połowie przejścia. Stan końcowy jest ten sam co bez animacji.
+    chromeLaunchConfig: { args: ['--force-prefers-reduced-motion', ...(process.env.CI ? ['--no-sandbox'] : [])] },
   },
   urls: adresy,
 };
@@ -91,7 +111,7 @@ const require = createRequire(import.meta.url);
 const pakiet = require.resolve('pa11y-ci/package.json');
 const bin = join(dirname(pakiet), JSON.parse(readFileSync(pakiet, 'utf8')).bin['pa11y-ci']);
 
-console.log(`pa11y-ci: ${adresy.length} stron (z ${sciezki.length}; wystąpienia i sesje na próbce)`);
+console.log(`pa11y-ci: ${adresy.length} adresów (z ${sciezki.length} stron; wystąpienia i sesje na próbce, wybrane także w trybie ciemnym)`);
 // Serwer działa w tym procesie, więc pa11y-ci uruchamiamy asynchronicznie
 // (spawnSync zablokowałby serwer i test by się zawiesił).
 const serwer = await preview({ logLevel: 'warn', server: { host: HOST, port: PORT } });

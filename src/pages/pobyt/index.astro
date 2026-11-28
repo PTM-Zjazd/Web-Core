@@ -1,5 +1,36 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/** Pobyt: wstęp i zestawienie z CMS, potem podstrony z miniaturami (Dojazd, Noclegi, O Gdańsku). */
+import Baza from '../../layouts/Baza.astro';
+import StronaTresci from '../../components/StronaTresci.astro';
+import Zdjecie from '../../components/Zdjecie.astro';
+import { sciezka, t } from '../../i18n';
+import { kafelkiPobytu } from '../../zdjecia';
+
+const napisy = t();
+const podstrony = (['dojazd', 'noclegi', 'gdansk'] as const).map((k) => ({
+  href: sciezka(`pobyt/${k}`),
+  tytul: napisy.strony[`pobyt/${k}`],
+  opis: napisy.pobyt.podstrony[k],
+  kadr: kafelkiPobytu[k],
+}));
 ---
 
-<Zaslepka strona="pobyt" />
+<Baza tytul={napisy.strony.pobyt} strona="pobyt">
+  <StronaTresci klucz="pobyt" strona="pobyt" wiersze>
+    <ul class="spis szeroko" slot="przed">
+      {
+        podstrony.map((s) => (
+          <li>
+            <a href={s.href}>
+              <Zdjecie plik={s.kadr.plik} pozycja={'pozycja' in s.kadr ? s.kadr.pozycja : undefined} />
+              <span>
+                <strong>{s.tytul}</strong>
+                <small>{s.opis}</small>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </StronaTresci>
+</Baza>

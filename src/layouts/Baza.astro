@@ -1,27 +1,38 @@
 ---
+/**
+ * Układ każdej strony: baner danych testowych, nagłówek z menu, pasek zdjęcia działu, treść, stopka.
+ * Skrypty tylko z plików (pod CSP script-src 'self'): public/tryb.js w <head> i moduły Astro.
+ */
 import '../styles/fonty.css';
 import '../styles/tokens.css';
 import '../styles/baza.css';
-import '../styles/szkielet.css';
 import Baner from '../components/Baner.astro';
 import Naglowek from '../components/Naglowek.astro';
+import Pasek from '../components/Pasek.astro';
 import Stopka from '../components/Stopka.astro';
-import { INDEKSOWANIE } from '../config';
+import { BASE, INDEKSOWANIE } from '../config';
 import { t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
+import { paski, type Kadr } from '../zdjecia';
 
 interface Props {
   tytul: string;
-  /** Klucz bieżącej strony (do aria-current w menu). null dla stron spoza menu, np. 404. */
+  /** Klucz bieżącej strony (dział w menu, pasek zdjęcia). null dla stron spoza menu, np. 404. */
   strona: KluczStrony | null;
   opis?: string;
+  /** Pasek zdjęcia: domyślnie kadr strony z src/zdjecia.ts; false – bez paska. */
+  pasek?: Kadr | false;
+  /** Strona zaczyna się pełnoekranowym zdjęciem (strona główna). */
+  pierwszyEkran?: boolean;
 }
 
-const { tytul, strona, opis } = Astro.props;
+const { tytul, strona, opis, pierwszyEkran = false } = Astro.props;
 const napisy = t();
-const pelnyTytul = strona === '' ? napisy.meta.nazwaForum : `${tytul} – ${napisy.meta.nazwaForum}`;
+const pasek = Astro.props.pasek === false ? null : (Astro.props.pasek ?? (strona !== null ? paski[strona] : undefined) ?? null);
+const pelnyTytul = strona === '' ? napisy.meta.nazwaForum : `${tytul} · ${napisy.meta.nazwaKrotka}`;
 // Strona spoza menu (np. 404) nie ma adresu kanonicznego.
 const kanoniczny = strona === null ? null : new URL(Astro.url.pathname, Astro.site);
+const baza = BASE.endsWith('/') ? BASE : `${BASE}/`;
 ---
 
 <!doctype html>
@@ -32,16 +43,21 @@ const kanoniczny = strona === null ? null : new URL(Astro.url.pathname, Astro.si
     <title>{pelnyTytul}</title>
     <meta name="description" content={opis ?? napisy.meta.opisDomyslny} />
     <meta name="theme-color" content="#0e1d36" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href={`${baza}favicon.svg`} type="image/svg+xml" />
     {!INDEKSOWANIE && <meta name="robots" content="noindex, nofollow" />}
     {kanoniczny && <link rel="canonical" href={kanoniczny} />}
+    <script is:inline src={`${baza}tryb.js`}></script>
   </head>
   <body>
     <a class="pomin" href="#tresc">{napisy.ogolne.przejdzDoTresci}</a>
     <Baner />
-    <Naglowek strona={strona} />
-    <main id="tresc" tabindex="-1">
+    <Naglowek strona={strona} nadZdjeciem={pierwszyEkran || pasek !== null} />
+    <main id="tresc" tabindex="-1" class:list={{ 'bez-paska': !pierwszyEkran && pasek === null }}>
+      {pasek && <Pasek kadr={pasek} />}
       <slot />
     </main>
-    <Stopka strona={strona} />
+    <Stopka />
+    <slot name="po-stopce" />
   </body>
 </html>

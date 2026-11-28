@@ -1,16 +1,15 @@
 ---
-/** Strona wystąpienia: autorzy z afiliacjami, termin, sala, sesja, MSC, abstrakt, .ics i „Mój plan”. */
+/**
+ * Strona referatu albo wykładu – działa bez JavaScriptu. Ta sama treść co w panelu na stronie sesji:
+ * kiedy, gdzie, sesja, autorzy z afiliacjami, abstrakt, „Mój plan”, .ics i link do księgi.
+ */
 import Baza from '../../../layouts/Baza.astro';
-import Ikona from '../../../components/Ikona.astro';
 import NaglowekStrony from '../../../components/NaglowekStrony.astro';
-import Abstrakt from '../../../components/program/Abstrakt.astro';
+import SzczegolyReferatu from '../../../components/program/SzczegolyReferatu.astro';
 import '../../../styles/program.css';
 import { sciezka, t } from '../../../i18n';
-import { nazwaDnia, zakresGodzin } from '../../../lib/czas';
-import { okruszkiPodstrony } from '../../../lib/okruszki';
-import { dzialMsc, nazwaDzialuMsc } from '../../../data/msc';
 import { publikacja } from '../../../data/zrodlo';
-import { imieNazwisko, indeks } from '../../../data/widoki';
+import { imieNazwisko, prezentujacy, program, ZGLOSZONE } from '../../../data/widoki';
 import type { Wystapienie } from '../../../data/publikacja';
 
 export async function getStaticPaths() {
@@ -24,141 +23,40 @@ interface Props {
 
 const { w } = Astro.props;
 const napisy = t();
+const n = napisy.program;
 const p = await publikacja();
-const ix = indeks(p);
-const sala = ix.sale.get(w.sala)!;
-const poprzedniaSala = w.poprzedniaSala ? ix.sale.get(w.poprzedniaSala) : undefined;
-const sesja = w.sesja ? ix.sesje.get(w.sesja) : undefined;
-const odwolane = w.status === 'odwolane';
-const typ = w.nagroda ? `${napisy.program.typ[w.typ]} · ${w.nagroda}` : napisy.program.typ[w.typ];
-const harmonogramDnia = `${sciezka('program/harmonogram')}?dzien=${w.dzien}#dzien-${w.dzien}`;
-const opis = `${typ}: ${w.tytul} – ${w.autorzy.map(imieNazwisko).join(', ')}.`;
+const prog = program(p);
+const sesja = w.sesja ? prog.ix.sesje.get(w.sesja) : undefined;
+const klucz = w.sesja ?? (w.typ === 'zgloszony' ? ZGLOSZONE : null);
+const numerBloku = klucz ? prog.blokiSesji.get(klucz)?.find((b) => b.wystapienia.some((x) => x.id === w.id))?.numer : undefined;
+const osoba = prezentujacy(w);
+const rodzic =
+  w.typ === 'plenarny' || w.typ === 'laureata'
+    ? { nazwa: napisy.strony['program/plenarne'], href: sciezka('program/plenarne') }
+    : sesja
+      ? { nazwa: sesja.tytul, href: `${sciezka('program/sesje')}${sesja.id}/${numerBloku ? `#blok-${numerBloku}` : ''}` }
+      : { nazwa: n.zgloszone, href: `${sciezka('program/sesje')}${ZGLOSZONE}/${numerBloku ? `#blok-${numerBloku}` : ''}` };
+const opis = `${n.typ[w.typ]}: ${w.tytul} – ${w.autorzy.map(imieNazwisko).join(', ')}.`;
 ---
 
 <Baza tytul={w.tytul} strona="program/wystapienia" opis={opis}>
-  <NaglowekStrony
-    strona="program/wystapienia"
-    tytul={w.tytul}
-    okruszki={okruszkiPodstrony('program/wystapienia')}
-    nadtytul={typ}
-    dlugiTytul
-  />
-
-  <div class="kontener sekcja sekcja--waska">
-    <div class="wystapienie">
-      <div class="wystapienie__glowna">
-        {
-          odwolane && (
-            <p class="komunikat komunikat--blad">
-              <strong>{napisy.program.odwolane}.</strong> {napisy.program.odwolaneOpis}
-            </p>
-          )
-        }
-        <section aria-labelledby="autorzy">
-          <h2 id="autorzy" class="sekcja__tytul sekcja__tytul--maly">{napisy.program.autorzy}</h2>
-          <ul class="autorzy">
-            {
-              w.autorzy.map((a) => (
-                <li class:list={['autor', { 'autor--prezentuje': a.prezentuje }]}>
-                  <span class="autor__imie">{imieNazwisko(a)}</span>
-                  {a.prezentuje && (
-                    <>
-                      {' '}
-                      <span class="znacznik znacznik--jasny autor__rola">{napisy.program.prezentuje}</span>
-                    </>
-                  )}
-                  <span class="autor__afiliacja">{a.afiliacja}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-        <section aria-labelledby="abstrakt">
-          <h2 id="abstrakt" class="sekcja__tytul sekcja__tytul--maly">{napisy.program.abstrakt}</h2>
-          <Abstrakt tekst={w.abstrakt} />
-        </section>
-      </div>
-
-      <aside class="szczegoly" aria-label={napisy.program.szczegoly}>
-        <dl class="szczegoly__lista">
-          <div>
-            <dt>{napisy.program.dzien}</dt>
-            <dd><a href={harmonogramDnia}>{nazwaDnia(w.dzien)}</a></dd>
-          </div>
-          <div>
-            <dt>{napisy.program.godzina}</dt>
-            <dd>{zakresGodzin(w.od, w.do)}</dd>
-          </div>
-          <div>
-            <dt>{napisy.program.sala}</dt>
-            <dd>
-              {sala.nazwa}
-              {sala.opis && <span class="pomocniczy"> · {sala.opis}</span>}
-              {
-                poprzedniaSala && (
-                  <span class="znacznik znacznik--jasny">
-                    {napisy.program.zmianaSali} ({napisy.program.wczesniej} {poprzedniaSala.nazwa})
-                  </span>
-                )
-              }
-            </dd>
-          </div>
-          {
-            sesja && (
-              <div>
-                <dt>{napisy.program.sesja}</dt>
-                <dd>
-                  <a href={`${sciezka('program/sesje')}${sesja.id}/`}>{sesja.tytul}</a>
-                </dd>
-              </div>
-            )
-          }
-          {
-            w.msc.length > 0 && (
-              <div>
-                <dt>{napisy.program.kodyMsc}</dt>
-                <dd>
-                  <ul class="kody-msc">
-                    {w.msc.map((kod) => (
-                      <li>
-                        <a href={`${sciezka('program/msc')}#msc-${kod}`} title={nazwaDzialuMsc(dzialMsc(kod))}>
-                          {kod}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            )
-          }
-        </dl>
-        {
-          !odwolane && (
-            <div class="szczegoly__akcje">
-              <button
-                type="button"
-                class="przycisk przycisk--granat przycisk-planu"
-                data-plan={w.id}
-                data-plan-tekst
-                data-etykieta-dodaj={napisy.program.dodajDoPlanu}
-                data-etykieta-usun={napisy.program.usunZPlanu}
-                hidden
-              >
-                <Ikona nazwa="gwiazdka" />
-                <span data-napis>{napisy.program.dodajDoPlanu}</span>
-              </button>
-              <a class="przycisk przycisk--obrys" href={`${sciezka('program/wystapienia')}${w.id}.ics`} download={`${w.id}.ics`}>
-                <Ikona nazwa="kalendarz" />
-                {napisy.program.plikIcs}
-              </a>
-            </div>
-          )
-        }
-        <a class="link-strzalka" href={harmonogramDnia}>
-          {napisy.program.wroc}
-          <Ikona nazwa="strzalka" />
-        </a>
-      </aside>
+  <div class="kontener strona">
+    <NaglowekStrony
+      strona="program/wystapienia"
+      tytul={w.tytul}
+      wstep={`${imieNazwisko(osoba)} · ${osoba.afiliacja}`}
+      sciezka={[{ nazwa: napisy.strony.program, href: sciezka('program') }, rodzic, { nazwa: w.tytul }]}
+    />
+    <p class="probne">{n.probne}</p>
+    <div>
+      <SzczegolyReferatu
+        w={w}
+        sala={prog.ix.sale.get(w.sala)!}
+        poprzedniaSala={w.poprzedniaSala ? prog.ix.sale.get(w.poprzedniaSala) : undefined}
+        sesja={sesja}
+        numerBloku={numerBloku}
+        poziom={2}
+      />
     </div>
   </div>
   <script src="../../../scripts/gwiazdki.ts"></script>

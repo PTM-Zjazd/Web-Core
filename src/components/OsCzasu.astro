@@ -1,0 +1,84 @@
+---
+/**
+ * Oś czasu „Ważne daty”: kulki w skali prawdziwych dat, linia postępu do dziś, krótkie daty na zmianę
+ * nad i pod linią. Pod osią jeden termin (na start najbliższy), kolejne przesuwane palcem (scroll-snap);
+ * kulka podąża za przesunięciem, dotknięcie kulki przewija do jej terminu.
+ *
+ * Statyczny HTML z builda – wszystkie terminy są w treści. Kulki to linki do kart (#termin-…), więc
+ * bez JavaScriptu też działają. src/scripts/os-czasu.ts tylko przesuwa i przelicza „za N dni”.
+ */
+import '../styles/os-czasu.css';
+import { t } from '../i18n';
+import { forma } from '../lib/odmiana';
+import type { Termin } from '../data/tresci';
+
+interface Props {
+  terminy: Termin[];
+  etykieta: string;
+}
+
+const { terminy, etykieta } = Astro.props;
+const napisy = t();
+const czas = (d: string) => Date.parse(`${d}T12:00:00Z`);
+const poczatek = czas(terminy[0]?.data ?? '2000-01-01');
+const koniec = czas(terminy.at(-1)?.data ?? '2000-01-01');
+const rozpietosc = Math.max(1, koniec - poczatek);
+const pozycja = (d: string) => ((czas(d) - poczatek) / rozpietosc).toFixed(4);
+const najblizszy = terminy.findIndex((x) => !x.minal);
+const start = najblizszy < 0 ? terminy.length - 1 : najblizszy;
+// Postęp do dziś (z builda; skrypt przelicza w przeglądarce).
+const dzis = terminy[0] ? terminy[0].zaIle : 0;
+const postep = Math.max(0, Math.min(1, (-dzis * 86_400_000) / rozpietosc));
+const ile = (x: Termin) =>
+  x.minal ? napisy.os.minelo : x.zaIle <= 0 ? napisy.os.dzis : `${napisy.os.za} ${x.zaIle} ${forma(x.zaIle, napisy.ogolne.dni)}`;
+---
+
+<div
+  class="os"
+  data-os
+  data-start={start}
+  data-formy={napisy.ogolne.dni.join('|')}
+  data-minelo={napisy.os.minelo}
+  data-dzis={napisy.os.dzis}
+  data-za={napisy.os.za}
+  data-najblizszy={napisy.os.najblizszy}
+>
+  <div class="os__tor">
+    <span class="os__linia" aria-hidden="true"><span class="os__postep" style={`--postep:${postep.toFixed(4)}`} data-postep></span></span>
+    {
+      terminy.map((x, i) => (
+        <>
+          <a
+            class:list={['os__kulka', { 'os__kulka--minela': x.minal, 'os__kulka--najblizsza': i === najblizszy }]}
+            href={`#termin-${x.id}`}
+            style={`--x:${pozycja(x.data)}`}
+            data-kulka={i}
+            data-data={x.data}
+            aria-current={i === start ? 'true' : undefined}
+          >
+            <span class="sr-only">{`${x.etykieta}: ${x.opis}`}</span>
+          </a>
+          <span class:list={['os__data', { 'os__data--gora': i % 2 === 1, 'os__data--wybrana': i === start }]} style={`--x:${pozycja(x.data)}`} aria-hidden="true">
+            {x.krotka}
+          </span>
+        </>
+      ))
+    }
+  </div>
+  <div class="os__karty" tabindex="0" role="group" aria-label={`${etykieta}: ${napisy.os.karty}`} data-karty>
+    {
+      terminy.map((x, i) => (
+        <div class="os__karta" id={`termin-${x.id}`} data-karta={i} data-data={x.data} data-do={x.dataDo ?? x.data}>
+          <b>{x.etykieta}</b>
+          <span>{x.opis}</span>
+          <small class:list={{ minelo: x.minal }} data-ile>
+            {ile(x)}
+            {i === najblizszy && ` · ${napisy.os.najblizszy}`}
+          </small>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script src="../scripts/os-czasu.ts"></script>

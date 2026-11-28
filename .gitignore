@@ -5,6 +5,8 @@
 dane/
 *.csv
 *.xlsx
+# Zdjęcia testowe z makiety (bez licencji) – tylko lokalnie, npm run zdjecia-testowe
+public/img/test/
 
 # --- Zależności i wyniki budowy ---
 node_modules/

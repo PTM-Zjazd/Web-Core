@@ -25,13 +25,6 @@ export const REGISTRATION_TARGET: CelRejestracji = 'panel';
 export const REGISTRATION_FORM_URL = '';
 
 /**
- * Faza wdrożenia. Zmienia przycisk w nagłówku:
- * 1 – „Ważne daty”, 2 – „Zarejestruj się”, 3 – „Mój panel”, 4 – „Program”.
- */
-export type Faza = 1 | 2 | 3 | 4;
-export const FAZA: Faza = 1;
-
-/**
  * Katalog z treściami z CMS (repozytorium Web-Tresci), względem katalogu Web-Core.
  * Lokalnie i w CI oba repozytoria leżą obok siebie.
  */
@@ -44,12 +37,24 @@ export const INDEKSOWANIE = false;
 export const BANER_TESTOWY = true;
 
 /**
- * Termin Forum (daty w strefie Europe/Warsaw). Licznik dni, linia „teraz” i dni programu
- * biorą daty stąd. `testowy: true` – zmyślony tydzień danych testowych, strona dopisuje „(termin testowy)”.
+ * Zdjęcia testowe z makiety (bez licencji – tylko lokalnie, nigdy w repozytorium).
+ *
+ * false – zamiast zdjęć granatowe zaślepki z podpisem „zdjęcie”.
+ * true – zdjęcia z public/img/test/ (katalog w .gitignore; kopiuje je `npm run zdjecia-testowe`
+ *        z ../makiety/podglad-telefon/img). Brakujący plik i tak daje zaślepkę.
+ *
+ * Lokalnie można też nie zmieniać pliku: `npm run dev:zdjecia` (zmienna ZDJECIA_TESTOWE=1).
+ * W CI zdjęcia są zawsze wyłączone, a workflow sprawdza, że w dist/ nie ma katalogu img/test/.
+ */
+export const ZDJECIA_TESTOWE: boolean = false;
+
+/**
+ * Termin Forum (daty w strefie Europe/Warsaw). Linia „teraz” i dni programu biorą daty stąd.
+ * `testowy: true` – zmyślony tydzień danych testowych.
  */
 export const TERMIN_FORUM = { od: '2027-09-06', do: '2027-09-10', testowy: true } as const;
 
-/** Miejsce obrad. Puste – strona pokazuje „[miejsce obrad]”. */
+/** Miejsce wykładów (budynek i adres). Puste – strona pisze, że adres podamy wkrótce. */
 export const MIEJSCE_OBRAD = '';
 
 /** Adres e-mail Forum. Pusty – strona pisze, że adres podamy wkrótce (bez linku mailto). */

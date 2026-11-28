@@ -1,0 +1,35 @@
+---
+/**
+ * Zdjęcie motywu albo zaślepka. Zdjęcia testowe pokazują się tylko lokalnie (src/zdjecia.ts);
+ * bez nich granatowe pole z podpisem „zdjęcie”. Domyślnie dekoracyjne (alt=""), bo znaczenie
+ * niesie tekst obok – podpis paska albo nazwa w kafelku.
+ */
+import { t } from '../i18n';
+import { adresZdjecia, type Plik } from '../zdjecia';
+
+interface Props {
+  plik: Plik;
+  /** CSS object-position. */
+  pozycja?: string;
+  alt?: string;
+  class?: string;
+  leniwe?: boolean;
+  /** Kadr z większego zdjęcia (kafelki O Forum): przesunięcie left/top. */
+  x?: string;
+  y?: string;
+}
+
+const { plik, pozycja, alt = '', class: klasa, leniwe = true, x, y } = Astro.props;
+const adres = adresZdjecia(plik);
+const zmienne = [pozycja && `--pozycja:${pozycja}`, x && `--x:${x}`, y && `--y:${y}`].filter(Boolean).join(';') || undefined;
+---
+
+<span class:list={['zdjecie', klasa, { zaslepka: !adres, kadr: x !== undefined }]} style={zmienne}>
+  {
+    adres ? (
+      <img src={adres} alt={alt} loading={leniwe ? 'lazy' : 'eager'} decoding="async" />
+    ) : (
+      <span aria-hidden="true">{t().zdjecia.zaslepka}</span>
+    )
+  }
+</span>

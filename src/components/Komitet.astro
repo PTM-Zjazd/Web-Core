@@ -1,0 +1,41 @@
+---
+/**
+ * Skład komitetu jako siatka zdjęć: alfabetycznie po nazwisku, nikt nie jest wyróżniony,
+ * liczba osób nad siatką. Pod nazwiskiem uczelnia i dziedzina albo zadanie (komitet organizacyjny).
+ */
+import NaglowekStrony from './NaglowekStrony.astro';
+import { t } from '../i18n';
+import { liczba } from '../lib/odmiana';
+import { komitet } from '../data/tresci';
+import type { KluczStrony } from '../i18n/pl';
+
+interface Props {
+  nazwa: 'naukowy' | 'organizacyjny';
+  strona: KluczStrony;
+}
+
+const { nazwa, strona } = Astro.props;
+const napisy = t();
+const osoby = await komitet(nazwa);
+const wstep = napisy.wstepy[strona as keyof typeof napisy.wstepy];
+---
+
+<div class="kontener strona">
+  <NaglowekStrony strona={strona} wstep={wstep} />
+  <p class="liczba-osob">{`${liczba(osoby.length, napisy.ogolne.osoby)} · ${napisy.oForum.alfabetycznie}`}</p>
+  <ul class="osoby szeroko">
+    {
+      osoby.map((o) => (
+        <li class="osoba">
+          <span class="zdjecie zaslepka zaslepka--osoba">
+            <span aria-hidden="true">{napisy.zdjecia.zaslepka}</span>
+          </span>
+          <strong>{`${o.imie} ${o.nazwisko}`}</strong>
+          <span>{o.afiliacja}</span>
+          {o.opis && <span>{o.opis}</span>}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="probne">{napisy.oForum.probne}</p>
+</div>

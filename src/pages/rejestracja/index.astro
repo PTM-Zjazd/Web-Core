@@ -1,5 +1,158 @@
 ---
-import Zaslepka from '../../layouts/Zaslepka.astro';
+/**
+ * Rejestracja – jedna strona: konto (e-mail → 6-cyfrowy kod; na razie tylko interfejs, nic nie
+ * wysyła), co dalej w panelu, terminy (za N dni / minęło), opłaty (kategorie × dwie stawki,
+ * obowiązująca wyróżniona), płatność i faktura, rezygnacja. Daty – z kolekcji „Ważne daty”.
+ * Formularz konta jest ukryty bez JavaScriptu, żeby e-mail nigdy nie trafił do adresu strony.
+ * Komputer: dwie kolumny, pole konta przyklejone po lewej.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import '../../styles/rejestracja.css';
+import { t } from '../../i18n';
+import { oplaty, terminy, zDatami } from '../../data/tresci';
+
+const napisy = t();
+const r = napisy.rejestracja;
+const lista = await terminy();
+const doRejestracji = lista.filter((x) => x.rejestracja);
+const o = await oplaty();
+const granica = o ? lista.find((x) => x.id === o.nizszaDo) : undefined;
+const nizszaTeraz = granica ? !granica.minal : true;
+const zl = (kwota: number) => `${kwota.toLocaleString('pl-PL')} zł`;
+const za = (dni: number) => (dni <= 0 ? napisy.os.dzis : `${napisy.os.za} ${dni} ${napisy.ogolne.dni[dni === 1 ? 0 : 1]}`);
 ---
 
-<Zaslepka strona="rejestracja" />
+<Baza tytul={napisy.strony.rejestracja} strona="rejestracja">
+  <div class="kontener strona">
+    <NaglowekStrony strona="rejestracja" wstep={napisy.wstepy.rejestracja} />
+  </div>
+
+  <div class="kontener rejestracja">
+    <aside class="konto" aria-labelledby="konto" data-konto>
+      <h2 id="konto">{r.konto}</h2>
+      <p class="pomocniczy">{r.kontoOpis}</p>
+      <p class="komunikat" data-bez-js>{r.bezJs}</p>
+      <form class="konto__formularz" data-krok="email" novalidate hidden>
+        <div class="pole">
+          <label for="email">{r.email}</label>
+          <input id="email" name="email" type="email" required autocomplete="email" placeholder={r.emailPrzyklad} />
+        </div>
+        <p class="konto__blad" role="alert" data-blad></p>
+        <button type="submit" class="przycisk">{r.wyslijKod}</button>
+      </form>
+      <form class="konto__formularz" data-krok="kod" novalidate hidden>
+        <p class="konto__ok">
+          {r.kodWyslany} <span data-adres></span>
+          {r.kodWyslanyPodglad}
+        </p>
+        <div class="pole">
+          <label for="kod">{r.kod}</label>
+          <input id="kod" name="kod" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="000000" class="konto__kod" />
+        </div>
+        <p class="konto__blad" role="alert" data-blad data-tresc-bledu={r.kodBledny}></p>
+        <button type="submit" class="przycisk">{r.potwierdz}</button>
+        <p class="pomocniczy konto__uwaga">{r.kodPodglad}</p>
+      </form>
+      <p class="konto__ok" role="status" tabindex="-1" data-gotowe hidden>{r.gotowe}</p>
+      <p class="probne">{r.podglad}</p>
+    </aside>
+
+    <div class="rejestracja__tresc">
+      <section aria-labelledby="potem">
+        <h2 id="potem" class="etykieta">{r.potem}</h2>
+        <ol class="kroki linie">
+          {
+            r.kroki.map((k) => (
+              <li>
+                <b>{k.tytul}</b>
+                <span>{k.opis}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section aria-labelledby="terminy" data-terminy data-minelo={napisy.os.minelo} data-dzis={napisy.os.dzis} data-za={napisy.os.za} data-formy={napisy.ogolne.dni.join('|')}>
+        <h2 id="terminy">{r.terminy}</h2>
+        <ul class="terminy linie">
+          {
+            doRejestracji.map((x) => (
+              <li class:list={{ minal: x.minal }} data-data={x.data} data-do={x.dataDo ?? x.data}>
+                <span>
+                  <b>{x.etykieta}</b>
+                  <span>{x.opis}</span>
+                </span>
+                <small data-ile>{x.minal ? napisy.os.minelo : za(x.zaIle)}</small>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      {
+        o && (
+          <section aria-labelledby="oplaty" data-oplaty data-granica={granica?.data} data-obowiazuje={r.obowiazuje}>
+            <h2 id="oplaty">{r.oplaty}</h2>
+            <table class="oplaty">
+              <thead>
+                <tr>
+                  <th scope="col">{r.kategoria}</th>
+                  <th scope="col" class:list={{ biezaca: nizszaTeraz }} data-stawka="nizsza">
+                    {`${r.do} ${granica?.etykietaBezRoku ?? ''}`}
+                    {nizszaTeraz && <span class="sr-only" data-obowiazuje-teraz>{` (${r.obowiazuje})`}</span>}
+                  </th>
+                  <th scope="col" class:list={{ biezaca: !nizszaTeraz }} data-stawka="wyzsza">
+                    {r.pozniej}
+                    {!nizszaTeraz && <span class="sr-only" data-obowiazuje-teraz>{` (${r.obowiazuje})`}</span>}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {o.kategorie.map((k) => (
+                  <tr>
+                    <th scope="row">{k.nazwa}</th>
+                    <td class:list={{ biezaca: nizszaTeraz }} data-stawka="nizsza">
+                      {zl(k.nizsza)}
+                    </td>
+                    <td class:list={{ biezaca: !nizszaTeraz }} data-stawka="wyzsza">
+                      {zl(k.wyzsza)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )
+      }
+
+      {
+        o && o.platnosc.length > 0 && (
+          <section aria-labelledby="platnosc">
+            <h2 id="platnosc">{r.platnosc}</h2>
+            <dl class="dane dane--szerokie">
+              {o.platnosc.map((x) => (
+                <>
+                  <dt>{x.etykieta}</dt>
+                  <dd>{zDatami(x.tekst, lista)}</dd>
+                </>
+              ))}
+            </dl>
+          </section>
+        )
+      }
+
+      {
+        o?.rezygnacja && (
+          <section aria-labelledby="rezygnacja">
+            <h2 id="rezygnacja">{r.rezygnacja}</h2>
+            <p>{zDatami(o.rezygnacja, lista)}</p>
+          </section>
+        )
+      }
+
+      <p class="probne">{r.probne}</p>
+    </div>
+  </div>
+  <script src="../../scripts/rejestracja.ts"></script>
+</Baza>

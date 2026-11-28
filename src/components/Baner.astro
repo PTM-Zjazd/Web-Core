@@ -1,5 +1,5 @@
 ---
-/** Baner „Strona w budowie – dane testowe”. Włączany przez BANER_TESTOWY w src/config.ts. */
+/** Pasek „Strona w budowie – dane testowe” nad nagłówkiem. Wyłącza go BANER_TESTOWY w src/config.ts. */
 import { BANER_TESTOWY } from '../config';
 import { t } from '../i18n';
 
@@ -9,9 +9,7 @@ const napisy = t().baner;
 {
   BANER_TESTOWY && (
     <section class="baner" aria-label={napisy.tekst}>
-      <p class="kontener baner__tekst">
-        <strong>{napisy.tekst}</strong> <span class="baner__opis">{napisy.opis}</span>
-      </p>
+      <strong>{napisy.tekst}.</strong> {napisy.opis}
     </section>
   )
 }

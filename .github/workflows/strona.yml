@@ -80,6 +80,14 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Zdjęcia testowe z makiety nie mają licencji: nie mogą trafić do repozytorium ani na stronę.
+      - name: Bez zdjęć testowych
+        run: |
+          if [ -e public/img/test ] || [ -e dist/img/test ] || grep -rlq 'img/test/' dist; then
+            echo "::error::Zdjęcia testowe w repozytorium albo w zbudowanej stronie"
+            exit 1
+          fi
+
       - name: Przygotowanie do sprawdzenia linków
         run: node scripts/linki.mjs --tylko-przygotuj
 

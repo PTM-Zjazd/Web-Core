@@ -20,84 +20,136 @@ Potrzebne: Node.js 26 (`.nvmrc`) i oba repozytoria obok siebie:
 ```
 PTM Zjazd/
 ├── Web-Core/      ← to repozytorium
-└── Web-Tresci/    ← treści, Astro czyta je z ../Web-Tresci
+├── Web-Tresci/    ← treści, Astro czyta je z ../Web-Tresci
+└── makiety/       ← (opcjonalnie) makieta ze zdjęciami testowymi
 ```
 
 ```sh
 npm ci
-npm run dev        # http://localhost:4321/Web-Core/
+npm run dev            # http://localhost:4321/Web-Core/ – bez zdjęć (granatowe zaślepki)
+npm run dev:zdjecia    # to samo ze zdjęciami testowymi z ../makiety (tylko lokalnie)
 ```
 
 | Polecenie | Co robi |
 |---|---|
 | `npm run dev` | serwer deweloperski |
+| `npm run dev:zdjecia` | serwer deweloperski ze zdjęciami testowymi (kopiuje je i ustawia `ZDJECIA_TESTOWE=1`) |
 | `npm run check` | `astro check`: TypeScript (strict) i schematy treści |
 | `npm run check:cms` | `public/admin/config.yml` zgodny ze schematem Sveltia CMS |
-| `npm run build` | build do `dist/` |
+| `npm run build` | build do `dist/` (bez zdjęć testowych, tak jak w CI) |
+| `npm run build:zdjecia` | build ze zdjęciami testowymi – tylko do lokalnego podglądu, nigdy do wdrożenia |
 | `npm run preview` | podgląd zbudowanej strony |
-| `npm run test:a11y` | pa11y-ci (WCAG 2.1 AA) na stronach z `dist/` (wystąpienia i sesje na próbce przypadków brzegowych); za pierwszym razem `npx puppeteer browsers install chrome` |
+| `npm run zdjecia-testowe` | tylko kopiuje zdjęcia z `../makiety/podglad-telefon/img` (albo `MAKIETA_IMG`) do `public/img/test/` |
+| `npm run test:a11y` | pa11y-ci (WCAG 2.1 AA) na stronach z `dist/`, wybrane także w trybie ciemnym (wystąpienia i sesje na próbce przypadków brzegowych); za pierwszym razem `npx puppeteer browsers install chrome` |
 | `npm run dane-testowe` | zapisuje dane testowe do `dane/testowe/publikacja.json` (poza gitem) i schemat `schema/publikacja.schema.json`; wypisuje identyfikatory przypadków brzegowych |
 | `npm run test:links` | lychee na `dist/` (wymaga [lychee](https://lychee.cli.rs/installation/); bez niego tylko przygotowuje pliki) |
+
+### Parametry adresu do testów
+
+| Parametr | Działanie |
+|---|---|
+| `?teraz=2027-09-06T11:47` | udaje podaną chwilę w strefie Forum: czerwona linia „teraz” w Programie, trwające bloki i referaty, karta „Teraz” w Na miejscu, terminy w Rejestracji |
+| `?tryb=dark` / `?tryb=light` | tryb ciemny albo jasny tylko dla tej strony, bez zapisu wyboru (podgląd i testy pa11y) |
+
+Przykład: `program/?teraz=2027-09-06T11:47`, `na-miejscu/?teraz=2027-09-08T10:42&tryb=dark`.
 
 ## Ustawienia: `src/config.ts`
 
 | Stała | Znaczenie |
 |---|---|
 | `SITE_URL`, `BASE` | adres strony. Przy własnej domenie: `SITE_URL` = domena, `BASE` = `'/'` |
-| `API_URL` | adres wdrożenia Apps Script (na razie pusty) |
+| `API_URL` | adres wdrożenia Apps Script (na razie pusty → dane testowe) |
 | `REGISTRATION_TARGET` | `'panel'` albo plan B: `'tally'`, `'fillout'`, `'google-forms'` |
 | `REGISTRATION_FORM_URL` | adres formularza planu B |
-| `FAZA` | 1–4, zmienia przycisk w nagłówku: Ważne daty → Zarejestruj się → Mój panel → Program |
 | `TRESCI_DIR` | katalog treści (`../Web-Tresci`) |
 | `INDEKSOWANIE` | `false` dodaje `noindex`; włączyć przy starcie fazy 1 |
+| `BANER_TESTOWY` | baner „Strona w budowie – dane testowe” nad nagłówkiem |
+| `ZDJECIA_TESTOWE` | `true` pokazuje zdjęcia z `public/img/test/` (zob. niżej); w CI zawsze wyłączone |
+| `TERMIN_FORUM` | dni Forum (strefa Europe/Warsaw): kolumny Programu, linia „teraz”, karta Na miejscu |
+| `MIEJSCE_OBRAD`, `EMAIL_KONTAKTOWY` | puste → strona pisze „podamy wkrótce” |
+| `ZIARNO_DANYCH_TESTOWYCH` | ziarno generatora danych testowych |
 
 ## Struktura
 
 ```
 src/
   config.ts            ustawienia (wyżej)
+  zdjecia.ts           pliki zdjęć, kadry pasków działów, przełącznik zdjęć testowych
   i18n/pl.ts           wszystkie napisy interfejsu
   i18n/index.ts        t() i sciezka() – adresy z BASE i językiem
-  nawigacja.ts         grupy menu i linki stopki
-  content.config.ts    kolekcje treści (zod): aktualnosci, strony, wazne-daty, prelegenci, faq
-  layouts/             Baza.astro (szkielet HTML), Zaslepka.astro („Treść wkrótce”)
-  components/          nagłówek, stopka, motywy (rysunki), program/ (karty wystąpień), tresci/ (CMS)
+  nawigacja.ts         działy menu (z miniaturami) i linki stopki
+  content.config.ts    kolekcje treści (zod): aktualnosci, strony, wazne-daty, oplaty, komitety,
+                       partnerzy, historia, prelegenci
+  layouts/Baza.astro   szkielet HTML: nagłówek, pasek zdjęcia działu, stopka
+  components/          nagłówek z menu, stopka, pasek, nagłówek podstrony, oś czasu, panel (Arkusz),
+                       komitet, zdjęcie/zaślepka; program/ – szczegóły referatu, źródła bloków, abstrakt
   data/publikacja.ts   schemat migawki „Publikacja” (zod) – kontrakt z backendem
   data/zrodlo.ts       skąd program: dane testowe albo backend (API_URL)
-  data/widoki.ts       układ harmonogramu i kalendarza (bloki, kolumny sal, mapa tygodnia)
-  data/tresci.ts       aktualności, terminy, prelegenci z Web-Tresci
-  lib/                 daty (strefa Europe/Warsaw), LaTeX → KaTeX, pliki .ics, odmiana liczebników
-  scripts/             skrypty przeglądarki (filtry, kalendarz, Mój plan, menu); żadnych inline
-  styles/tokens.css    zmienne wyglądu (tu podmieniamy wygląd)
+  data/widoki.ts       bloki równoległe, bloki sesji, wpisy kalendarza dnia, oś godzin
+  data/tresci.ts       treści z Web-Tresci (aktualności, terminy, opłaty, komitety, partnerzy…)
+  lib/                 daty (strefa Europe/Warsaw), LaTeX → KaTeX, pliki .ics, odmiana, wyszukiwanie
+  scripts/             skrypty przeglądarki (menu, panel, Program, sesja, Mój plan, Księga,
+                       Rejestracja, Na miejscu); żadnych inline
+  styles/tokens.css    kolory (jasny i ciemny), czcionki, wymiary – tu podmieniamy wygląd
   pages/               strony; admin/index.astro to panel Sveltia CMS
 public/admin/config.yml  konfiguracja Sveltia CMS
+public/tryb.js           tryb jasny/ciemny przed pierwszym malowaniem (plik, nie inline)
 schema/pola.json         schemat pól formularzy (zob. schema/README.md)
 schema/publikacja.schema.json  JSON Schema migawki „Publikacja” (generowany: npm run dane-testowe)
-scripts/                 testy a11y i linków, generator danych testowych
+scripts/                 testy a11y i linków, generator danych testowych, kopiowanie zdjęć testowych
 ```
 
 ## Program i dane testowe
 
-Program, sesje, sale, wydarzenia i publiczna lista uczestników przychodzą z jednej migawki
-„Publikacja” (schemat: `src/data/publikacja.ts`, JSON Schema: `schema/publikacja.schema.json`).
+Program, sesje, sale i wydarzenia przychodzą z jednej migawki „Publikacja”
+(schemat: `src/data/publikacja.ts`, JSON Schema: `schema/publikacja.schema.json`).
 
 - `API_URL` puste → deterministyczny generator `scripts/dane-testowe/` (ziarno `ZIARNO_DANYCH_TESTOWYCH`)
   liczy dane przy każdym buildzie. Nic z tego nie trafia do gita. Na stronie wisi baner
-  „Strona w budowie – dane testowe”. Wszystkie osoby i uczelnie są zmyślone.
+  „Strona w budowie – dane testowe”. Wszystko jest zmyślone i tak nazwane: „Prelegent testowy 12”,
+  „Uczelnia testowa 3”, „Sesja testowa 5”, „Temat testowy 41” itd.
 - `API_URL` ustawione → build pobiera `GET API_URL?akcja=publikacja`. Migawka niezgodna ze schematem
   zatrzymuje build.
-- Skala danych testowych: 5 dni, 6 sal, 15 sesji (w tym jedna z jednym wystąpieniem), 123 wystąpienia
-  (8 plenarnych, 3 laureatów, 92 w sesjach, 20 zgłoszonych), 19 wydarzeń, ok. 250 uczestników,
-  z czego ok. 70% zgodziło się na publikację.
-- Przypadki brzegowe (identyfikatory wypisuje `npm run dane-testowe`): błąd w LaTeX-u (`w061`),
-  długi tytuł (`w001`), długie nazwisko (`w002`), 6 współautorów (`w044`), odwołane (`w086`),
-  zmiana sali (`w007`), sesja z jednym wystąpieniem (`s15`).
+- Skala danych testowych: 5 dni, 7 sal (aula i 6 sal), 14 sesji (w tym jedna z jednym referatem),
+  267 wystąpień (8 wykładów plenarnych, 247 referatów w sesjach, 12 zgłoszonych bez sesji), 19 wydarzeń.
+- Przypadki brzegowe (identyfikatory wypisuje `npm run dane-testowe`): błąd w LaTeX-u (`w002`),
+  długi tytuł (`w007`), długie nazwisko (`w003`), 6 współautorów (`w004`), odwołany (`w017`),
+  zmiana sali (`w176`), sesja z jednym referatem (`s14`).
 
 Wzory LaTeX w abstraktach renderuje KaTeX przy buildzie (HTML + MathML). Na stronie nie ma
 JavaScriptu KaTeX-a. Błędny wzór pokazuje się jako kod źródłowy z oznaczeniem błędu, reszta abstraktu
 renderuje się normalnie.
 
-Kalendarz do testów: `program/kalendarz/?teraz=2027-09-08T10:42` udaje podaną chwilę w strefie Forum.
+### Jak działa Program
+
+- **Program** (`/program/`): kalendarz dnia z osią 9–21. Na telefonie dni przewija się palcem
+  (scroll-snap) albo strzałkami ‹ › w przyklejonym nagłówku dnia; na komputerze (od 900 px) pięć kolumn.
+  Blok sesji równoległych otwiera panel (na telefonie od dołu, na komputerze z prawej, 420 px)
+  z listą sesji w tym bloku. W dniu Forum czerwona linia „teraz”, w trwającym bloku „Teraz: …”.
+- **Strona sesji** (`/program/sesje/s01/`): bloki tej sesji („Blok 2 z 6 · wtorek, 10:30–12:30”),
+  przesuwane palcem, strzałkami albo klawiaturą; referat otwiera panel ze szczegółami i abstraktem.
+- **Panel** to natywny `<dialog>`. Jego treść jest już w HTML strony (ukryte sekcje), skrypt ją tylko
+  kopiuje. Bez JavaScriptu link bloku prowadzi do tej sekcji, a link referatu do strony
+  `/program/wystapienia/w001/`, więc wszystko działa bez panelu.
+- **Mój plan**: wybór w `localStorage`, przenoszenie linkiem, eksport `.ics`. Nic nie trafia na serwer.
+
+Układ kalendarza używa zmiennych CSS w atrybutach `style` (`--od`, `--dl`). Przyszła polityka CSP
+będzie potrzebowała `style-src 'self' 'unsafe-inline'` (skrypty zostają `script-src 'self'`).
+
+## Zdjęcia testowe
+
+Zdjęcia z makiety nie mają sprawdzonych licencji. Leżą tylko lokalnie w `public/img/test/`
+(katalog w `.gitignore`) i nigdy nie trafiają do repozytorium ani na stronę.
+
+- Bez zdjęć (domyślnie, zawsze w CI): granatowe zaślepki z podpisem „zdjęcie”.
+- Ze zdjęciami: `npm run dev:zdjecia` albo `npm run build:zdjecia && npm run preview`. Skrypt
+  `scripts/zdjecia-testowe.mjs` kopiuje pliki z `../makiety/podglad-telefon/img` (inny katalog:
+  zmienna `MAKIETA_IMG`) i odmawia działania w CI.
+- Workflow ma krok „Bez zdjęć testowych”: przerywa build, jeśli w repozytorium jest `public/img/test/`
+  albo w `dist/` jest katalog `img/test/` lub odwołanie do niego.
+- Przed buildem do wdrożenia upewnij się, że `ZDJECIA_TESTOWE` w `src/config.ts` jest `false`.
+
+Docelowe zdjęcia (z licencją i autorem) wejdą w to samo miejsce: `src/zdjecia.ts` opisuje pliki i kadry.
 
 ## Treści i CMS
 
@@ -113,7 +165,8 @@ Kalendarz do testów: `program/kalendarz/?teraz=2027-09-08T10:42` udaje podaną 
 
 ## Język angielski (później)
 
-Polskie adresy są bez prefiksu. Żeby dodać angielski pod `/en/`:
+Polskie adresy są bez prefiksu. Flaga EN w nagłówku prowadzi na razie do zaślepki `/en/`.
+Żeby dodać angielski:
 
 1. W `astro.config.ts` dopisz `'en'` do `i18n.locales`.
 2. W `src/i18n/index.ts` dopisz `'en'` do typu `Jezyk` i dodaj `src/i18n/en.ts` z typem `Napisy`.
@@ -124,7 +177,8 @@ Polskie adresy są bez prefiksu. Żeby dodać angielski pod `/en/`:
 `.github/workflows/strona.yml` uruchamia się po pushu (każda gałąź), przez `workflow_dispatch`
 (ręcznie albo z `Web-Tresci` po zmianie treści) i nocnym cronem (02:17 UTC).
 
-Kroki: `npm ci` → `astro check` → schemat CMS → build → lychee → pa11y-ci → artefakt Pages → wdrożenie.
+Kroki: `npm ci` → `astro check` → schemat CMS → build → bez zdjęć testowych → lychee → pa11y-ci →
+artefakt Pages → wdrożenie.
 Treści: build gałęzi pobiera `Web-Tresci` z gałęzi o tej samej nazwie, jeśli istnieje (np. `etap-1`),
 w przeciwnym razie z `main`.
 Wdrożenie tylko z `main`. Strona trafia do Pages jako artefakt (`upload-pages-artifact` +
@@ -135,6 +189,7 @@ Akcje są przypięte do SHA commitów.
 
 - **Danych uczestników**, także testowych ani „przykładowych”: imion, nazwisk, e-maili, afiliacji
   osób, eksportów z Arkusza (`*.csv`, `*.xlsx`, katalog `dane/`).
+- **Zdjęć testowych** z makiety (`public/img/test/`): bez licencji, tylko lokalnie.
 - **Tokenów i haseł**: PAT, tokeny clasp (`.clasprc.json`), pliki `.env*`.
 - **Sekretów i kluczy** w kodzie. Sekrety CI trzymamy w GitHub Secrets, sekrety backendu w Script Properties.
 - **Adresów wdrożeń z kluczami** (np. URL Apps Script z tokenem w parametrze).

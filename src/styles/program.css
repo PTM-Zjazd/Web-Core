@@ -1,1183 +1,767 @@
 /*
- * Program: harmonogram (lista), karty wystąpień, filtry, listy wystąpień i strona wystąpienia.
+ * Program: kalendarz dnia (telefon – dzień po dniu, komputer – tydzień w 5 kolumnach), panel sesji,
+ * strona sesji z blokami do przesuwania, szczegóły referatu.
+ * Skala osi: 1,25 px na minutę (9:00–21:00 = 900 px), w blokach sesji 3,9 px na minutę.
  */
 
-/* ---------------------------------------------------------------- filtry i zakładki dni */
-.filtry {
-  border-bottom: 1px solid var(--obramowanie);
-}
-
-.filtry__wnetrze {
+/* ---------------------------------------------------------------- nagłówek dnia (telefon) */
+.dzien-naglowek {
+  position: sticky;
+  top: var(--wysokosc-naglowka);
+  z-index: 5;
   display: flex;
-  flex-direction: column;
-  gap: var(--odstep-4);
-  padding-block: var(--odstep-4) var(--odstep-4);
-}
-
-.filtry__gora {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--odstep-3) var(--odstep-5);
-}
-
-.dni ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-2);
-  padding: 0;
-  list-style: none;
-}
-
-.dni a {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 7.5rem;
-  min-height: 3.5rem;
-  padding: var(--odstep-2) var(--odstep-3);
-  border: 1px solid var(--obramowanie-mocne);
-  border-radius: var(--promien);
+  gap: 8px;
+  margin: 4px calc(-1 * var(--margines)) 0;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--linia);
   background: var(--tlo);
+}
+
+.dzien-naglowek__nazwa {
+  font: 600 22px/1.2 var(--szeryf);
+  text-align: center;
+}
+
+.dzien-naglowek .przycisk-ikona {
   color: var(--tekst);
-  text-decoration: none;
-  line-height: 1.25;
 }
 
-.dni a:hover {
-  border-color: var(--tekst);
-}
-
-.dni a[aria-current] {
-  border-color: var(--granat);
-  background: var(--granat);
-  color: var(--na-granacie);
-  box-shadow: inset 0 -4px 0 var(--turkus);
-}
-
-.dni__nazwa {
-  font-weight: 800;
-}
-
-.dni__data {
-  font-size: var(--rozmiar-maly);
-  font-variant-numeric: tabular-nums;
-}
-
-.link-planu {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--odstep-2);
-  min-height: var(--cel-dotyku);
-  font-weight: 700;
-}
-
-.link-planu [data-plan-licznik]::before {
-  content: '· ';
-}
-
-.filtry__formularz {
-  display: grid;
-  grid-template-columns: minmax(14rem, 2fr) repeat(3, minmax(10rem, 1fr)) auto;
-  align-items: end;
-  gap: var(--odstep-3);
-}
-
-.pole__opis {
-  font-size: var(--rozmiar-maly);
-  color: var(--tekst-pomocniczy);
-}
-
-.filtry__szukaj {
-  grid-row: span 1;
-}
-
-.filtry__szukaj .pole__opis {
-  order: 3;
-}
-
-.filtry__wyczysc {
-  align-self: end;
-}
-
-.filtry__formularz .filtry__wyczysc {
-  margin-bottom: 0;
-}
-
-@media (min-width: 72rem) {
-  /* Wyrównanie przycisku z polami, gdy pod wyszukiwarką jest podpowiedź. */
-  .filtry__formularz {
-    align-items: start;
-  }
-
-  .filtry__formularz .pole:not(.filtry__szukaj),
-  .filtry__wyczysc {
-    margin-top: 0;
-  }
-
-  .filtry__wyczysc {
-    margin-top: calc(var(--rozmiar-maly) * 1.5 + var(--odstep-1));
-  }
-}
-
-@media (max-width: 71.99rem) {
-  .filtry__formularz {
-    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-  }
-
-  .filtry__szukaj {
-    grid-column: 1 / -1;
-  }
-
-  .filtry__wyczysc {
-    justify-self: start;
-  }
-}
-
-.filtry__godziny {
+/* ---------------------------------------------------------------- dni (przesuwane) */
+.dni {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--odstep-2) var(--odstep-3);
+  align-items: flex-start;
+  margin: 0 calc(-1 * var(--margines));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-.filtry__wynik {
-  font-size: var(--rozmiar-maly);
-  color: var(--tekst-pomocniczy);
-}
-
-.filtry__wynik:empty {
+.dni::-webkit-scrollbar {
   display: none;
 }
 
-/* ---------------------------------------------------------------- legenda */
-.legenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-1) var(--odstep-4);
-  padding: 0;
-  list-style: none;
-  font-size: var(--rozmiar-maly);
-  color: var(--tekst-pomocniczy);
-}
-
-.legenda li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--odstep-2);
-}
-
-.legenda__znak {
-  flex: none;
-  width: 22px;
-  height: 14px;
-  border-radius: 3px;
-}
-
-.legenda__znak--wyklad {
-  background: var(--granat);
-}
-
-.legenda__znak--referat {
-  border: 1px solid var(--obramowanie-bloku);
-  background: var(--tlo);
-}
-
-.legenda__znak--sesje {
-  border: 1px solid var(--link);
-  background: var(--tlo-turkusowe);
-}
-
-.legenda__znak--przerwa {
-  border: 1px solid var(--obramowanie);
-  background: repeating-linear-gradient(135deg, #e9eef4 0 6px, #f7f9fb 6px 12px);
-}
-
-.legenda__znak--towarzyszace {
-  border: 2px dashed var(--tekst-pomocniczy);
-  background: var(--tlo);
-}
-
-.legenda__znak--dzis {
-  border: 1px solid var(--obramowanie);
-  background: var(--tlo-jasne);
-}
-
-.legenda__znak--minione {
-  border: 1px solid var(--obramowanie);
-  background: var(--tlo-minione);
-}
-
-.legenda__znak--teraz {
-  position: relative;
-  border-radius: 0;
-}
-
-.legenda__znak--teraz::before {
-  content: '';
-  position: absolute;
-  inset: 6px 0 auto;
-  height: 2px;
-  background: var(--teraz);
-}
-
-.legenda__znak--teraz::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--teraz);
-}
-
-.legenda__gwiazdka {
-  color: var(--link);
-  fill: currentColor;
-}
-
-/* ---------------------------------------------------------------- harmonogram: dni i wiersze */
-.harmonogram {
-  display: flex;
-  flex-direction: column;
-  gap: var(--odstep-5);
-  padding-block: var(--odstep-5) var(--odstep-sekcji);
+.dni:focus-visible {
+  outline-offset: -3px;
 }
 
 .dzien {
-  display: flex;
-  flex-direction: column;
-  gap: var(--odstep-4);
-}
-
-.dzien + .dzien {
-  padding-top: var(--odstep-5);
-  border-top: 1px solid var(--obramowanie);
+  flex: 0 0 100%;
+  padding: 0 var(--margines);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .dzien__tytul {
-  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2rem);
+  padding: 10px 0 0;
+  font-size: 22px;
 }
 
-.dzien__data {
-  font-weight: 500;
+/* Z JavaScriptem na telefonie nazwę dnia pokazuje wspólny nagłówek nad dniami. */
+@media (max-width: 899.98px) {
+  .js .dzien__tytul {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
-.dzien__wiersze {
+/* ---------------------------------------------------------------- kalendarz dnia */
+.kal {
+  --skala: 1.25px;
+  position: relative;
+  height: calc(var(--minut) * var(--skala) + 10px);
+  margin: 18px 0 8px 44px;
+}
+
+.kal__godzina {
+  position: absolute;
+  top: calc(var(--od) * var(--skala));
+  right: 0;
+  left: -44px;
+  border-top: 1px solid var(--linia);
+  font-size: 12px;
+  color: var(--pomocniczy);
+  font-variant-numeric: tabular-nums;
+}
+
+.kal__godzina span {
+  position: absolute;
+  top: -9px;
+  left: 0;
+  padding-right: 4px;
+  background: var(--tlo);
+}
+
+.kal__wpis {
+  position: absolute;
+  top: calc(var(--od) * var(--skala));
+  right: 0;
+  left: 4px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.wiersz {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 10px;
-}
-
-.wiersz__godzina {
-  padding-top: 0.75rem;
-  font-family: var(--font-tytuly);
-  font-size: 1.125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  gap: 2px;
+  height: calc(var(--dl) * var(--skala) - 3px);
+  padding: 4px 10px;
+  overflow: hidden;
+  font-size: 14px;
   line-height: 1.3;
+  text-decoration: none;
 }
 
-.wiersz__etykieta {
-  display: block;
-  font-family: var(--font-tekst);
-  font-size: 0.75rem;
+a.kal__wpis:hover b {
+  text-decoration: underline;
+}
+
+.kal__wpis b {
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tekst-pomocniczy);
 }
 
-.wydarzenie {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--odstep-1) var(--odstep-3);
-  min-height: 52px;
-  padding: 0.75rem var(--odstep-3);
-  border-radius: var(--promien-karty);
-  background: var(--tlo-jasne);
-  color: var(--tekst-pomocniczy);
+.kal__wpis--wyklad {
+  background: var(--blok);
+  color: var(--blok-tekst);
 }
 
-.wydarzenie__nazwa {
-  font-weight: 700;
+.kal__wpis--towarzyszace {
+  background: var(--blok-tow);
+  color: #fff;
+}
+
+.kal__wpis--przerwa {
+  border: 1px dashed var(--linia);
+  background: var(--tlo-1);
+  color: var(--pomocniczy);
+}
+
+.kal__wpis--blok {
+  border-left: 3px solid var(--akcent);
+  background: var(--tlo-2);
   color: var(--tekst);
 }
 
-.wydarzenie__szczegoly {
-  font-size: var(--rozmiar-maly);
+.kal__nazwy {
+  font-size: 13px;
+  color: var(--pomocniczy);
 }
 
-.wydarzenie--bankiet,
-.wydarzenie--wycieczka,
-.wydarzenie--towarzyszace {
-  border: 2px dashed var(--obramowanie-mocne);
-  background: var(--tlo);
+.kal__wskazowka {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* ---------------------------------------------------------------- karty wystąpień */
-.karta {
-  position: relative;
+.kal__wpis--wyklad .kal__opis,
+.kal__wpis--towarzyszace .kal__opis {
+  opacity: 0.88;
+}
+
+/* Linia „teraz” (wstawiana skryptem) */
+.kal__teraz {
+  position: absolute;
+  top: calc(var(--od) * var(--skala));
+  right: 0;
+  left: -8px;
+  z-index: 2;
+  height: 2px;
+  background: var(--czerwien);
+  pointer-events: none;
+}
+
+.kal__teraz::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--czerwien);
+}
+
+.kal__teraz span {
+  position: absolute;
+  top: -21px;
+  right: 0;
+  padding: 1px 6px;
+  background: var(--czerwien);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- komputer: tydzień w 5 kolumnach */
+@media (min-width: 900px) {
+  .dzien-naglowek {
+    display: none;
+  }
+
+  .dni {
+    display: grid;
+    grid-template-columns: 44px repeat(var(--dni, 5), minmax(0, 1fr));
+    gap: 0 10px;
+    margin: 0;
+    overflow: visible;
+  }
+
+  .dzien {
+    padding: 0;
+  }
+
+  .dzien:first-child {
+    grid-column: 2;
+  }
+
+  .dzien__tytul {
+    position: sticky;
+    top: var(--wysokosc-naglowka);
+    z-index: 3;
+    padding: 10px 0 8px;
+    border-bottom: 1px solid var(--linia);
+    background: var(--tlo);
+    font-size: 19px;
+  }
+
+  .dzien--dzis .dzien__tytul {
+    color: var(--czerwien);
+  }
+
+  .kal {
+    margin-left: 0;
+  }
+
+  .kal__godzina {
+    left: -54px;
+  }
+
+  /* Godziny opisane tylko przy pierwszej kolumnie */
+  .dzien:not(:first-child) .kal__godzina {
+    left: -10px;
+  }
+
+  .dzien:not(:first-child) .kal__godzina span {
+    display: none;
+  }
+
+  .kal__wpis {
+    left: 0;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+
+  .kal__teraz span {
+    top: -20px;
+  }
+}
+
+/* ---------------------------------------------------------------- szczegóły bloków (bez JS) i panel sesji */
+.js .zrodla-panelu {
+  display: none;
+}
+
+.zrodla-panelu {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  height: 100%;
-  min-width: 0;
-  padding: 0.75rem;
-  border: 1px solid var(--obramowanie);
-  border-radius: var(--promien-karty);
-  background: var(--tlo);
+  gap: 24px;
 }
 
-.karta__meta {
-  min-height: 1.5rem;
-  padding-right: 2.25rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tekst-pomocniczy);
+.zrodla-panelu h3 {
+  font-size: 20px;
 }
 
-.karta__godzina {
-  font-variant-numeric: tabular-nums;
+.sesje-bloku > li {
+  border-bottom: 1px solid var(--linia);
 }
 
-.karta__tytul {
-  font-family: var(--font-tekst);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.35;
-  text-wrap: pretty;
-}
-
-.karta__tytul a {
+.sesja-w-bloku {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 0;
   color: var(--tekst);
   text-decoration: none;
 }
 
-.karta__tytul a:hover {
-  color: var(--link-hover);
-  text-decoration: underline;
-}
-
-/* Cała karta klikalna – rozszerzony obszar linku pod gwiazdką. */
-.karta__tytul a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.karta:has(.karta__tytul a:focus-visible) {
-  outline: var(--grubosc-fokusu) solid var(--fokus-jasne);
-  outline-offset: 2px;
-}
-
-.karta__tytul a:focus-visible {
-  outline: none;
-}
-
-.karta__osoba {
-  font-size: 0.875rem;
-  color: var(--tekst-pomocniczy);
-}
-
-.karta__zmiany {
+.sesja-w-bloku__gora {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-1);
-}
-
-.karta__zmiany .znacznik {
-  white-space: normal;
-}
-
-.karta__wczesniej {
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.karta--odwolane .karta__tytul a {
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-
-.karta--odwolane {
-  background: var(--tlo-minione);
-}
-
-.karta--wyklad {
-  gap: 0.375rem;
-  padding: 1rem 4rem 1rem 1.25rem;
-  border-color: var(--granat);
-  background: var(--granat);
-  color: var(--na-granacie);
-}
-
-.karta--wyklad .karta__meta {
-  color: var(--turkus);
-}
-
-.karta--wyklad .karta__tytul {
-  font-family: var(--font-tytuly);
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.karta--wyklad .karta__tytul a,
-.karta--wyklad .karta__tytul a:hover {
-  color: var(--na-granacie);
-}
-
-.karta--wyklad .karta__osoba {
-  font-size: 0.9375rem;
-  color: var(--na-granacie-slaby);
-}
-
-.karta--wyklad:has(.karta__tytul a:focus-visible) {
-  outline-color: var(--fokus-jasne);
-}
-
-.w-planie > .karta:not(.karta--wyklad) {
-  border-color: var(--link);
-  box-shadow: inset 4px 0 0 var(--link);
-}
-
-/* Gwiazdka „Mój plan” (ikona jako maska: kontur albo pełna) */
-:root {
-  --gwiazdka-pusta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E");
-  --gwiazdka-pelna: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E");
-}
-
-.gwiazdka {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--cel-dotyku);
-  height: var(--cel-dotyku);
-  padding: 0;
-  border: 0;
-  border-radius: var(--promien);
-  background: transparent;
-  color: var(--tekst-pomocniczy);
-  cursor: pointer;
-}
-
-.gwiazdka::before {
-  content: '';
-  width: 22px;
-  height: 22px;
-  background-color: currentColor;
-  -webkit-mask: var(--gwiazdka-pusta) center / contain no-repeat;
-  mask: var(--gwiazdka-pusta) center / contain no-repeat;
-}
-
-.gwiazdka:hover {
-  color: var(--link-hover);
-}
-
-.gwiazdka[aria-pressed='true'] {
-  color: var(--link);
-}
-
-.gwiazdka[aria-pressed='true']::before {
-  -webkit-mask-image: var(--gwiazdka-pelna);
-  mask-image: var(--gwiazdka-pelna);
-}
-
-@media (forced-colors: active) {
-  .gwiazdka::before {
-    background-color: ButtonText;
-    forced-color-adjust: none;
-  }
-}
-
-.karta--wyklad .gwiazdka {
-  color: var(--na-granacie-slaby);
-}
-
-.karta--wyklad .gwiazdka[aria-pressed='true'],
-.karta--wyklad .gwiazdka:hover {
-  color: var(--turkus);
-}
-
-.karta--wyklad .gwiazdka:focus-visible {
-  outline-color: var(--fokus-ciemne);
-}
-
-/* ---------------------------------------------------------------- blok sesji równoległych */
-.blok {
-  min-width: 0;
-  overflow-x: auto;
-  padding-bottom: var(--odstep-1);
-}
-
-.blok__siatka {
-  display: grid;
-  grid-template-columns: repeat(var(--kolumny), minmax(11rem, 1fr));
-  grid-template-rows: auto repeat(var(--wiersze), auto);
+  align-items: baseline;
+  justify-content: space-between;
   gap: 10px;
 }
 
-.kolumna {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-  min-width: 0;
+.sesja-w-bloku strong {
+  font: 600 19px/1.25 var(--szeryf);
 }
 
-.kolumna__naglowek {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0.625rem 2px 0.75rem;
-  border-bottom: 2px solid var(--tekst);
-  font-family: var(--font-tekst);
-  font-size: 0.9375rem;
-  font-weight: 800;
-  line-height: 1.3;
+.sesja-w-bloku:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-.kolumna__sesja {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--tekst-pomocniczy);
+.sesja-w-bloku__sala {
+  font: italic 400 15px/1.3 var(--szeryf);
+  color: var(--pomocniczy);
+  white-space: nowrap;
 }
 
-a.kolumna__sesja {
-  color: var(--link);
+.sesja-w-bloku__org {
+  font-size: 14px;
+  color: var(--pomocniczy);
 }
 
-.kolumna__msc {
-  font-size: 0.8125rem;
+.sesja-w-bloku__referat {
+  font-size: 14px;
+}
+
+.na-zywo {
   font-weight: 700;
-  color: var(--link);
+  color: var(--czerwien);
 }
 
-.kolumna__wpisy {
-  display: grid;
-  min-width: 0;
-  grid-row: 2 / -1;
-  grid-template-rows: subgrid;
-  padding: 0;
-  list-style: none;
+:root[data-mode='dark'] .na-zywo {
+  color: #ff8a80;
 }
 
-.kolumna__wpis {
-  grid-row: var(--w);
-  min-width: 0;
-  min-height: 8rem;
-}
-
-/* Telefon i wąskie okna: sale jedna pod drugą, godzina na każdej karcie. */
-@media (max-width: 63.99rem) {
-  .wiersz {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--odstep-1);
-  }
-
-  .wiersz__godzina {
-    padding-top: var(--odstep-2);
-  }
-
-  .wiersz--wydarzenie .wiersz__godzina,
-  .wiersz--wyklad .wiersz__godzina {
-    display: none;
-  }
-
-  .wiersz__etykieta {
-    display: inline;
-    margin-left: var(--odstep-2);
-  }
-
-  .blok {
-    overflow: visible;
-  }
-
-  .blok__siatka {
-    display: flex;
-    flex-direction: column;
-    gap: var(--odstep-4);
-  }
-
-  .kolumna {
-    display: flex;
-    flex-direction: column;
-    gap: var(--odstep-2);
-  }
-
-  .kolumna__wpisy {
-    display: flex;
-    flex-direction: column;
-    gap: var(--odstep-2);
-  }
-
-  .kolumna__wpis {
-    min-height: 0;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) .na-zywo {
+    color: #ff8a80;
   }
 }
 
-@media (min-width: 64rem) {
-  .blok__siatka {
-    grid-template-columns: repeat(var(--kolumny), minmax(10.5rem, 1fr));
-  }
-
-  /* Bez fokusu na bloku, który się mieści (przewijanie tylko przy wielu salach). */
-  .blok:focus-visible {
-    outline-offset: 4px;
-  }
-}
-
-/* ---------------------------------------------------------------- listy wystąpień */
-.lista-wystapien {
+/* ---------------------------------------------------------------- kafelki „Więcej w programie” */
+.wiecej {
   display: flex;
   flex-direction: column;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--obramowanie);
+  gap: 12px;
+  margin-top: 28px;
 }
 
-.wpis-listy {
+/* ---------------------------------------------------------------- lista sesji */
+.lista-sesji > li > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 14px 0;
+  color: var(--tekst);
+  text-decoration: none;
+}
+
+.lista-sesji strong {
+  font: 600 20px/1.25 var(--szeryf);
+}
+
+.lista-sesji a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.lista-sesji__sala {
+  font: italic 400 15px/1.4 var(--szeryf);
+  color: var(--pomocniczy);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lista-sesji__opis {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  color: var(--pomocniczy);
+}
+
+@media (min-width: 900px) {
+  .lista-sesji {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+    border-top: 0;
+  }
+
+  .lista-sesji > li {
+    border-top: 1px solid var(--linia);
+  }
+}
+
+/* ---------------------------------------------------------------- strona sesji: bloki */
+.sesja__opis {
+  margin-top: 4px;
+}
+
+.sesja__org {
+  font-size: 15px;
+}
+
+.bloki {
   position: relative;
-  display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
-  gap: var(--odstep-1) var(--odstep-4);
-  padding: var(--odstep-3) 3.5rem var(--odstep-3) 0;
-  border-bottom: 1px solid var(--obramowanie);
 }
 
-.wpis-listy__kiedy {
-  font-size: var(--rozmiar-maly);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--tekst-pomocniczy);
+.bloki__strzalki {
+  display: none;
 }
 
-.wpis-listy__kiedy span {
-  display: block;
-  font-weight: 500;
-}
-
-.wpis-listy__tytul {
-  font-family: var(--font-tekst);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.wpis-listy__osoby {
-  margin-top: 0.125rem;
-  font-size: var(--rozmiar-maly);
-  color: var(--tekst-pomocniczy);
-}
-
-.wpis-listy__dodatki {
+.bloki__pas {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-1) var(--odstep-2);
-  margin-top: var(--odstep-2);
-  font-size: var(--rozmiar-maly);
+  align-items: flex-start;
+  margin: 0 calc(-1 * var(--margines));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-.wpis-listy--odwolane .wpis-listy__tytul a {
+.bloki__pas::-webkit-scrollbar {
+  display: none;
+}
+
+.bloki__pas:focus-visible {
+  outline-offset: -3px;
+}
+
+.blok {
+  flex: 0 0 100%;
+  padding: 0 var(--margines);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.blok__etykieta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linia);
+  font: italic 400 15px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+.blok__etykieta h2 {
+  font: inherit;
+}
+
+.kropki {
+  display: flex;
+  flex: none;
+  gap: 5px;
+}
+
+.kropki i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--linia);
+}
+
+.kropki i.wlaczona {
+  background: var(--tekst);
+}
+
+.kal-sesji {
+  --skala: 3.9px;
+  position: relative;
+  height: calc(var(--minut) * var(--skala));
+  margin: 26px 0 8px 52px;
+}
+
+.kal-sesji__godzina {
+  position: absolute;
+  top: calc(var(--od) * var(--skala) + 4px);
+  left: -52px;
+  font: 600 15px/1.2 var(--szeryf);
+  font-variant-numeric: oldstyle-nums;
+}
+
+.referat {
+  position: absolute;
+  top: calc(var(--od) * var(--skala));
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--dl) * var(--skala) - 4px);
+  padding: 5px 10px;
+  overflow: hidden;
+  border-left: 3px solid var(--akcent);
+  background: var(--tlo-2);
+  color: var(--tekst);
+  font-size: 14px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.referat b {
+  font-weight: 700;
+}
+
+.referat:hover b {
+  text-decoration: underline;
+}
+
+.referat span {
+  font-size: 13px;
+  color: var(--pomocniczy);
+}
+
+.referat--minal {
+  opacity: 0.55;
+}
+
+.referat--trwa {
+  border-left-color: var(--czerwien);
+}
+
+.referat--odwolany b {
   text-decoration: line-through;
 }
 
-.wpis-listy .gwiazdka {
-  top: var(--odstep-2);
-  right: 0;
+.referat__znacznik {
+  font-style: italic;
 }
 
-.wpis-listy.w-planie {
-  box-shadow: inset 4px 0 0 var(--link);
-  padding-left: var(--odstep-3);
+.kal-sesji .kal__teraz {
+  left: -8px;
 }
 
-@media (max-width: 40rem) {
-  .wpis-listy {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 900px) {
+  .bloki__strzalki {
+    position: absolute;
+    top: -52px;
+    right: 0;
+    display: flex;
+    gap: 4px;
   }
 
-  .wpis-listy__kiedy span {
-    display: inline;
+  .js .bloki__strzalki {
+    display: flex;
   }
 
-  .wpis-listy__kiedy span::before {
-    content: ' · ';
+  .bloki__pas {
+    margin: 0 -12px;
   }
-}
 
-.grupa-listy + .grupa-listy {
-  margin-top: var(--odstep-6);
-}
-
-.grupa-listy__tytul {
-  margin-bottom: var(--odstep-3);
-  font-size: 1.75rem;
-}
-
-.grupa-listy__podtytul {
-  margin: var(--odstep-4) 0 var(--odstep-2);
-  font-family: var(--font-tekst);
-  font-size: 1.0625rem;
-  font-weight: 800;
-}
-
-/* ---------------------------------------------------------------- strona wystąpienia */
-.sekcja__tytul--maly {
-  margin-bottom: var(--odstep-3);
-  font-size: 1.75rem;
-}
-
-.wystapienie {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
-  gap: var(--odstep-6);
-  align-items: start;
-}
-
-@media (max-width: 63.99rem) {
-  .wystapienie {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--odstep-5);
+  .blok {
+    flex-basis: 50%;
+    padding: 0 12px;
   }
 }
 
-.wystapienie__glowna {
+@media (min-width: 1200px) {
+  .blok {
+    flex-basis: 33.333%;
+  }
+}
+
+/* ---------------------------------------------------------------- szczegóły referatu (panel i strona) */
+.referat-dane {
+  margin-top: 12px;
+}
+
+.referat-dane dd a {
+  color: var(--link);
+}
+
+.referat-akcje {
   display: flex;
-  flex-direction: column;
-  gap: var(--odstep-5);
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 16px;
 }
 
-.autorzy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--odstep-2);
-  padding: 0;
-  list-style: none;
+.referat-sekcja {
+  margin-top: 18px;
 }
 
-.autor {
-  padding: var(--odstep-2) var(--odstep-3);
-  border-left: 3px solid var(--obramowanie);
-}
-
-.autor__imie {
-  font-weight: 700;
-}
-
-.autor__afiliacja {
-  display: block;
-  font-size: var(--rozmiar-maly);
-  color: var(--tekst-pomocniczy);
-}
-
-.autor--prezentuje {
-  border-left-color: var(--turkus);
-  background: var(--tlo-turkusowe);
-}
-
-.autor--prezentuje .autor__afiliacja {
-  color: var(--tekst);
-}
-
-.autor__rola {
-  margin-left: var(--odstep-2);
-}
-
-.szczegoly {
-  display: grid;
-  gap: var(--odstep-3);
-  padding: var(--odstep-4);
-  border-radius: var(--promien-karty);
-  background: var(--tlo-jasne);
-}
-
-.szczegoly div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.szczegoly dt {
-  font-size: var(--rozmiar-etykieta);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tekst-pomocniczy);
-}
-
-.szczegoly dd {
-  font-weight: 600;
-}
-
-.szczegoly__akcje {
-  display: flex;
-  flex-direction: column;
-  gap: var(--odstep-2);
-  margin-top: var(--odstep-2);
-}
-
-.szczegoly__akcje .przycisk {
-  justify-content: flex-start;
-}
-
-.przycisk-planu[aria-pressed] .ikona,
-.przycisk-planu.w-planie .ikona {
-  fill: currentColor;
-}
-
-.abstrakt {
-  max-width: var(--szerokosc-tresci);
-  font-size: 1.0625rem;
-  line-height: 1.7;
+.referat-sekcja h3 {
+  margin-bottom: 6px;
+  font-size: 19px;
 }
 
 .abstrakt p + p {
-  margin-top: var(--odstep-3);
+  margin-top: 10px;
 }
 
 .wzor-blokowy {
   display: block;
-  margin: var(--odstep-3) 0;
+  margin: 8px 0;
   overflow-x: auto;
-  overflow-y: hidden;
-  padding-block: var(--odstep-1);
 }
 
-.blad-wzoru {
-  padding: 0 0.25rem;
-  border-radius: 3px;
-  background: #fbeaea;
-  color: #8e1c1c;
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+.blad-wzoru code {
+  padding: 0 3px;
+  background: var(--tlo-1);
   font-size: 0.9em;
-  white-space: pre-wrap;
 }
 
-.blad-wzoru__znak {
-  font-family: var(--font-tekst);
-  font-weight: 800;
+.komunikat {
+  padding: 10px 12px;
+  border-left: 3px solid var(--link);
+  background: var(--tlo-1);
 }
 
-.kody-msc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-1);
-  padding: 0;
-  list-style: none;
+.komunikat--blad {
+  border-left-color: var(--czerwien);
 }
 
-.kody-msc a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  padding: 0 var(--odstep-2);
-  border: 1px solid var(--tlo-turkusowe-ramka);
-  border-radius: 3px;
-  background: var(--tlo-turkusowe);
-  font-size: var(--rozmiar-maly);
-  font-weight: 700;
-  text-decoration: none;
+
+/* ---------------------------------------------------------------- wykłady plenarne */
+.plenarne summary {
+  gap: 14px;
 }
 
-/* ---------------------------------------------------------------- sesja */
-.organizatorzy {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-2) var(--odstep-5);
-  padding: 0;
-  list-style: none;
+.plenarne__zdjecie {
+  flex: none;
+  width: 56px;
+  height: 64px;
+  font-size: 10px;
 }
 
-.terminy {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-2);
-  padding: 0;
-  list-style: none;
+.plenarne__osoba {
+  display: block;
 }
 
-.terminy li {
-  padding: var(--odstep-2) var(--odstep-3);
-  border-radius: var(--promien);
-  background: var(--tlo-jasne);
-  font-weight: 600;
+.plenarne__kiedy {
+  display: block;
+  font: italic 400 15px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
 }
 
-.siatka-sesji {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
-  gap: var(--odstep-3);
-  padding: 0;
-  list-style: none;
-}
-
-.karta-sesji {
-  position: relative;
+.plenarne details > div {
   display: flex;
   flex-direction: column;
-  gap: var(--odstep-2);
-  height: 100%;
-  padding: var(--odstep-4);
-  border: 1px solid var(--obramowanie);
-  border-radius: var(--promien-karty);
+  gap: 10px;
 }
 
-.karta-sesji__tytul {
-  font-size: 1.25rem;
-  line-height: 1.25;
+.plenarne__temat {
+  font: 600 19px/1.3 var(--szeryf);
 }
 
-.karta-sesji__tytul a {
-  color: var(--tekst);
-  text-decoration: none;
-}
-
-.karta-sesji__tytul a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.karta-sesji:hover {
-  border-color: var(--link);
-}
-
-.karta-sesji:has(a:focus-visible) {
-  outline: var(--grubosc-fokusu) solid var(--fokus-jasne);
-  outline-offset: 2px;
-}
-
-.karta-sesji__tytul a:focus-visible {
-  outline: none;
-}
-
-.karta-sesji__meta {
+/* ---------------------------------------------------------------- księga abstraktów */
+.ksiega__lista > li {
   display: flex;
   flex-direction: column;
-  margin-top: auto;
-  padding-top: var(--odstep-2);
-  font-size: var(--rozmiar-maly);
-  font-weight: 700;
-  color: var(--tekst-pomocniczy);
+  gap: 2px;
+  padding: 12px 0;
 }
 
-.karta-sesji__termin {
-  font-weight: 500;
+.ksiega__lista a {
+  font: 600 18px/1.3 var(--szeryf);
 }
 
-.szczegoly__lista {
+.ksiega__lista small {
+  font: italic 400 14.5px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+.ksiega__lista > li:target {
+  background: var(--tlo-2);
+}
+
+/* ---------------------------------------------------------------- wydarzenia towarzyszące */
+.wydarzenie {
   display: grid;
-  gap: var(--odstep-3);
-}
-
-.organizatorzy-lista li + li {
-  margin-top: var(--odstep-2);
-}
-
-.spis-msc {
-  margin: var(--odstep-5) 0 var(--odstep-6);
-}
-
-.spis-msc__lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
-  gap: var(--odstep-1) var(--odstep-4);
-}
-
-.spis-msc__lista a {
-  display: flex;
+  grid-template-columns: 80px minmax(0, 1fr);
   align-items: center;
-  gap: var(--odstep-2);
-  min-height: var(--cel-dotyku);
+  gap: 14px;
+  padding: 12px 0;
 }
 
-.sekcja--odstep {
-  margin-top: var(--odstep-6);
+.wydarzenie .zdjecie {
+  width: 80px;
+  height: 80px;
 }
 
-.wyszukiwarka__wynik {
-  flex-basis: 100%;
-  font-size: var(--rozmiar-maly);
-  color: var(--tekst-pomocniczy);
+.wydarzenie h2 {
+  font-size: 20px;
 }
 
-.wyszukiwarka__wynik:empty {
-  display: none;
+.wydarzenie p {
+  font: italic 400 15px/1.4 var(--szeryf);
+  color: var(--pomocniczy);
 }
 
 /* ---------------------------------------------------------------- mój plan */
-.plan {
+.plan__pasek,
+.plan__link,
+.plan__import {
   display: flex;
   flex-direction: column;
-  gap: var(--odstep-4);
-}
-
-.plan__pasek {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--odstep-2) var(--odstep-4);
-  padding: var(--odstep-3) var(--odstep-4);
-  border-radius: var(--promien-karty);
-  background: var(--tlo-jasne);
-}
-
-.plan__liczba {
-  font-family: var(--font-tytuly);
-  font-size: 1.375rem;
-  font-weight: 600;
-}
-
-.plan__liczba:focus,
-.plan [data-pusty]:focus {
-  outline: none;
-}
-
-.plan__opis {
-  flex-basis: 100%;
-  font-size: var(--rozmiar-maly);
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .plan__przyciski {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--odstep-2);
+  gap: 8px;
 }
 
-.plan__import {
+.plan__liczba {
+  font: 600 19px/1.3 var(--szeryf);
+}
+
+.plan__lista {
   display: flex;
   flex-direction: column;
-  gap: var(--odstep-3);
+  gap: 24px;
 }
 
-.plan__link {
-  margin-top: var(--odstep-5);
-  padding-top: var(--odstep-5);
-  border-top: 1px solid var(--obramowanie);
+.plan__lista h2 {
+  margin-bottom: 8px;
+  font-size: 21px;
 }
 
-.plan__kopiuj {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--odstep-3);
-  margin-top: var(--odstep-3);
-}
-
-.plan__kopiuj .pole {
-  flex: 1 1 24rem;
-  max-width: 44rem;
-}
-
-.wpis-listy.wpis-listy--kolizja {
-  box-shadow: inset 4px 0 0 var(--teraz);
-  padding-left: var(--odstep-3);
-}
-
-.wpis-listy__kolizja {
-  margin-top: var(--odstep-2);
-  font-size: var(--rozmiar-maly);
-  font-weight: 700;
-  color: #a32020;
-}
-
-/* ---------------------------------------------------------------- uczestnicy */
-.litery {
-  margin: var(--odstep-4) 0;
-}
-
-.litery ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--odstep-1);
-  padding: 0;
-  list-style: none;
-}
-
-.litery a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--cel-dotyku);
-  min-height: var(--cel-dotyku);
-  border: 1px solid var(--obramowanie);
-  border-radius: var(--promien);
-  font-family: var(--font-tytuly);
-  font-size: 1.125rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.litery a:hover {
-  border-color: var(--link);
-  background: var(--tlo-turkusowe);
-}
-
-.uczestnicy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--odstep-5);
-}
-
-.uczestnicy__grupa {
+.wpis-planu {
   display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-  gap: var(--odstep-3);
-  padding-top: var(--odstep-4);
-  border-top: 1px solid var(--obramowanie);
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px 0;
 }
 
-.uczestnicy__litera {
-  font-size: 2rem;
-  line-height: 1;
+.wpis-planu__godzina {
+  font: 600 18px/1.35 var(--szeryf);
+  font-variant-numeric: oldstyle-nums;
 }
 
-.uczestnicy__lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
-  gap: var(--odstep-3) var(--odstep-5);
-  padding: 0;
-  list-style: none;
-}
-
-.uczestnik {
+.wpis-planu__tresc {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
-.uczestnik__nazwisko {
+.wpis-planu__tresc a {
+  font: 600 18px/1.3 var(--szeryf);
+}
+
+.wpis-planu__tresc span {
+  font-size: 14px;
+  color: var(--pomocniczy);
+}
+
+.wpis-planu__usun,
+.wpis-planu__kolizja {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.wpis-planu__kolizja {
+  font-size: 14px;
   font-weight: 700;
+  color: var(--czerwien);
 }
 
-.uczestnik__afiliacja {
-  font-size: var(--rozmiar-maly);
-  color: var(--tekst-pomocniczy);
+.wpis-planu--odwolane .wpis-planu__tresc a {
+  text-decoration: line-through;
 }
 
-@media (max-width: 40rem) {
-  .uczestnicy__grupa {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

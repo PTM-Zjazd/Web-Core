@@ -1,90 +1,98 @@
 /*
- * Zmienne wyglądu „Bałtycki granat” (kierunek A projektu graficznego).
- * Komponenty korzystają tylko z tych zmiennych, nie z wartości wpisanych na sztywno.
+ * „Bałtycki granat” – zmienne kolorów, krojów i odstępów.
  *
- * Kontrast tekstu (WCAG 2.1 AA, co najmniej 4,5:1), sprawdzony dla par użytych na stronie:
- *   tekst #12203A na białym 16,2:1 · pomocniczy #4D5B70 na białym 6,9:1, na #F3F6F9 6,4:1, na #E4F2F0 6,0:1
- *   link #0A6B66 na białym 6,4:1, na #F3F6F9 5,9:1, na #E4F2F0 5,5:1
- *   turkus #5CC9BE na granacie 8,5:1 · jasny szary #B4C2D6 na granacie 9,3:1
- *   wyszarzony #5C6B80 na #EEF1F5 4,8:1 · czerwień „teraz” #C62828 z białym 5,6:1
- *
- * Czcionki: pliki z pakietów @fontsource w repozytorium (src/styles/fonty.css),
- * nigdy z Google Fonts ani innych zewnętrznych serwerów.
+ * Tryb jasny domyślnie; ciemny według prefers-color-scheme albo wyboru w nagłówku
+ * (html[data-mode=dark|light], zapis w localStorage – public/tryb.js).
+ * Kontrasty sprawdzone dla WCAG 2.1 AA w obu trybach.
  */
 :root {
-  /* Granat: nagłówek, hero, pas laureatów; ciemniejszy w stopce */
+  color-scheme: light;
+
+  /* Stałe kolory marki (te same w obu trybach) */
   --granat: #0e1d36;
-  --granat-ciemny: #0a1528;
-  --granat-karta: #16294a;
-  --granat-linia: #22365a;
-  --granat-ramka: #7e91ad;
+  --granat-gleboki: #0a1528;
+  --akcent: #5cc9be;
+  --czerwien: #c62828;
   --na-granacie: #ffffff;
-  --na-granacie-slaby: #b4c2d6;
+  --na-granacie-slaby: #c9d4e3;
+  --na-granacie-bardzo-slaby: #a7b6cb;
 
-  /* Akcent na ciemnym tle */
-  --turkus: #5cc9be;
-  --na-turkusie: #0e1d36;
-
-  /* Jasne sekcje */
+  /* Tryb jasny */
   --tlo: #ffffff;
-  --tlo-jasne: #f3f6f9;
-  --tlo-turkusowe: #e4f2f0;
-  --tlo-turkusowe-ramka: #c6e2de;
-  --tlo-zaslepki: #dce5ee;
-  --tekst-zaslepki: #3e4d63;
   --tekst: #12203a;
-  --tekst-pomocniczy: #4d5b70;
-  --tekst-wyszarzony: #5c6b80;
-  --tlo-minione: #eef1f5;
+  --pomocniczy: #4d5b70;
+  --linia: #d9e0ea;
   --link: #0a6b66;
-  --link-hover: #064c48;
-  --obramowanie: #d9e0ea;
-  --obramowanie-mocne: #6f7f95;
-  --obramowanie-bloku: #b9c5d4;
+  --tlo-1: #f3f6f9;
+  --tlo-2: #e4f2f0;
+  --blok: #0e1d36;
+  --blok-tekst: #ffffff;
+  --blok-tow: #4a5f7e;
+  --naglowek-tlo: rgb(255 255 255 / 0.78);
+  --naglowek-tekst: #12203a;
+  --naglowek-linia: rgb(18 32 58 / 0.1);
+  --stopka: #0a1528;
+  --przycisk-tlo: #0e1d36;
+  --przycisk-tekst: #ffffff;
+  --fokus: #0a6b66;
 
-  /* Sygnały */
-  --teraz: #c62828;
-  --baner-testowy: #e8c170;
+  /* Kroje */
+  --szeryf: 'Brygada 1918', Georgia, 'Times New Roman', serif;
+  --bezszeryf: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Fokus: turkus na granacie, ciemny turkus na jasnym tle */
-  --fokus-ciemne: #5cc9be;
-  --fokus-jasne: #0a6b66;
-  --grubosc-fokusu: 3px;
-
-  /* Typografia */
-  --font-tytuly: 'Brygada 1918', Georgia, 'Times New Roman', serif;
-  --font-tekst: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --rozmiar-tekst: 1rem;
-  --rozmiar-maly: 0.875rem;
-  --rozmiar-etykieta: 0.8125rem;
-  --rozmiar-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
-  --rozmiar-h1-glowna: clamp(2.5rem, 1.5rem + 4vw, 4.625rem);
-  --rozmiar-h2: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
-  --rozmiar-h3: 1.5rem;
-  --wysokosc-linii: 1.5;
-
-  /* Odstępy */
-  --odstep-1: 0.25rem;
-  --odstep-2: 0.5rem;
-  --odstep-3: 1rem;
-  --odstep-4: 1.5rem;
-  --odstep-5: 2rem;
-  --odstep-6: 3rem;
-  --odstep-sekcji: clamp(3rem, 2rem + 4vw, 5.5rem);
-  --margines-boczny: clamp(1rem, 4vw, 2.5rem);
-
-  /* Układ */
-  --szerokosc-strony: 80rem;
-  --szerokosc-tresci: 70ch;
-  --promien: 4px;
-  --promien-karty: 6px;
-  --wysokosc-naglowka: 4.5rem;
-  --cel-dotyku: 44px;
-  --cien-menu: 0 16px 40px rgb(5 12 26 / 35%);
+  /* Odstępy i wymiary */
+  --margines: 16px;
+  --szerokosc: 1100px;
+  --szerokosc-tekstu: 70ch;
+  --wysokosc-naglowka: 58px;
+  --promien: 2px;
 }
 
-@media (max-width: 63.99rem) {
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) {
+    color-scheme: dark;
+    --tlo: #0b1628;
+    --tekst: #e6ecf4;
+    --pomocniczy: #a9b6c8;
+    --linia: #26364f;
+    --link: #7ed8ce;
+    --tlo-1: #111f36;
+    --tlo-2: #12303a;
+    --blok: #2b4572;
+    --blok-tow: #3a4d6b;
+    --naglowek-tlo: rgb(11 22 40 / 0.72);
+    --naglowek-tekst: #ffffff;
+    --naglowek-linia: rgb(255 255 255 / 0.1);
+    --stopka: #060e1b;
+    --przycisk-tlo: #5cc9be;
+    --przycisk-tekst: #0e1d36;
+    --fokus: #7ed8ce;
+  }
+}
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --tlo: #0b1628;
+  --tekst: #e6ecf4;
+  --pomocniczy: #a9b6c8;
+  --linia: #26364f;
+  --link: #7ed8ce;
+  --tlo-1: #111f36;
+  --tlo-2: #12303a;
+  --blok: #2b4572;
+  --blok-tow: #3a4d6b;
+  --naglowek-tlo: rgb(11 22 40 / 0.72);
+  --naglowek-tekst: #ffffff;
+  --naglowek-linia: rgb(255 255 255 / 0.1);
+  --stopka: #060e1b;
+  --przycisk-tlo: #5cc9be;
+  --przycisk-tekst: #0e1d36;
+  --fokus: #7ed8ce;
+}
+
+@media (min-width: 900px) {
   :root {
-    --wysokosc-naglowka: 4rem;
+    --margines: 32px;
+    --wysokosc-naglowka: 64px;
   }
 }

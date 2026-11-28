@@ -38,4 +38,6 @@ document.addEventListener('click', (e) => {
 });
 
 poZmianie(odswiez);
+// Panel (src/scripts/arkusz.ts) wstawia kopie przycisków – odświeżamy ich stan po otwarciu.
+document.addEventListener('arkusz:otwarty', odswiez);
 odswiez();
