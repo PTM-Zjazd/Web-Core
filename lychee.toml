@@ -3,7 +3,7 @@
 
 # Linki wewnętrzne: katalog musi mieć index.html, a kotwice (#...) muszą istnieć.
 index_files = ["index.html"]
-include_fragments = true
+include_fragments = "anchor-only"
 
 # Panel CMS to gotowa aplikacja, nie nasza strona.
 exclude_path = ["/admin/"]
