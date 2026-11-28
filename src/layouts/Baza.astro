@@ -1,0 +1,42 @@
+---
+import '../styles/tokens.css';
+import '../styles/baza.css';
+import Naglowek from '../components/Naglowek.astro';
+import Stopka from '../components/Stopka.astro';
+import { INDEKSOWANIE } from '../config';
+import { t } from '../i18n';
+import type { KluczStrony } from '../i18n/pl';
+
+interface Props {
+  tytul: string;
+  /** Klucz bieżącej strony (do aria-current w menu). null dla stron spoza menu, np. 404. */
+  strona: KluczStrony | null;
+  opis?: string;
+}
+
+const { tytul, strona, opis } = Astro.props;
+const napisy = t();
+const pelnyTytul = strona === '' ? napisy.meta.nazwaForum : `${tytul} – ${napisy.meta.nazwaForum}`;
+// Strona spoza menu (np. 404) nie ma adresu kanonicznego.
+const kanoniczny = strona === null ? null : new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pelnyTytul}</title>
+    <meta name="description" content={opis ?? napisy.meta.opisDomyslny} />
+    {!INDEKSOWANIE && <meta name="robots" content="noindex, nofollow" />}
+    {kanoniczny && <link rel="canonical" href={kanoniczny} />}
+  </head>
+  <body>
+    <a class="pomin" href="#tresc">{napisy.ogolne.przejdzDoTresci}</a>
+    <Naglowek strona={strona} />
+    <main id="tresc" tabindex="-1">
+      <slot />
+    </main>
+    <Stopka strona={strona} />
+  </body>
+</html>

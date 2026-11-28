@@ -1,0 +1,31 @@
+{
+  "name": "web-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Strona 11. Forum Matematyków Polskich, Gdańsk 2027",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:cms": "node scripts/sprawdz-cms.mjs",
+    "test:a11y": "node scripts/a11y.mjs",
+    "test:links": "node scripts/linki.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@sveltia/cms": "^5.0.3",
+    "astro": "^7.4.13",
+    "rehype-sanitize": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
+    "ajv": "^8.20.0",
+    "pa11y-ci": "^5.0.0",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
+  }
+}

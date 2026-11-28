@@ -1,0 +1,11 @@
+# Jednolite końce linii (LF) na każdym systemie i w commitach z CMS.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

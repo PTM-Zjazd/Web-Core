@@ -1,0 +1,32 @@
+---
+/**
+ * Panel redakcji: Sveltia CMS pod /admin/.
+ *
+ * Skrypt pochodzi z pakietu npm @sveltia/cms (wersja przypięta w package-lock.json)
+ * i jest budowany razem ze stroną, bez CDN. Konfiguracja: public/admin/config.yml.
+ * Treści zapisuje do repozytorium PTM-Zjazd/Web-Tresci. Kod panelu zostaje tutaj,
+ * w Web-Core, więc token redaktora (tylko Web-Tresci) nie pozwala go zmienić.
+ */
+import { sciezka } from '../../i18n';
+
+const konfiguracja = `${sciezka('admin')}config.yml`;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="same-origin" />
+    <title>Redakcja – 11. Forum Matematyków Polskich</title>
+    <link href={konfiguracja} type="application/yaml" rel="cms-config-url" />
+  </head>
+  <body>
+    <script>
+      import CMS from '@sveltia/cms';
+
+      CMS.init();
+    </script>
+  </body>
+</html>

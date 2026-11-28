@@ -1,0 +1,20 @@
+# Sprawdzanie linków w zbudowanej stronie (npm run test:links, w CI lychee-action).
+# Katalog .linki/ przygotowuje scripts/linki.mjs.
+
+# Linki wewnętrzne: katalog musi mieć index.html, a kotwice (#...) muszą istnieć.
+index_files = ["index.html"]
+include_fragments = true
+
+# Panel CMS to gotowa aplikacja, nie nasza strona.
+exclude_path = ["/admin/"]
+
+exclude = [
+  # Własna domena: strony sprawdzamy jako pliki, a nowe podstrony nie są jeszcze wdrożone.
+  '^https://ptm-zjazd\.github\.io/',
+  '^https?://(localhost|127\.0\.0\.1)',
+]
+
+max_retries = 3
+timeout = 20
+accept = ["200..=299", "429"]
+no_progress = true

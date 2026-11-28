@@ -1,0 +1,137 @@
+# Konfiguracja Sveltia CMS (panel /admin/ na stronie Forum).
+#
+# Treści trafiają do repozytorium PTM-Zjazd/Web-Tresci, nie do kodu strony.
+# Pola muszą odpowiadać schematom w src/content.config.ts. Po zmianie tutaj
+# zmień też schemat (i odwrotnie), inaczej build odrzuci wpisy.
+#
+# Bez danych uczestników: w CMS są tylko treści publiczne.
+
+app_title: Redakcja – 11. FMP
+
+backend:
+  name: github
+  repo: PTM-Zjazd/Web-Tresci
+  branch: main
+  # Logowanie tylko tokenem (fine-grained PAT z dostępem do Web-Tresci). Bez serwera OAuth.
+  auth_methods: [token]
+  commit_messages:
+    create: 'CMS: dodano {{collection}} „{{slug}}”'
+    update: 'CMS: zmieniono {{collection}} „{{slug}}”'
+    delete: 'CMS: usunięto {{collection}} „{{slug}}”'
+    uploadMedia: 'CMS: dodano plik {{path}}'
+    deleteMedia: 'CMS: usunięto plik {{path}}'
+
+# Zmiany od razu na main. Editorial Workflow wyłączony.
+publish_mode: simple
+
+site_url: https://ptm-zjazd.github.io/Web-Core/
+
+# Domyślny katalog plików. Kolekcje mają własne katalogi obrazy/ obok wpisów,
+# dzięki czemu Astro znajduje obrazy względem pliku Markdown.
+media_folder: obrazy
+public_folder: /obrazy
+
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  transliterate_locale: pl
+  timezone: local
+
+collections:
+  - name: aktualnosci
+    label: Aktualności
+    label_singular: Wpis
+    folder: aktualnosci
+    create: true
+    extension: md
+    # Adres wpisu: /aktualnosci/RRRR-MM-DD-tytul
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    identifier_field: tytul
+    sortable_fields: [data, tytul]
+    media_folder: obrazy
+    public_folder: ./obrazy
+    fields:
+      - { name: tytul, label: Tytuł, widget: string }
+      - { name: data, label: Data publikacji, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - { name: zajawka, label: Zajawka, widget: text, required: false, hint: 'Jedno lub dwa zdania na listę aktualności.' }
+      - { name: szkic, label: Szkic (niewidoczny na stronie), widget: boolean, default: false, required: false }
+      - { name: body, label: Treść, widget: markdown }
+
+  - name: strony
+    label: Strony
+    label_singular: Strona
+    folder: strony
+    create: true
+    extension: md
+    slug: '{{slug}}'
+    identifier_field: tytul
+    media_folder: obrazy
+    public_folder: ./obrazy
+    fields:
+      - { name: tytul, label: Tytuł, widget: string }
+      - { name: opis, label: Opis dla wyszukiwarek, widget: text, required: false }
+      - { name: body, label: Treść, widget: markdown }
+
+  - name: wazne-daty
+    label: Ważne daty
+    files:
+      - name: terminy
+        label: Ważne daty
+        file: wazne-daty/terminy.yml
+        fields:
+          - name: terminy
+            label: Terminy
+            label_singular: Termin
+            widget: list
+            hint: 'Terminy zamykają się o 23:59 czasu polskiego.'
+            fields:
+              - { name: etykieta, label: Etykieta, widget: string }
+              - { name: data, label: Data, widget: datetime, type: date, format: YYYY-MM-DD }
+              - { name: poprzedniaData, label: Poprzednia data (gdy termin przesunięto), widget: datetime, type: date, format: YYYY-MM-DD, required: false }
+              - { name: link, label: Link do strony z opisem, widget: string, required: false }
+
+  - name: prelegenci
+    label: Prelegenci
+    label_singular: Prelegent
+    folder: prelegenci
+    create: true
+    extension: md
+    slug: '{{nazwisko}}-{{imie}}'
+    identifier_field: nazwisko
+    summary: '{{imie}} {{nazwisko}}'
+    media_folder: obrazy
+    public_folder: ./obrazy
+    fields:
+      - { name: imie, label: Imię, widget: string }
+      - { name: nazwisko, label: Nazwisko, widget: string }
+      - { name: afiliacja, label: Afiliacja, widget: string }
+      - name: rodzaj
+        label: Rodzaj
+        widget: select
+        options:
+          - { label: Wykład plenarny, value: plenarny }
+          - { label: Laureat nagrody, value: laureat }
+      - { name: nagroda, label: Nagroda, widget: string, required: false }
+      - { name: tytulWykladu, label: Tytuł wykładu, widget: string, required: false }
+      - { name: stronaDomowa, label: Strona domowa (adres https://), widget: string, required: false }
+      - { name: zdjecie, label: Zdjęcie, widget: image, required: false }
+      - { name: kolejnosc, label: Kolejność, widget: number, value_type: int, default: 0, required: false }
+      - { name: body, label: Opis, widget: markdown, required: false }
+
+  - name: faq
+    label: FAQ
+    label_singular: Pytanie
+    folder: faq
+    create: true
+    extension: md
+    slug: '{{slug}}'
+    identifier_field: pytanie
+    summary: '{{kategoria}}: {{pytanie}}'
+    fields:
+      - { name: pytanie, label: Pytanie, widget: string }
+      - { name: kategoria, label: Kategoria, widget: string }
+      - { name: kolejnosc, label: Kolejność, widget: number, value_type: int, default: 0, required: false }
+      - { name: body, label: Odpowiedź, widget: markdown }

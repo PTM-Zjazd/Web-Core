@@ -1,0 +1,29 @@
+---
+import { sciezka, t } from '../i18n';
+import type { KluczStrony } from '../i18n/pl';
+import { linkiStopki } from '../nawigacja';
+
+interface Props {
+  strona: KluczStrony | null;
+}
+
+const { strona } = Astro.props;
+const napisy = t();
+---
+
+<footer class="stopka">
+  <nav aria-label={napisy.stopka.nawigacja}>
+    <ul>
+      {
+        linkiStopki.map((k) => (
+          <li>
+            <a href={sciezka(k)} aria-current={k === strona ? 'page' : undefined}>
+              {napisy.strony[k]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <p>{napisy.meta.nazwaForum}</p>
+</footer>

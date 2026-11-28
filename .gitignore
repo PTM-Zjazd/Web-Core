@@ -1,0 +1,23 @@
+# --- Bezpieczeństwo: tego nigdy nie commitujemy (zob. README) ---
+.clasp.json
+.clasprc.json
+.env*
+dane/
+*.csv
+*.xlsx
+
+# --- Zależności i wyniki budowy ---
+node_modules/
+dist/
+.astro/
+.linki/
+lychee/
+
+# --- Edytory i system ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+*.log

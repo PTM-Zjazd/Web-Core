@@ -1,0 +1,71 @@
+---
+/**
+ * Nagłówek: nazwa Forum, menu (cztery rozwijane grupy i trzy linki) i przycisk fazy.
+ * Grupy działają bez JavaScriptu (<details>).
+ */
+import { sciezka, t } from '../i18n';
+import type { KluczStrony } from '../i18n/pl';
+import { przyciskFazy } from '../lib/przyciskFazy';
+import { grupy, linki } from '../nawigacja';
+
+interface Props {
+  strona: KluczStrony | null;
+}
+
+const { strona } = Astro.props;
+const napisy = t();
+const przycisk = przyciskFazy();
+const biezaca = (klucz: KluczStrony) => (klucz === strona ? 'page' : undefined);
+const wGrupie = (klucz: KluczStrony) => strona !== null && (strona === klucz || strona.startsWith(`${klucz}/`));
+---
+
+<header class="naglowek">
+  <a class="naglowek__nazwa" href={sciezka('')} aria-current={biezaca('')}>{napisy.meta.nazwaForum}</a>
+  <nav class="menu" aria-label={napisy.ogolne.menuGlowne}>
+    <ul class="menu__lista">
+      {
+        grupy.map((g) => (
+          <li class="menu__grupa">
+            <details>
+              <summary class:list={{ 'menu__summary--aktywna': wGrupie(g.klucz) }}>{napisy.strony[g.klucz]}</summary>
+              <ul class="menu__podstrony">
+                <li>
+                  <a href={sciezka(g.klucz)} aria-current={biezaca(g.klucz)}>
+                    {napisy.ogolne.przeglad}
+                  </a>
+                </li>
+                {g.podstrony.map((p) => (
+                  <li>
+                    <a href={sciezka(p)} aria-current={biezaca(p)}>
+                      {napisy.strony[p]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))
+      }
+      {
+        linki.map((k) => (
+          <li>
+            <a href={sciezka(k)} aria-current={biezaca(k)}>
+              {napisy.strony[k]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  {
+    przycisk.zewnetrzny ? (
+      <a class="naglowek__przycisk" href={przycisk.href} target="_blank" rel="noopener noreferrer">
+        {przycisk.etykieta} <span class="sr-only">{napisy.ogolne.otwieraSieWNowejKarcie}</span>
+      </a>
+    ) : (
+      <a class="naglowek__przycisk" href={przycisk.href}>
+        {przycisk.etykieta}
+      </a>
+    )
+  }
+</header>

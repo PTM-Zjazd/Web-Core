@@ -1,0 +1,12 @@
+---
+import Baza from '../layouts/Baza.astro';
+import { sciezka, t } from '../i18n';
+
+const napisy = t();
+---
+
+<Baza tytul={napisy.blad404.tytul} strona={null}>
+  <h1>{napisy.blad404.tytul}</h1>
+  <p>{napisy.blad404.tresc}</p>
+  <p><a href={sciezka('')}>{napisy.blad404.powrot}</a></p>
+</Baza>

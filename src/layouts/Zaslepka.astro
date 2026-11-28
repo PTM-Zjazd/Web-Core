@@ -1,0 +1,38 @@
+---
+/**
+ * Strona-zaślepka: tytuł i „Treść wkrótce”.
+ * Strona działu (np. /program/) pokazuje też listę swoich podstron.
+ */
+import Baza from './Baza.astro';
+import { sciezka, t } from '../i18n';
+import type { KluczStrony } from '../i18n/pl';
+import { grupy } from '../nawigacja';
+
+interface Props {
+  strona: KluczStrony;
+}
+
+const { strona } = Astro.props;
+const napisy = t();
+const tytul = strona === '' ? napisy.meta.nazwaForum : napisy.strony[strona];
+const grupa = grupy.find((g) => g.klucz === strona);
+---
+
+<Baza tytul={tytul} strona={strona}>
+  <h1>{tytul}</h1>
+  <p>{napisy.ogolne.trescWkrotce}</p>
+  {
+    grupa && (
+      <nav aria-labelledby="w-tej-czesci">
+        <h2 id="w-tej-czesci">{napisy.ogolne.wTejCzesci}</h2>
+        <ul>
+          {grupa.podstrony.map((p) => (
+            <li>
+              <a href={sciezka(p)}>{napisy.strony[p]}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</Baza>

@@ -1,0 +1,52 @@
+import { unified } from '@astrojs/markdown-remark';
+import { defineConfig } from 'astro/config';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
+import { BASE, SITE_URL, TRESCI_DIR } from './src/config';
+import { pl } from './src/i18n/pl';
+
+export default defineConfig({
+  site: SITE_URL,
+  base: BASE,
+  trailingSlash: 'always',
+  build: { format: 'directory' },
+
+  // Na razie tylko polski, bez prefiksu w adresach. Angielski dojdzie pod /en/
+  // po dopisaniu 'en' do locales; polskie adresy się nie zmienią.
+  i18n: {
+    locales: ['pl'],
+    defaultLocale: 'pl',
+    routing: { prefixDefaultLocale: false },
+  },
+
+  markdown: {
+    // Podświetlanie kodu niepotrzebne, a jego atrybuty i tak usuwa sanitizer.
+    syntaxHighlight: false,
+    // Domyślny silnik Astro 7 (Sätteri) przepuszcza surowy HTML z Markdownu.
+    // Treści z CMS renderujemy przez unified z rehype-sanitize: surowy HTML,
+    // skrypty, atrybuty on* i linki javascript: są usuwane.
+    processor: unified({
+      remarkRehype: {
+        footnoteLabel: pl.markdown.przypisy,
+        footnoteBackLabel: (nr: number) => `${pl.markdown.wrocDoOdwolania} ${nr + 1}`,
+      },
+      rehypePlugins: [
+        [
+          rehypeSanitize,
+          {
+            ...defaultSchema,
+            // remark-rehype sam dodaje prefiks user-content- do id przypisów.
+            // Bez tego sanitizer dodałby go drugi raz i zepsuł linki do przypisów.
+            clobber: [],
+          },
+        ],
+      ],
+    }),
+  },
+
+  vite: {
+    // Obrazy z treści leżą w Web-Tresci, poza katalogiem projektu.
+    server: { fs: { allow: ['.', TRESCI_DIR] } },
+    // Panel Sveltia CMS (/admin/) to duży pakiet ładowany tylko w panelu.
+    build: { chunkSizeWarningLimit: 6000 },
+  },
+});

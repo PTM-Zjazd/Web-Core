@@ -1,0 +1,53 @@
+{
+  "$comment": "Jedno źródło prawdy o polach formularzy. Opis i zasady: schema/README.md. Backend dostaje kopię skryptem Web-Backend/scripts/sync-pola.mjs.",
+  "wersja": 1,
+  "formularze": {
+    "uczestnik": {
+      "etykieta": "Zgłoszenie udziału",
+      "arkusz": "Uczestnicy",
+      "pola": [
+        {
+          "id": "imie",
+          "etykieta": "Imię",
+          "typ": "tekst",
+          "wymagane": true,
+          "maksDlugosc": 100,
+          "kolumna": "Imię",
+          "publiczne": true,
+          "eksporty": ["lista-uczestnikow", "identyfikatory", "faktury"]
+        },
+        {
+          "id": "nazwisko",
+          "etykieta": "Nazwisko",
+          "typ": "tekst",
+          "wymagane": true,
+          "maksDlugosc": 100,
+          "kolumna": "Nazwisko",
+          "publiczne": true,
+          "eksporty": ["lista-uczestnikow", "identyfikatory", "faktury"]
+        },
+        {
+          "id": "afiliacja",
+          "etykieta": "Afiliacja",
+          "typ": "tekst",
+          "wymagane": true,
+          "maksDlugosc": 200,
+          "kolumna": "Afiliacja",
+          "podpowiedz": "Uczelnia lub instytucja, np. Uniwersytet Gdański",
+          "publiczne": true,
+          "eksporty": ["lista-uczestnikow", "identyfikatory"]
+        },
+        {
+          "id": "email",
+          "etykieta": "Adres e-mail",
+          "typ": "email",
+          "wymagane": true,
+          "maksDlugosc": 254,
+          "kolumna": "E-mail",
+          "publiczne": false,
+          "eksporty": []
+        }
+      ]
+    }
+  }
+}

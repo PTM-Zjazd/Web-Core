@@ -1,0 +1,42 @@
+/*
+ * Zmienne wyglądu: kolory, typografia, odstępy.
+ * Wartości są neutralne. Po wyborze koncepcji graficznej podmieniamy je tutaj,
+ * a komponenty korzystają tylko z tych zmiennych.
+ *
+ * Czcionki: tylko pliki z repozytorium (public/fonts/ + @font-face w tym pliku).
+ * Nigdy Google Fonts ani innych zewnętrznych serwerów czcionek.
+ */
+:root {
+  /* Kolory (kontrast tekstu z tłem co najmniej 4,5:1, WCAG 2.1 AA) */
+  --kolor-tlo: #ffffff;
+  --kolor-tlo-drugie: #f3f3f3;
+  --kolor-tekst: #1a1a1a;
+  --kolor-tekst-slaby: #555555;
+  --kolor-akcent: #1f4e8c;
+  --kolor-akcent-tekst: #ffffff;
+  --kolor-obramowanie: #c4c4c4;
+  --kolor-fokus: #1f4e8c;
+
+  /* Typografia */
+  --font-tekst: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Liberation Sans', sans-serif;
+  --font-naglowki: var(--font-tekst);
+  --rozmiar-tekst: 1rem;
+  --rozmiar-maly: 0.875rem;
+  --rozmiar-h1: 2rem;
+  --rozmiar-h2: 1.5rem;
+  --wysokosc-linii: 1.6;
+
+  /* Odstępy */
+  --odstep-1: 0.25rem;
+  --odstep-2: 0.5rem;
+  --odstep-3: 1rem;
+  --odstep-4: 1.5rem;
+  --odstep-5: 2rem;
+  --odstep-6: 3rem;
+
+  /* Układ */
+  --szerokosc-tresci: 70ch;
+  --szerokosc-strony: 72rem;
+  --promien: 4px;
+  --grubosc-fokusu: 3px;
+}
