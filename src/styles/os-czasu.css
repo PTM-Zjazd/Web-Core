@@ -148,3 +148,10 @@
     max-width: 760px;
   }
 }
+
+.os__link {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+}

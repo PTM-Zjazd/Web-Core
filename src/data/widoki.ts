@@ -170,14 +170,26 @@ function policzProgram(p: Publikacja): Program {
 export type WpisDnia =
   | { rodzaj: 'wydarzenie'; od: string; do: string; wydarzenie: Wydarzenie }
   | { rodzaj: 'wyklad'; od: string; do: string; wystapienie: Wystapienie }
+  | { rodzaj: 'laureaci'; od: string; do: string; wystapienia: Wystapienie[] }
   | { rodzaj: 'blok'; od: string; do: string; blok: BlokRownolegly };
 
+/** Wykłady laureatów jednego dnia, które następują po sobie – jeden wpis „Wykłady laureatów nagród”. */
+function blokiLaureatow(wyklady: Wystapienie[]): WpisDnia[] {
+  const grupy: Wystapienie[][] = [];
+  for (const w of [...wyklady].sort(porownajWystapienia)) {
+    const ostatnia = grupy.at(-1);
+    if (ostatnia && w.od <= ostatnia.at(-1)!.do) ostatnia.push(w);
+    else grupy.push([w]);
+  }
+  return grupy.map((g) => ({ rodzaj: 'laureaci', od: g[0]!.od, do: g.at(-1)!.do, wystapienia: g }));
+}
+
 export function wpisyDnia(p: Publikacja, prog: Program, dzien: string): WpisDnia[] {
+  const tegoDnia = p.wystapienia.filter((w) => w.dzien === dzien);
   return [
     ...p.wydarzenia.filter((w) => w.dzien === dzien).map((w): WpisDnia => ({ rodzaj: 'wydarzenie', od: w.od, do: w.do, wydarzenie: w })),
-    ...p.wystapienia
-      .filter((w) => w.dzien === dzien && jestWykladem(w))
-      .map((w): WpisDnia => ({ rodzaj: 'wyklad', od: w.od, do: w.do, wystapienie: w })),
+    ...tegoDnia.filter((w) => w.typ === 'plenarny').map((w): WpisDnia => ({ rodzaj: 'wyklad', od: w.od, do: w.do, wystapienie: w })),
+    ...blokiLaureatow(tegoDnia.filter((w) => w.typ === 'laureata')),
     ...prog.bloki.filter((b) => b.dzien === dzien).map((b): WpisDnia => ({ rodzaj: 'blok', od: b.od, do: b.do, blok: b })),
   ].sort(porownajCzas);
 }

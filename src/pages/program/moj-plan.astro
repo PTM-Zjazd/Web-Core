@@ -22,6 +22,7 @@ const dni = p.dni.map((dzien) => ({ dzien, lista: wystapienia.filter((w) => w.dz
 ---
 
 <Baza tytul={napisy.strony['program/moj-plan']} strona="program/moj-plan">
+  <NaglowekStrony strona="program/moj-plan" wstep={napisy.wstepy['program/moj-plan']} />
   <div
     class="kontener strona plan"
     data-plan-strona
@@ -32,7 +33,6 @@ const dni = p.dni.map((dzien) => ({ dzien, lista: wystapienia.filter((w) => w.dz
     data-skopiowano={n.skopiowano}
     data-formy={n.wPlanie.join('|')}
   >
-    <NaglowekStrony strona="program/moj-plan" wstep={napisy.wstepy['program/moj-plan']} />
     <p class="komunikat" data-bez-js>{napisy.ogolne.wymagaJs}</p>
 
     <div class="komunikat plan__import" data-import hidden>

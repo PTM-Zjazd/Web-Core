@@ -621,10 +621,8 @@ a.kal__wpis:hover b {
 }
 
 .plenarne__zdjecie {
-  flex: none;
   width: 56px;
-  height: 64px;
-  font-size: 10px;
+  height: 56px;
 }
 
 .plenarne__osoba {
@@ -765,3 +763,31 @@ a.kal__wpis:hover b {
   text-decoration: line-through;
 }
 
+
+/* Sesja plakatowa w kalendarzu dnia */
+.kal__wpis--plakaty {
+  border-left: 3px solid #9fb0c6;
+  background: var(--tlo-1);
+  color: var(--tekst);
+}
+
+/* Księga: dział MSC i wyszukiwanie */
+.ksiega__pola {
+  display: grid;
+  gap: 12px;
+}
+
+.ksiega__msc {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 700px) {
+  .ksiega__pola {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Organizatorzy sesji */
+.sesja__org .etykieta {
+  margin-bottom: 4px;
+}

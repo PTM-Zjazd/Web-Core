@@ -1,0 +1,25 @@
+---
+/**
+ * Portret osoby: zdjęcie z CMS, jeśli jest; inaczej przy danych testowych rysowany portret testowy,
+ * a przy prawdziwych danych jasna zaślepka. Zawsze dekoracyjny (alt=""): nazwisko stoi obok.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import PortretTestowy from './PortretTestowy.astro';
+import { PORTRETY_TESTOWE } from '../config';
+
+interface Props {
+  /** Imię i nazwisko – ziarno portretu testowego. */
+  nazwa: string;
+  zdjecie?: ImageMetadata | undefined;
+  class?: string;
+  /** Szerokość zdjęcia w pikselach (do wygenerowania mniejszego pliku). */
+  szerokosc?: number;
+}
+
+const { nazwa, zdjecie, class: klasa, szerokosc = 240 } = Astro.props;
+---
+
+<span class:list={['portret', klasa, { 'portret--brak': !zdjecie && !PORTRETY_TESTOWE }]}>
+  {zdjecie ? <Image src={zdjecie} alt="" width={szerokosc} loading="lazy" /> : PORTRETY_TESTOWE ? <PortretTestowy nazwa={nazwa} /> : null}
+</span>

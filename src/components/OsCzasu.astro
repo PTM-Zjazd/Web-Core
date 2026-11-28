@@ -6,6 +6,7 @@
  *
  * Statyczny HTML z builda – wszystkie terminy są w treści. Kulki to linki do kart (#termin-…), więc
  * bez JavaScriptu też działają. src/scripts/os-czasu.ts tylko przesuwa i przelicza „za N dni”.
+ * Karta terminu, który jeszcze nie minął, ma link z CMS (np. „Jak zgłosić sesję”).
  */
 import '../styles/os-czasu.css';
 import { t } from '../i18n';
@@ -75,6 +76,11 @@ const ile = (x: Termin) =>
             {ile(x)}
             {i === najblizszy && ` · ${napisy.os.najblizszy}`}
           </small>
+          {!x.minal && x.href && x.linkTekst && (
+            <a class="os__link" href={x.href}>
+              {x.linkTekst}
+            </a>
+          )}
         </div>
       ))
     }

@@ -1,5 +1,6 @@
 ---
 /** Lista sesji tematycznych: nazwa, sala, liczba bloków i organizatorzy; na końcu referaty zgłoszone. */
+import { bezSierot } from '../../../lib/tekst';
 import Baza from '../../../layouts/Baza.astro';
 import NaglowekStrony from '../../../components/NaglowekStrony.astro';
 import '../../../styles/program.css';
@@ -19,7 +20,7 @@ const sesje = p.sesje.map((s) => {
     href: `${sciezka('program/sesje')}${s.id}/`,
     tytul: s.tytul,
     sala: [...new Set(bloki.map((b) => b.sala.nazwa))].join(', '),
-    opis: `${liczba(bloki.length, n.bloki)}, ${liczba(referaty, n.referaty)} · ${n.organizuja}: ${s.organizatorzy.map(imieNazwisko).join(', ')}`,
+    opis: bezSierot(`${liczba(bloki.length, n.bloki)}, ${liczba(referaty, n.referaty)} · ${n.organizuja}: ${s.organizatorzy.map(imieNazwisko).join(', ')}`),
   };
 });
 const zgloszone = prog.blokiSesji.get(ZGLOSZONE);
@@ -35,8 +36,8 @@ if (zgloszone) {
 ---
 
 <Baza tytul={napisy.strony['program/sesje']} strona="program/sesje">
+  <NaglowekStrony strona="program/sesje" wstep={napisy.wstepy['program/sesje']} />
   <div class="kontener strona">
-    <NaglowekStrony strona="program/sesje" wstep={napisy.wstepy['program/sesje']} />
     <p class="probne">{n.probne}</p>
     <ul class="lista-sesji linie szeroko">
       {

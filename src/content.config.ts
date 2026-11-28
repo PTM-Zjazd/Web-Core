@@ -26,18 +26,10 @@ function opcjonalne<T extends z.ZodType>(schemat: T) {
   return z.preprocess((v) => (v === '' || v === null ? undefined : v), schemat.optional());
 }
 
-/** Wpisy z adresem /aktualnosci/RRRR-MM-DD-tytul (nazwa pliku nadaje CMS). */
-const aktualnosci = defineCollection({
-  loader: glob({ pattern: '*.md', base: folder('aktualnosci') }),
-  schema: z.object({
-    tytul: z.string().min(1),
-    data: z.coerce.date(),
-    zajawka: opcjonalne(z.string()),
-    szkic: z.boolean().default(false),
-  }),
-});
-
-/** Strony edytowane w CMS (Pobyt, Dojazd, Noclegi, O Gdańsku, polityka prywatności…). Nazwa pliku = klucz. */
+/**
+ * Strony edytowane w CMS (Pobyt, Dojazd, Noclegi, O Gdańsku, Miejsce wykładów, Edukacja, polityka
+ * prywatności, tekst „O wydarzeniu” na stronie głównej…). Nazwa pliku = klucz.
+ */
 const strony = defineCollection({
   loader: glob({ pattern: '*.md', base: folder('strony') }),
   schema: z.object({
@@ -47,6 +39,18 @@ const strony = defineCollection({
     opis: opcjonalne(z.string()),
     /** Krótkie zestawienie pod wstępem (np. Miejsce, Dworzec, Lotnisko). */
     zestawienie: z.array(z.object({ etykieta: z.string().min(1), tekst: z.string().min(1) })).default([]),
+    /** Link pod zestawieniem (np. „Otwórz w mapach”, „Jak się zgłosić”): adres https:// albo ścieżka. */
+    link: opcjonalne(z.string()),
+    linkTekst: opcjonalne(z.string()),
+    /** Listy z nagłówkiem (np. Sale, Dostępność): nazwa po lewej, opis kursywą po prawej. */
+    sekcje: z
+      .array(
+        z.object({
+          tytul: z.string().min(1),
+          wiersze: z.array(z.object({ nazwa: z.string().min(1), opis: opcjonalne(z.string()) })).default([]),
+        }),
+      )
+      .default([]),
     /** Dopisek o danych przykładowych pod treścią. */
     uwaga: opcjonalne(z.string()),
   }),
@@ -55,8 +59,8 @@ const strony = defineCollection({
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'Identyfikator: małe litery, cyfry i myślniki');
 
 /**
- * Ważne daty – jedno źródło dla całej strony: oś czasu, „Najbliższy termin”, Rejestracja
- * (terminy, nagłówek tabeli opłat, termin płatności, zasady rezygnacji).
+ * Ważne daty – jedno źródło dla całej strony: oś czasu, „Najbliższy termin”, zgłaszanie sesji,
+ * Rejestracja (terminy, nagłówki tabeli opłat, termin na blankiecie, schodki zwrotu) i „Na miejscu” w menu.
  */
 const wazneDaty = defineCollection({
   loader: glob({ pattern: '*.yml', base: folder('wazne-daty') }),
@@ -75,23 +79,45 @@ const wazneDaty = defineCollection({
           opis: z.string().min(1),
           /** Termin pokazywany w „Terminach” na stronie Rejestracji. */
           rejestracja: z.boolean().default(false),
-          /** Strona z opisem (adres https:// albo ścieżka, np. rejestracja). */
+          /** Strona z opisem (adres https:// albo ścieżka, np. rejestracja#oplaty). */
           link: opcjonalne(z.string()),
+          /** Tekst linku na karcie terminu, np. „Jak zgłosić sesję”. */
+          etykieta_linku: opcjonalne(z.string()),
         }),
       )
       .default([]),
   }),
 });
 
-/** Opłaty: kategorie × dwie stawki, płatność i zasady rezygnacji. Daty przez id terminów. */
+/**
+ * Opłaty (wariant D): kategorie × dwie stawki, blankiet przelewu i schodki zwrotu.
+ * Daty przez id terminów z Ważnych dat. Kwota pusta – „XX zł” (do ustalenia).
+ */
 const oplaty = defineCollection({
   loader: glob({ pattern: '*.yml', base: folder('oplaty') }),
   schema: z.object({
     nizszaDo: id,
     terminPlatnosci: id,
-    kategorie: z.array(z.object({ nazwa: z.string().min(1), nizsza: z.number().nonnegative(), wyzsza: z.number().nonnegative() })).default([]),
-    platnosc: z.array(z.object({ etykieta: z.string().min(1), tekst: z.string().min(1) })).default([]),
-    rezygnacja: opcjonalne(z.string()),
+    kategorie: z
+      .array(
+        z.object({
+          nazwa: z.string().min(1),
+          nizsza: opcjonalne(z.number().nonnegative()),
+          wyzsza: opcjonalne(z.number().nonnegative()),
+        }),
+      )
+      .default([]),
+    obejmuje: opcjonalne(z.string()),
+    uwagi: opcjonalne(z.string()),
+    przelew: z.object({
+      odbiorca: z.string().min(1),
+      tytul: z.string().min(1),
+      faktura: opcjonalne(z.string()),
+    }),
+    /** Schodki zwrotu przy rezygnacji, od najkorzystniejszego. do: id terminu; puste – „później”. */
+    zwrot: z
+      .array(z.object({ do: opcjonalne(id), procent: z.number().min(0).max(100), etykieta: z.string().min(1) }))
+      .default([]),
   }),
 });
 
@@ -126,16 +152,17 @@ const partnerzy = defineCollection({
   }),
 });
 
-/** Poprzednie Fora: numer, miasto, rok, strona. Puste pola – „do uzupełnienia”. */
-const historia = defineCollection({
-  loader: glob({ pattern: '*.yml', base: folder('historia') }),
+/** Poprzednie Fora: numer, miasto, daty, gospodarz (tylko potwierdzony), strona. */
+const poprzednieFora = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('poprzednie-fora') }),
   schema: z.object({
     fora: z
       .array(
         z.object({
           numer: z.number().int().positive(),
           miasto: opcjonalne(z.string()),
-          rok: opcjonalne(z.number().int()),
+          daty: opcjonalne(z.string()),
+          gospodarz: opcjonalne(z.string()),
           link: opcjonalne(z.url()),
         }),
       )
@@ -143,7 +170,16 @@ const historia = defineCollection({
   }),
 });
 
-/** Wykłady plenarne (zaproszeni prelegenci). Dane publiczne prelegentów, nie uczestników. */
+/** Nagrody: czy laureaci są już ogłoszeni (do tego czasu strona pokazuje tylko wstęp i terminy). */
+const nagrody = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('nagrody') }),
+  schema: z.object({ ogloszeni: z.boolean().default(false) }),
+});
+
+/**
+ * Zaproszeni prelegenci (wykłady plenarne) i laureaci nagród. Dane publiczne prelegentów, nie uczestników.
+ * Zdjęcie opcjonalne; bez niego w trybie danych testowych – rysowany portret testowy.
+ */
 const prelegenci = defineCollection({
   loader: glob({ pattern: '*.md', base: folder('prelegenci') }),
   schema: ({ image }) =>
@@ -152,7 +188,12 @@ const prelegenci = defineCollection({
       nazwisko: z.string().min(1),
       afiliacja: z.string().min(1),
       rodzaj: z.enum(['plenarny', 'laureat']),
+      /** Pełna nazwa nagrody (laureat). */
       nagroda: opcjonalne(z.string()),
+      /** Krótka nazwa na kartach, np. „Nagroda im. Banacha”. Puste – pełna nazwa. */
+      nagrodaKrotka: opcjonalne(z.string()),
+      /** Grupa na stronie Nagrody: Międzynarodowa Nagroda im. Stefana Banacha albo Nagrody PTM. */
+      grupaNagrody: z.enum(['banach', 'ptm']).default('ptm'),
       tytulWykladu: opcjonalne(z.string()),
       stronaDomowa: opcjonalne(z.url()),
       zdjecie: opcjonalne(image()),
@@ -165,12 +206,12 @@ const prelegenci = defineCollection({
 });
 
 export const collections = {
-  aktualnosci,
   strony,
   'wazne-daty': wazneDaty,
   oplaty,
   komitety,
   partnerzy,
-  historia,
+  'poprzednie-fora': poprzednieFora,
+  nagrody,
   prelegenci,
 };

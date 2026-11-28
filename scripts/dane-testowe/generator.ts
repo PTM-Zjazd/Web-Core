@@ -5,15 +5,18 @@
  * Wynik nie trafia do repozytorium (zasada: żadnych danych uczestników, także testowych) –
  * strona liczy go przy każdym buildzie, a `npm run dane-testowe` zapisuje go do dane/testowe/ do podglądu.
  *
- * Nazwy wprost testowe: Prelegent testowy N (zaproszeni 1–8, dalej bez powtórzeń), Uczelnia testowa N,
- * Temat testowy N, Sesja testowa 1–14, Organizator testowy N, Referat testowy N, Współautor testowy N,
- * Abstrakt testowy N (z prawdziwymi wzorami LaTeX), Wydarzenie testowe N.
+ * Nazwy wprost testowe: Prelegent testowy N (plenarni 1–5, w sesjach dalej bez powtórzeń), Uczelnia
+ * testowa N, Temat testowy N, Laureat testowy 1–4, Nagroda testowa N, Sesja testowa 1–12 (sesja 12
+ * to sesja edukacyjna), Organizator testowy N, Referat testowy N, Współautor testowy N, Abstrakt
+ * testowy N (z prawdziwymi wzorami LaTeX), Uczestnik testowy 1–64, Wydarzenie testowe N.
+ * Kody MSC prawdziwe, przypisanie testowe.
  *
- * Skala: 5 dni, aula i 6 sal, 8 wykładów plenarnych, 14 sesji tematycznych – każda w jednej sali przez
- * kilka bloków po 2 godziny (6 referatów po 20 minut) – i 2 bloki referatów zgłoszonych spoza sesji.
+ * Skala (jak w makiecie): 5 dni, aula i 6 sal, 5 wykładów plenarnych (codziennie 9:45), wykłady
+ * laureatów we wtorek o 17:00 (po 15 minut), 12 sesji w dwóch grupach po 6 sal; grupy na zmianę
+ * zajmują bloki sesji równoległych (rano 9:00–9:45, 11:15–13:15, 14:30–16:30), referaty po 20 minut.
  *
  * Przypadki brzegowe: bardzo długi tytuł, nazwisko i afiliacja, 6 współautorów z różnych uczelni,
- * referat odwołany, referat przeniesiony do innej sali, sesja z jednym referatem, abstrakt z błędem LaTeX.
+ * referat odwołany, referat przeniesiony do innej sali, długi abstrakt, abstrakt z błędem LaTeX.
  */
 import { losowe, type Losowe } from '../../src/lib/losowe.ts';
 import type { Autor, Osoba, Publikacja, RodzajWydarzenia, Sala, Sesja, TypWystapienia, Wydarzenie, Wystapienie } from '../../src/data/publikacja.ts';
@@ -29,42 +32,31 @@ export interface Ustawienia {
 /** Stała chwila „wygenerowania”, żeby wynik był powtarzalny. */
 const WYGENEROWANO = '2026-11-28T12:00:00+01:00';
 const MINUTY_REFERATU = 20;
-const LICZBA_PLENARNYCH = 8;
+const MINUTY_LAUREATA = 15;
+const LICZBA_SESJI = 12;
+const SESJA_EDUKACYJNA = 12;
 const LICZBA_UCZELNI = 20;
+const LICZBA_UCZESTNIKOW = 64;
 const MIEJSCE_PRZERW = 'Hol główny';
 const MIEJSCE_OBIADU = 'Stołówka (miejsce testowe)';
 const MIEJSCE_WYDARZEN = 'miejsce testowe';
 
 const sale: Sala[] = [
   { id: 'aula', nazwa: 'Aula główna', opis: 'parter' },
-  { id: 'sala-1', nazwa: 'Sala 1', opis: 'parter' },
-  { id: 'sala-2', nazwa: 'Sala 2', opis: 'parter' },
+  { id: 'sala-1', nazwa: 'Sala 1', opis: '1. piętro' },
+  { id: 'sala-2', nazwa: 'Sala 2', opis: '1. piętro' },
   { id: 'sala-3', nazwa: 'Sala 3', opis: '1. piętro' },
-  { id: 'sala-4', nazwa: 'Sala 4', opis: '1. piętro' },
+  { id: 'sala-4', nazwa: 'Sala 4', opis: '2. piętro' },
   { id: 'sala-5', nazwa: 'Sala 5', opis: '2. piętro' },
   { id: 'sala-6', nazwa: 'Sala 6', opis: '2. piętro' },
 ];
 
-/**
- * Sesje w salach: [sala, liczba bloków] w kolejności. Sesja zajmuje kolejne bloki w swojej sali.
- * Każda sala ma 8 bloków w tygodniu; w sali 6 ostatnie 2 bloki to referaty zgłoszone spoza sesji.
- */
-const ROZKLAD_SAL: { sala: string; sesje: number[] }[] = [
-  { sala: 'sala-1', sesje: [6, 2] },
-  { sala: 'sala-2', sesje: [5, 3] },
-  { sala: 'sala-3', sesje: [5, 3] },
-  { sala: 'sala-4', sesje: [4, 4] },
-  { sala: 'sala-5', sesje: [3, 3, 2] },
-  { sala: 'sala-6', sesje: [3, 2, 1] },
-];
-/** Numery sesji w kolejności z ROZKLAD_SAL: rano w poniedziałek startują sesje 1–6. */
-const NUMERY_SESJI = [
-  [1, 11],
-  [2, 7],
-  [3, 8],
-  [4, 9],
-  [5, 10, 12],
-  [6, 13, 14],
+/** Laureaci (jak w Web-Tresci/prelegenci): uczelnia, nagroda, temat wykładu. */
+const LAUREACI = [
+  { uczelnia: 'Uczelnia testowa 3', nagroda: 'Międzynarodowa Nagroda im. Stefana Banacha', temat: 'Temat testowy 6' },
+  { uczelnia: 'Uczelnia testowa 5', nagroda: 'Nagroda testowa 1', temat: 'Temat testowy 7' },
+  { uczelnia: 'Uczelnia testowa 2', nagroda: 'Nagroda testowa 2', temat: 'Temat testowy 8' },
+  { uczelnia: 'Uczelnia testowa 7', nagroda: 'Nagroda testowa 3', temat: 'Temat testowy 9' },
 ];
 
 export const naMinuty = (g: string): number => {
@@ -84,42 +76,46 @@ function dniForum(od: string, doDnia: string): string[] {
   return dni;
 }
 
-// Szablony dni: wydarzenia, wykłady plenarne (P) i bloki równoległe (R). Oś programu: 9:00–21:00.
+// Szablony dni: wydarzenia, wykład plenarny (P), wykłady laureatów (L) i bloki równoległe (R) grupy
+// sesji 0 (sesje 1–6) albo 1 (sesje 7–12). Oś programu: 9:00–21:00.
 type Punkt =
   | { t: 'wyd'; rodzaj: RodzajWydarzenia; nazwa: string; od: string; do: string; sala: string | null; miejsce: string | null }
-  | { t: 'P' | 'R'; od: string; do: string };
+  | { t: 'P' | 'L'; od: string; do: string }
+  | { t: 'R'; od: string; do: string; grupa: 0 | 1 };
 
 const wyd = (rodzaj: RodzajWydarzenia, nazwa: string, od: string, doG: string, sala: string | null, miejsce: string | null): Punkt => ({
   t: 'wyd', rodzaj, nazwa, od, do: doG, sala, miejsce,
 });
 const przerwa = (od: string, doG: string) => wyd('przerwa', 'Przerwa kawowa', od, doG, null, MIEJSCE_PRZERW);
 const obiad = (od: string, doG: string) => wyd('obiad', 'Obiad', od, doG, null, MIEJSCE_OBIADU);
-const P = (od: string, doG: string): Punkt => ({ t: 'P', od, do: doG });
-const R = (od: string, doG: string): Punkt => ({ t: 'R', od, do: doG });
+const plakaty = () => wyd('plakaty', 'Sesja plakatowa', '17:00', '18:00', null, MIEJSCE_PRZERW);
+const P = (): Punkt => ({ t: 'P', od: '09:45', do: '10:45' });
+const R = (od: string, doG: string, grupa: 0 | 1): Punkt => ({ t: 'R', od, do: doG, grupa });
 /** Wydarzenia towarzyszące dostają numery „Wydarzenie testowe N” w kolejności programu. */
 const TOW = 'towarzyszące';
 
 const SZABLONY: Punkt[][] = [
   [
-    wyd('otwarcie', 'Otwarcie Forum', '09:00', '09:45', 'aula', null), P('09:45', '10:45'), przerwa('10:45', '11:15'),
-    R('11:15', '13:15'), obiad('13:15', '14:30'), R('14:30', '16:30'), przerwa('16:30', '17:00'),
+    wyd('otwarcie', 'Otwarcie Forum', '09:00', '09:45', 'aula', null), P(), przerwa('10:45', '11:15'),
+    R('11:15', '13:15', 0), obiad('13:15', '14:30'), R('14:30', '16:30', 1), przerwa('16:30', '17:00'), plakaty(),
     wyd('towarzyszace', TOW, '19:00', '21:00', null, MIEJSCE_WYDARZEN),
   ],
   [
-    P('09:00', '10:00'), przerwa('10:00', '10:30'), R('10:30', '12:30'), obiad('12:30', '14:00'), R('14:00', '16:00'),
-    przerwa('16:00', '16:30'), P('16:30', '17:30'), wyd('towarzyszace', TOW, '18:00', '20:00', null, MIEJSCE_WYDARZEN),
+    R('09:00', '09:45', 0), P(), przerwa('10:45', '11:15'), R('11:15', '13:15', 1), obiad('13:15', '14:30'),
+    R('14:30', '16:30', 0), przerwa('16:30', '17:00'), { t: 'L', od: '17:00', do: '18:00' },
+    wyd('towarzyszace', TOW, '18:30', '20:30', null, MIEJSCE_WYDARZEN),
   ],
   [
-    P('09:00', '10:00'), przerwa('10:00', '10:30'), R('10:30', '12:30'), obiad('12:30', '14:00'),
-    wyd('wycieczka', TOW, '14:30', '18:30', null, MIEJSCE_WYDARZEN),
+    R('09:00', '09:45', 1), P(), przerwa('10:45', '11:15'), R('11:15', '13:15', 0), obiad('13:15', '14:30'),
+    R('14:30', '16:30', 1), przerwa('16:30', '17:00'), plakaty(), wyd('wycieczka', TOW, '18:15', '21:00', null, MIEJSCE_WYDARZEN),
   ],
   [
-    P('09:00', '10:00'), przerwa('10:00', '10:30'), R('10:30', '12:30'), obiad('12:30', '14:00'), R('14:00', '16:00'),
-    przerwa('16:00', '16:30'), P('16:30', '17:30'), wyd('bankiet', TOW, '19:30', '21:00', null, MIEJSCE_WYDARZEN),
+    R('09:00', '09:45', 0), P(), przerwa('10:45', '11:15'), R('11:15', '13:15', 1), obiad('13:15', '14:30'),
+    R('14:30', '16:30', 0), przerwa('16:30', '17:00'), plakaty(), wyd('bankiet', TOW, '19:30', '21:00', null, MIEJSCE_WYDARZEN),
   ],
   [
-    P('09:00', '10:00'), przerwa('10:00', '10:30'), R('10:30', '12:30'), obiad('12:30', '13:30'), P('13:30', '14:30'),
-    wyd('zamkniecie', 'Zamknięcie Forum', '14:30', '15:00', 'aula', null),
+    R('09:00', '09:45', 1), P(), przerwa('10:45', '11:15'), R('11:15', '13:15', 0), obiad('13:15', '14:30'),
+    wyd('zamkniecie', 'Zamknięcie Forum', '14:30', '15:30', 'aula', null),
   ],
 ];
 
@@ -155,18 +151,26 @@ interface Szkic {
   status: Wystapienie['status'];
   poprzedniaSala: string | null;
   dziedzina: S.Dziedzina;
+  /** Stały identyfikator (plenarne p1–p5, laureaci l1–l4); referaty dostają w001… po ułożeniu. */
+  id?: string;
 }
+
+/** Dziedziny sesji 1–11 (bez dydaktyki); sesja 12 – dydaktyka matematyki. */
+const dziedzinyNaukowe = S.dziedziny.filter((d) => !d.msc.some((k) => k.startsWith('97')));
+const dydaktyka = S.dziedziny.find((d) => d.msc.some((k) => k.startsWith('97'))) ?? S.dziedzinaHistoria;
+const dziedzinaSesji = (numer: number) => (numer === SESJA_EDUKACYJNA ? dydaktyka : (dziedzinyNaukowe[(numer - 1) % dziedzinyNaukowe.length] ?? S.dziedzinaHistoria));
+export const idSesji = (numer: number) => `sesja-testowa-${numer}`;
 
 export function generujPublikacje(u: Ustawienia): Publikacja {
   const los = losowe(u.ziarno);
   const dni = dniForum(u.od, u.do);
   const uczelnia = () => `Uczelnia testowa ${los.calkowita(1, LICZBA_UCZELNI)}`;
-  const dziedzinaSesji = (i: number) => (i === 13 ? S.dziedzinaHistoria : (S.dziedziny[i % S.dziedziny.length] ?? S.dziedzinaHistoria));
 
-  // Plan dni: wydarzenia, sloty plenarne i bloki równoległe.
+  // Plan dni: wydarzenia, sloty wykładów i bloki równoległe.
   const wydarzenia: Wydarzenie[] = [];
   const slotyPlenarne: { dzien: string; od: string; do: string }[] = [];
-  const bloki: { dzien: string; od: string; do: string }[] = [];
+  const slotyLaureatow: { dzien: string; od: string; do: string }[] = [];
+  const bloki: { dzien: string; od: string; do: string; grupa: 0 | 1 }[] = [];
   let nrWydarzenia = 0;
   dni.forEach((dzien, i) => {
     const szablon = SZABLONY[Math.min(i, SZABLONY.length - 1)] ?? [];
@@ -174,105 +178,80 @@ export function generujPublikacje(u: Ustawienia): Publikacja {
       if (p.t === 'wyd') {
         const nazwa = p.nazwa === TOW ? `Wydarzenie testowe ${++nrWydarzenia}` : p.nazwa;
         wydarzenia.push({ id: '', rodzaj: p.rodzaj, nazwa, dzien, od: p.od, do: p.do, sala: p.sala, miejsce: p.miejsce });
-      } else if (p.t === 'R') bloki.push({ dzien, od: p.od, do: p.do });
+      } else if (p.t === 'R') bloki.push({ dzien, od: p.od, do: p.do, grupa: p.grupa });
+      else if (p.t === 'L') slotyLaureatow.push({ dzien, od: p.od, do: p.do });
       else slotyPlenarne.push({ dzien, od: p.od, do: p.do });
     }
   });
   wydarzenia.forEach((w, i) => (w.id = `e${String(i + 1).padStart(2, '0')}`));
 
   const szkice: Szkic[] = [];
-
-  // Wykłady plenarne: Prelegent testowy 1–8, Uczelnia testowa 1–8, Temat testowy 1–8 (jak w Web-Tresci).
-  const plenarneId = new Map<Szkic, string>();
-  slotyPlenarne.slice(0, LICZBA_PLENARNYCH).forEach((s, i) => {
-    const n = i + 1;
-    const dz = S.dziedziny[i % S.dziedziny.length] ?? S.dziedzinaHistoria;
-    const szkic: Szkic = {
-      typ: 'plenarny',
-      tytul: `Temat testowy ${n}`,
-      autorzy: [{ imie: 'Prelegent', nazwisko: `testowy ${n}`, afiliacja: `Uczelnia testowa ${n}`, prezentuje: true }],
-      sesja: null,
-      msc: [...dz.msc],
-      abstrakt: '',
-      nagroda: null,
-      dzien: s.dzien,
-      od: s.od,
-      do: s.do,
-      sala: 'aula',
-      status: 'planowane',
-      poprzedniaSala: null,
-      dziedzina: dz,
-    };
-    szkice.push(szkic);
-    plenarneId.set(szkic, `p${n}`);
+  const wyklad = (typ: TypWystapienia, id: string, osoba: Osoba, tytul: string, nagroda: string | null, dzien: string, od: string, doG: string, dz: S.Dziedzina): Szkic => ({
+    typ, id, tytul, autorzy: [{ ...osoba, prezentuje: true }], sesja: null, msc: [dz.msc[0] ?? '00A05'], abstrakt: '', nagroda,
+    dzien, od, do: doG, sala: 'aula', status: 'planowane', poprzedniaSala: null, dziedzina: dz,
   });
 
-  // Sesje tematyczne: każda w jednej sali przez kolejne bloki.
+  // Wykłady plenarne: Prelegent testowy 1–5, Uczelnia testowa 1–5, Temat testowy 1–5 (jak w Web-Tresci).
+  slotyPlenarne.slice(0, 5).forEach((s, i) => {
+    const n = i + 1;
+    const dz = dziedzinyNaukowe[i] ?? S.dziedzinaHistoria;
+    szkice.push(wyklad('plenarny', `p${n}`, { imie: 'Prelegent', nazwisko: `testowy ${n}`, afiliacja: `Uczelnia testowa ${n}` }, `Temat testowy ${n}`, null, s.dzien, s.od, s.do, dz));
+  });
+
+  // Wykłady laureatów: we wtorek od 17:00, po 15 minut, Laureat testowy 1–4.
+  const slotL = slotyLaureatow[0];
+  if (slotL) {
+    LAUREACI.forEach((l, i) => {
+      const od = naMinuty(slotL.od) + i * MINUTY_LAUREATA;
+      const dz = dziedzinyNaukowe[(i + 5) % dziedzinyNaukowe.length] ?? S.dziedzinaHistoria;
+      szkice.push(
+        wyklad('laureata', `l${i + 1}`, { imie: 'Laureat', nazwisko: `testowy ${i + 1}`, afiliacja: l.uczelnia }, l.temat, l.nagroda, slotL.dzien, naGodzine(od), naGodzine(od + MINUTY_LAUREATA), dz),
+      );
+    });
+  }
+
+  // Sesje tematyczne: grupa 0 (sesje 1–6) i grupa 1 (sesje 7–12), sesja k w sali k (k = 1…6).
   const sesje: Sesja[] = [];
   const referatySesji = new Map<number, Szkic[]>();
   let nrOrganizatora = 0;
-  const referaty = (n: number, blok: number, sala: string, sesja: string | null, dz: S.Dziedzina, typ: TypWystapienia): Szkic[] => {
-    const b = bloki[blok];
-    if (!b) throw new Error(`Brak bloku ${blok}`);
-    return Array.from({ length: n }, (_, k) => {
-      const od = naMinuty(b.od) + k * MINUTY_REFERATU;
-      return {
-        typ,
-        tytul: '',
-        autorzy: [],
-        sesja,
-        msc: [los.wybierz(dz.msc)],
-        abstrakt: '',
-        nagroda: null,
-        dzien: b.dzien,
-        od: naGodzine(od),
-        do: naGodzine(od + MINUTY_REFERATU),
-        sala,
-        status: 'planowane',
-        poprzedniaSala: null,
-        dziedzina: dz,
-      };
-    });
-  };
-  const naBlok = (blok: number) => (naMinuty(bloki[blok]?.do ?? '00:00') - naMinuty(bloki[blok]?.od ?? '00:00')) / MINUTY_REFERATU;
-
-  ROZKLAD_SAL.forEach(({ sala, sesje: dlugosci }, r) => {
-    let blok = 0;
-    dlugosci.forEach((ileBlokow, j) => {
-      const numer = NUMERY_SESJI[r]?.[j];
-      if (!numer) throw new Error('Brak numeru sesji');
-      const id = `s${String(numer).padStart(2, '0')}`;
-      const dz = dziedzinaSesji(numer - 1);
-      const lista: Szkic[] = [];
-      for (let k = 0; k < ileBlokow; k++, blok++) {
-        const ostatni = k === ileBlokow - 1;
-        // Ostatni blok sesji bywa niepełny; sesja 14 to przypadek brzegowy z jednym referatem.
-        const n = numer === 14 ? 1 : ostatni ? los.calkowita(3, naBlok(blok)) : naBlok(blok);
-        lista.push(...referaty(n, blok, sala, id, dz, 'referat'));
+  for (let numer = 1; numer <= LICZBA_SESJI; numer++) {
+    const grupa = numer <= 6 ? 0 : 1;
+    const sala = `sala-${((numer - 1) % 6) + 1}`;
+    const dz = dziedzinaSesji(numer);
+    const id = idSesji(numer);
+    const blokiGrupy = bloki.filter((b) => b.grupa === grupa);
+    const lista: Szkic[] = [];
+    blokiGrupy.forEach((b, k) => {
+      const miejsc = Math.floor((naMinuty(b.do) - naMinuty(b.od)) / MINUTY_REFERATU);
+      // Ostatni blok sesji bywa niepełny.
+      const n = k === blokiGrupy.length - 1 && miejsc > 3 ? los.calkowita(3, miejsc) : miejsc;
+      for (let q = 0; q < n; q++) {
+        const od = naMinuty(b.od) + q * MINUTY_REFERATU;
+        lista.push({
+          typ: 'referat', tytul: '', autorzy: [], sesja: id, msc: [los.wybierz(dz.msc)], abstrakt: '', nagroda: null,
+          dzien: b.dzien, od: naGodzine(od), do: naGodzine(od + MINUTY_REFERATU), sala, status: 'planowane', poprzedniaSala: null, dziedzina: dz,
+        });
       }
-      referatySesji.set(numer, lista);
-      szkice.push(...lista);
-      const organizatorzy = Array.from({ length: numer % 5 === 0 ? 3 : 2 }, () => ({
-        imie: 'Organizator',
-        nazwisko: `testowy ${++nrOrganizatora}`,
-        afiliacja: uczelnia(),
-      }));
-      sesje.push({
-        id,
-        tytul: `Sesja testowa ${numer}`,
-        skrot: `Sesja testowa ${numer}`,
-        opis: `Opis sesji testowej ${numer}. Tu organizatorzy opiszą zakres sesji i to, kogo zapraszają.`,
-        msc: dz.msc,
-        organizatorzy,
-      });
     });
-    // Wolne bloki sali: referaty zgłoszone spoza sesji.
-    for (; blok < bloki.length; blok++) {
-      const dz = S.dziedziny[(blok + r) % S.dziedziny.length] ?? S.dziedzinaHistoria;
-      szkice.push(...referaty(naBlok(blok), blok, sala, null, dz, 'zgloszony'));
-    }
-  });
-  sesje.sort((a, b) => a.id.localeCompare(b.id));
+    referatySesji.set(numer, lista);
+    szkice.push(...lista);
+    const organizatorzy = Array.from({ length: numer % 5 === 0 ? 3 : 2 }, () => ({
+      imie: 'Organizator',
+      nazwisko: `testowy ${++nrOrganizatora}`,
+      afiliacja: uczelnia(),
+    }));
+    sesje.push({
+      id,
+      tytul: `Sesja testowa ${numer}`,
+      skrot: `Sesja testowa ${numer}`,
+      opis:
+        numer === SESJA_EDUKACYJNA
+          ? `Opis sesji testowej ${numer} – sesji edukacyjnej, otwartej także dla nauczycieli. Tu organizatorzy opiszą zakres sesji i to, kogo zapraszają.`
+          : `Opis sesji testowej ${numer}. Tu organizatorzy opiszą zakres sesji i to, kogo zapraszają.`,
+      msc: dz.msc,
+      organizatorzy,
+    });
+  }
 
   // Kolejność programu: dzień, godzina, sala. Numery referatów, prelegentów i współautorów rosną w tej kolejności.
   const kolejnoscSal = new Map(sale.map((s, i) => [s.id, i]));
@@ -283,12 +262,13 @@ export function generujPublikacje(u: Ustawienia): Publikacja {
       (kolejnoscSal.get(a.sala) ?? 0) - (kolejnoscSal.get(b.sala) ?? 0),
   );
   let nrReferatu = 0;
-  let nrPrelegenta = LICZBA_PLENARNYCH;
+  let nrPrelegenta = 5;
   let nrWspolautora = 0;
+  let nrAbstraktuWykladu = 0;
   const numerReferatu = new Map<Szkic, number>();
   for (const sz of posortowane) {
-    if (sz.typ === 'plenarny') {
-      sz.abstrakt = abstrakt(los, Number(plenarneId.get(sz)?.slice(1)), sz.dziedzina);
+    if (sz.typ === 'plenarny' || sz.typ === 'laureata') {
+      sz.abstrakt = abstrakt(los, ++nrAbstraktuWykladu, sz.dziedzina).replace(/^Abstrakt testowy \d+\./, `Streszczenie testowe ${nrAbstraktuWykladu}.`);
       continue;
     }
     const n = ++nrReferatu;
@@ -337,21 +317,23 @@ export function generujPublikacje(u: Ustawienia): Publikacja {
   const dlugiAbstrakt = wSesji(6, 0);
   dlugiAbstrakt.abstrakt = abstrakt(los, numerReferatu.get(dlugiAbstrakt) ?? 0, dlugiAbstrakt.dziedzina, 1400);
   // Przeniesienie: w blokach równoległych wolna jest tylko aula.
-  const przeniesione = wSesji(7, 1);
+  const przeniesione = wSesji(7, 2);
   przeniesione.poprzedniaSala = przeniesione.sala;
   przeniesione.sala = 'aula';
 
-  // Identyfikatory: plenarne p1–p8, pozostałe w001… w kolejności programu.
+  // Identyfikatory: plenarne p1–p5, laureaci l1–l4, referaty w001… w kolejności programu.
   let nr = 0;
   const wystapienia: Wystapienie[] = posortowane.map((sz) => {
-    const { dziedzina: _, ...reszta } = sz;
-    return { id: plenarneId.get(sz) ?? `w${String(++nr).padStart(3, '0')}`, ...reszta };
+    const { dziedzina: _, id, ...reszta } = sz;
+    return { id: id ?? `w${String(++nr).padStart(3, '0')}`, ...reszta };
   });
 
-  // Publiczna lista uczestników (na później): prelegenci, współautorzy i organizatorzy.
-  const uczestnicy = new Map<string, Osoba>();
-  for (const w of wystapienia) for (const a of w.autorzy) uczestnicy.set(`${a.imie} ${a.nazwisko}`, { imie: a.imie, nazwisko: a.nazwisko, afiliacja: a.afiliacja });
-  for (const s of sesje) for (const o of s.organizatorzy) uczestnicy.set(`${o.imie} ${o.nazwisko}`, o);
+  // Publiczna lista uczestników (testowa): osoby, które wysłały zgłoszenie i zgodziły się na listę.
+  const uczestnicy: Osoba[] = Array.from({ length: LICZBA_UCZESTNIKOW }, (_, i) => ({
+    imie: 'Uczestnik',
+    nazwisko: `testowy ${i + 1}`,
+    afiliacja: `Uczelnia testowa ${(((i + 1) * 5) % 8) + 1}`,
+  }));
 
   return {
     wersja: 1,
@@ -363,7 +345,7 @@ export function generujPublikacje(u: Ustawienia): Publikacja {
     sesje,
     wystapienia,
     wydarzenia,
-    uczestnicy: [...uczestnicy.values()],
+    uczestnicy,
   };
 }
 
@@ -376,7 +358,6 @@ export function przypadkiBrzegowe(p: Publikacja): Record<string, string | undefi
     dlugieNazwisko: p.wystapienia.find((w) => w.autorzy.some((a) => a.nazwisko.endsWith(S.DLUGIE_NAZWISKO_DOPISEK)))?.id,
     odwolane: p.wystapienia.find((w) => w.status === 'odwolane')?.id,
     przeniesione: p.wystapienia.find((w) => w.poprzedniaSala !== null)?.id,
-    sesjaJednoWystapienie: p.sesje.find((s) => p.wystapienia.filter((w) => w.sesja === s.id).length === 1)?.id,
+    sesjaEdukacyjna: p.sesje.find((s) => s.msc.some((k) => k.startsWith('97')))?.id,
   };
 }
-

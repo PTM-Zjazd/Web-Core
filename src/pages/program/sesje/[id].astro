@@ -6,10 +6,12 @@
  * Referat otwiera panel ze szczegółami; bez JavaScriptu link prowadzi na stronę referatu.
  * Ta sama strona pokazuje referaty zgłoszone spoza sesji (/program/sesje/zgloszone/).
  */
+import { bezSierot } from '../../../lib/tekst';
 import Baza from '../../../layouts/Baza.astro';
 import Arkusz from '../../../components/Arkusz.astro';
 import Ikona from '../../../components/Ikona.astro';
 import NaglowekStrony from '../../../components/NaglowekStrony.astro';
+import Portret from '../../../components/Portret.astro';
 import SzczegolyReferatu from '../../../components/program/SzczegolyReferatu.astro';
 import '../../../styles/program.css';
 import { sciezka, t } from '../../../i18n';
@@ -53,23 +55,36 @@ const wszystkie = bloki.flatMap((b) => b.wystapienia.map((w) => ({ w, blok: b })
 ---
 
 <Baza tytul={tytul} strona="program/sesje" opis={sesja?.opis}>
+  <NaglowekStrony
+    strona="program/sesje"
+    tytul={tytul}
+    wstep={wstep}
+    sciezka={[
+      { nazwa: napisy.strony.program, href: sciezka('program') },
+      { nazwa: napisy.strony['program/sesje'], href: sciezka('program/sesje') },
+      { nazwa: tytul },
+    ]}
+  />
   <div class="kontener strona">
-    <NaglowekStrony
-      strona="program/sesje"
-      tytul={tytul}
-      wstep={wstep}
-      sciezka={[
-        { nazwa: napisy.strony.program, href: sciezka('program') },
-        { nazwa: napisy.strony['program/sesje'], href: sciezka('program/sesje') },
-        { nazwa: tytul },
-      ]}
-    />
     <p class="sesja__opis">{sesja?.opis ?? n.zgloszoneOpis}</p>
     {
       sesja && (
-        <p class="sesja__org">
-          <span class="pomocniczy">{n.organizuja}:</span> {sesja.organizatorzy.map((o) => `${imieNazwisko(o)} (${o.afiliacja})`).join(', ')}
-        </p>
+        <section class="sesja__org" aria-labelledby="organizuja">
+          <h2 class="etykieta" id="organizuja">
+            {n.organizuja}
+          </h2>
+          <ul class="osoby-male">
+            {sesja.organizatorzy.map((o) => (
+              <li>
+                <Portret nazwa={imieNazwisko(o)} class="portret--maly" />
+                <span>
+                  <strong>{bezSierot(imieNazwisko(o))}</strong>
+                  <small>{bezSierot(o.afiliacja)}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )
     }
     <p class="probne">{n.probne}</p>
@@ -125,7 +140,7 @@ const wszystkie = bloki.flatMap((b) => b.wystapienia.map((w) => ({ w, blok: b })
                           {w.tytul}
                         </b>
                         <span>
-                          {`${imieNazwisko(osoba)} · ${osoba.afiliacja}`}
+                          {bezSierot(`${imieNazwisko(osoba)} · ${osoba.afiliacja}`)}
                           {w.status === 'odwolane' && <em class="referat__znacznik">{` · ${n.odwolane}`}</em>}
                           {poprzednia && <em class="referat__znacznik">{` · ${prog.ix.sale.get(w.sala)?.nazwa} (${n.zmianaSali} ${poprzednia.nazwa})`}</em>}
                         </span>

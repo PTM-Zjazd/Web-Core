@@ -1,18 +1,23 @@
 ---
 /**
- * Nagłówek przyklejony, półprzezroczysty z rozmyciem; nad zdjęciem przezroczysty z białym tekstem.
- * Po prawej tylko: EN z flagą, przełącznik trybu ciemnego i hamburger (bez przycisku rejestracji).
+ * Pasek przyklejony (58 px), półprzezroczysty z rozmyciem; nad pierwszym ekranem i nad nagłówkiem
+ * podstrony przezroczysty z białym tekstem. Od lewej: logo, kreska, znaki organizatorów (najpierw UG,
+ * potem PTM – zasada księgi znaku UG), po prawej EN z flagą, przełącznik trybu ciemnego i hamburger.
  *
- * Menu na telefonie: wąski panel z prawej. Bez JavaScriptu otwiera się przez :target (#menu),
- * z JavaScriptem (src/scripts/naglowek.ts) – z przyciemnieniem, Esc i fokusem w panelu.
- * Na komputerze (≥ 900 px) te same pozycje w poziomie w nagłówku, hamburger ukryty.
+ * Znaki UG i PTM są na razie zastępczymi ramkami z napisami. Oficjalne pliki (negatyw na ciemny pasek,
+ * pozytyw na jasny) wejdą w to miejsce bez żadnych filtrów i zmian znaku.
+ *
+ * Menu na telefonie: wąski panel z prawej, same napisy (bez miniatur) i znacznik w jasnym kolorze działu.
+ * Bez JavaScriptu otwiera się przez :target (#menu), z JavaScriptem (src/scripts/naglowek.ts) –
+ * z przyciemnieniem, Esc i fokusem w panelu. „Na miejscu” pojawia się na górze tylko w czasie Forum
+ * (termin forum + 4 dni z Ważnych dat; skrypt sprawdza dzień, także symulowany ?teraz=).
+ * Na komputerze (≥ 900 px) te same pozycje w poziomie w pasku, hamburger ukryty.
  */
 import Ikona from './Ikona.astro';
-import Zdjecie from './Zdjecie.astro';
 import { sciezka, t } from '../i18n';
-import type { KluczStrony } from '../i18n/pl';
-import { dzialStrony, dzialy } from '../nawigacja';
-import { miniaturyMenu } from '../zdjecia';
+import type { KluczDzialu, KluczStrony } from '../i18n/pl';
+import { dzialStrony, dzialy, STRONA_NA_MIEJSCU } from '../nawigacja';
+import { okresForum, terminy } from '../data/tresci';
 
 interface Props {
   strona: KluczStrony | null;
@@ -22,7 +27,14 @@ interface Props {
 const { strona, nadZdjeciem } = Astro.props;
 const napisy = t();
 const biezacy = dzialStrony(strona);
-const obecny = (k: string) => (biezacy === k ? 'page' : undefined);
+const obecny = (k: KluczDzialu) => (biezacy === k && strona !== STRONA_NA_MIEJSCU ? 'page' : undefined);
+const forum = okresForum(await terminy());
+const kolor = (k: KluczDzialu) => (k === '' ? 'glowna' : k);
+const naMiejscu = {
+  href: sciezka(STRONA_NA_MIEJSCU),
+  obecny: strona === STRONA_NA_MIEJSCU ? ('page' as const) : undefined,
+  ...napisy.menuNaMiejscu,
+};
 ---
 
 <header class:list={['naglowek', { 'naglowek--nad-zdjeciem': nadZdjeciem }]} data-naglowek>
@@ -31,14 +43,28 @@ const obecny = (k: string) => (biezacy === k ? 'page' : undefined);
       <b>{napisy.meta.nazwaKrotka}</b>
       <span>{napisy.meta.miastoRok}</span>
     </a>
+    <ul class="znaki-org" aria-label={napisy.ogolne.organizatorzyZnaki}>
+      {
+        napisy.znaki.map((z) => (
+          <li>
+            <a class="znak-org" href={z.href} target="_blank" rel="noopener" aria-label={`${z.nazwa} ${napisy.ogolne.nowaKarta}`}>
+              <span aria-hidden="true">{z.skrot}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
     <nav class="nawigacja" aria-label={napisy.ogolne.menuGlowne}>
       <ul>
+        <li hidden data-w-czasie-forum data-od={forum.od} data-do={forum.do}>
+          <a href={naMiejscu.href} aria-current={naMiejscu.obecny}>{naMiejscu.nazwa}</a>
+        </li>
         {
           dzialy
             .filter((k) => k !== '')
             .map((k) => (
               <li>
-                <a href={sciezka(k)} aria-current={obecny(k)}>
+                <a href={sciezka(k)} aria-current={obecny(k)} data-kolor={kolor(k)}>
                   {napisy.menu[k].nazwa}
                 </a>
               </li>
@@ -46,7 +72,7 @@ const obecny = (k: string) => (biezacy === k ? 'page' : undefined);
         }
       </ul>
     </nav>
-    <a class="jezyk" href={sciezka('en')} hreflang="en" lang="en" aria-label={napisy.ogolne.wersjaAngielska}>
+    <a class="jezyk" href={sciezka('en')} hreflang="en" lang="en" aria-label={napisy.ogolne.wersjaAngielska} data-komunikat={napisy.ogolne.enWkrotce}>
       <svg class="flaga" viewBox="0 0 60 30" aria-hidden="true" focusable="false">
         <clipPath id="flaga-a"><path d="M0 0v30h60V0z"></path></clipPath>
         <clipPath id="flaga-b"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"></path></clipPath>
@@ -91,22 +117,31 @@ const obecny = (k: string) => (biezacy === k ? 'page' : undefined);
   <ul class="szuflada__lista">
     {
       dzialy.map((k) => (
-        <li>
-          <a class="szuflada__pozycja" href={sciezka(k)} aria-current={obecny(k)}>
-            <Zdjecie plik={miniaturyMenu[k].plik} pozycja={miniaturyMenu[k].pozycja} />
-            <span>
+        <>
+          <li>
+            <a class="szuflada__pozycja" href={sciezka(k)} aria-current={obecny(k)} data-kolor={kolor(k)}>
               <strong>{napisy.menu[k].nazwa}</strong>
               <small>{napisy.menu[k].opis}</small>
-            </span>
-          </a>
-        </li>
+            </a>
+          </li>
+          {k === '' && (
+            <li hidden data-w-czasie-forum data-od={forum.od} data-do={forum.do}>
+              <a class="szuflada__pozycja" href={naMiejscu.href} aria-current={naMiejscu.obecny} data-kolor="pobyt">
+                <strong>{naMiejscu.nazwa}</strong>
+                <small>{naMiejscu.opis}</small>
+              </a>
+            </li>
+          )}
+        </>
       ))
     }
   </ul>
-  <div class="szuflada__stopka">
+  <div class="szuflada__stopka" data-konto-goscia>
     <a class="przycisk przycisk--jasny" href={sciezka('rejestracja')}>{napisy.ogolne.zarejestrujSie}</a>
+    <a class="szuflada__zaloguj" href={`${sciezka('rejestracja')}#konto`}>{napisy.ogolne.zalogujSie}</a>
   </div>
 </nav>
 <a class="zaslona" href="#" tabindex="-1" aria-hidden="true" data-menu-zamknij></a>
+<p class="komunikat-dymek" role="status" aria-live="polite" data-dymek></p>
 
 <script src="../scripts/naglowek.ts"></script>

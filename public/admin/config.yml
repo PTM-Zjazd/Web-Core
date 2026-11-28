@@ -41,24 +41,6 @@ slug:
   timezone: local
 
 collections:
-  - name: aktualnosci
-    label: Aktualności
-    label_singular: Komunikat
-    folder: aktualnosci
-    create: true
-    extension: md
-    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    identifier_field: tytul
-    sortable_fields: [data, tytul]
-    media_folder: obrazy
-    public_folder: ./obrazy
-    fields:
-      - { name: tytul, label: Tytuł, widget: string }
-      - { name: data, label: Data publikacji, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
-      - { name: zajawka, label: Zajawka, widget: text, required: false, hint: 'Jedno lub dwa zdania (opis dla wyszukiwarek).' }
-      - { name: szkic, label: Szkic (niewidoczny na stronie), widget: boolean, default: false, required: false }
-      - { name: body, label: Treść, widget: markdown }
-
   - name: strony
     label: Strony
     label_singular: Strona
@@ -78,10 +60,28 @@ collections:
         label_singular: Wiersz
         widget: list
         required: false
-        hint: 'Np. Miejsce, Dworzec, Lotnisko (Pobyt).'
+        hint: 'Np. Adres, Wejście, Biuro, Wi-Fi (Miejsce wykładów) albo Kiedy, Gdzie, Dla kogo (Edukacja).'
         fields:
           - { name: etykieta, label: Etykieta, widget: string }
           - { name: tekst, label: Tekst, widget: string }
+      - { name: link, label: Link pod zestawieniem, widget: string, required: false, hint: 'Adres https:// (np. mapa) albo ścieżka podstrony, np. rejestracja. Bez osadzonych map.' }
+      - { name: linkTekst, label: Tekst linku, widget: string, required: false, hint: 'Np. Otwórz w mapach, Jak się zgłosić.' }
+      - name: sekcje
+        label: Listy z nagłówkiem
+        label_singular: Lista
+        widget: list
+        required: false
+        hint: 'Np. Sale, Dostępność. Nazwa po lewej, opis kursywą po prawej.'
+        summary: '{{tytul}}'
+        fields:
+          - { name: tytul, label: Nagłówek, widget: string }
+          - name: wiersze
+            label: Wiersze
+            label_singular: Wiersz
+            widget: list
+            fields:
+              - { name: nazwa, label: Nazwa, widget: string }
+              - { name: opis, label: Opis, widget: string, required: false }
       - { name: uwaga, label: Dopisek o danych przykładowych, widget: string, required: false }
       - { name: body, label: Treść, widget: markdown, required: false, hint: 'Lista w postaci „**Nazwa** opis” wyświetla się jako wiersze z liniami.' }
 
@@ -96,17 +96,18 @@ collections:
             label: Terminy
             label_singular: Termin
             widget: list
-            hint: 'Jedno źródło dla osi czasu na stronie głównej, „Najbliższego terminu” i Rejestracji (terminy, opłaty, rezygnacja). Terminy zamykają się o 23:59 czasu polskiego.'
+            hint: 'Jedno źródło dla osi czasu na stronie głównej, „Najbliższego terminu”, zgłaszania sesji i Rejestracji (terminy, tabela opłat, blankiet, schodki zwrotu). Terminy zamykają się o 23:59 czasu polskiego.'
             summary: '{{data}} – {{opis}}'
             fields:
-              - { name: id, label: Identyfikator, widget: string, hint: 'Krótka nazwa bez spacji, np. oplata. W tekstach Opłat wpisujesz ją w nawiasach klamrowych: {oplata}.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
+              - { name: id, label: Identyfikator, widget: string, hint: 'Krótka nazwa bez spacji, np. oplata. Opłaty odwołują się do terminu po tej nazwie.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
               - { name: data, label: Data, widget: datetime, type: date, format: YYYY-MM-DD }
               - { name: dataDo, label: Ostatni dzień (termin wielodniowy), widget: datetime, type: date, format: YYYY-MM-DD, required: false }
               - { name: etykieta, label: Data słownie, widget: string, required: false, hint: 'Puste – strona napisze sama, np. 31 stycznia 2027.' }
               - { name: krotka, label: Krótka data na osi, widget: string, required: false, hint: 'Puste – 31.01.' }
               - { name: opis, label: Co się dzieje, widget: string }
               - { name: rejestracja, label: Pokazuj w Rejestracji, widget: boolean, default: false, required: false }
-              - { name: link, label: Link do strony z opisem, widget: string, required: false }
+              - { name: link, label: Link do strony z opisem, widget: string, required: false, hint: 'Ścieżka podstrony, także z kotwicą (rejestracja#oplaty), albo adres https://.' }
+              - { name: etykieta_linku, label: Tekst linku na osi czasu, widget: string, required: false, hint: 'Np. Jak zgłosić sesję.' }
 
   - name: oplaty
     label: Opłaty
@@ -124,17 +125,28 @@ collections:
             summary: '{{nazwa}}: {{nizsza}} / {{wyzsza}} zł'
             fields:
               - { name: nazwa, label: Kategoria, widget: string }
-              - { name: nizsza, label: Stawka niższa (zł), widget: number, value_type: int }
-              - { name: wyzsza, label: Stawka wyższa (zł), widget: number, value_type: int }
-          - name: platnosc
-            label: Płatność i faktura
-            label_singular: Wiersz
-            widget: list
-            hint: 'W tekście {koniec}, {oplata} itd. strona wstawi datę terminu o tym identyfikatorze.'
+              - { name: nizsza, label: Stawka niższa (zł), widget: number, value_type: int, required: false, hint: 'Puste – strona napisze XX zł.' }
+              - { name: wyzsza, label: Stawka wyższa (zł), widget: number, value_type: int, required: false, hint: 'Puste – strona napisze XX zł.' }
+          - { name: obejmuje, label: Co obejmuje opłata, widget: text, required: false }
+          - { name: uwagi, label: 'Uwagi: brutto, opłaty bankowe, kontakt', widget: text, required: false }
+          - name: przelew
+            label: Blankiet przelewu (wzór)
+            widget: object
+            hint: 'Numer rachunku nie jest publiczny: uczestnik zobaczy go w panelu, po wysłaniu zgłoszenia.'
             fields:
-              - { name: etykieta, label: Etykieta, widget: string }
-              - { name: tekst, label: Tekst, widget: string }
-          - { name: rezygnacja, label: Zasady rezygnacji, widget: text, required: false, hint: 'Daty jako {oplata}, {koniec}.' }
+              - { name: odbiorca, label: Odbiorca, widget: string }
+              - { name: tytul, label: Tytuł przelewu, widget: string }
+              - { name: faktura, label: Faktura, widget: text, required: false }
+          - name: zwrot
+            label: Zwrot przy rezygnacji (schodki)
+            label_singular: Stopień
+            widget: list
+            hint: 'Od najkorzystniejszego. Do terminu – identyfikator z Ważnych dat; ostatni stopień bez terminu („później”).'
+            summary: '{{do}}: {{procent}}%'
+            fields:
+              - { name: do, label: Do terminu (identyfikator), widget: string, required: false }
+              - { name: procent, label: Zwrot (% opłaty), widget: number, value_type: int, min: 0, max: 100 }
+              - { name: etykieta, label: Napis, widget: string, hint: 'Np. całość, połowa, bez zwrotu.' }
 
   - name: komitety
     label: Komitety
@@ -178,23 +190,33 @@ collections:
           - { name: patroni, label: Patroni, label_singular: Patron, widget: list, fields: *partner }
           - { name: sponsorzy, label: Sponsorzy, label_singular: Sponsor, widget: list, fields: *partner }
 
-  - name: historia
+  - name: poprzednie-fora
     label: Poprzednie Fora
     files:
       - name: fora
         label: Poprzednie Fora
-        file: historia/fora.yml
+        file: poprzednie-fora/fora.yml
         fields:
           - name: fora
             label: Fora
             label_singular: Forum
             widget: list
-            summary: '{{numer}}. Forum'
+            summary: '{{numer}}. Forum · {{miasto}}'
             fields:
               - { name: numer, label: Numer, widget: number, value_type: int }
               - { name: miasto, label: Miasto, widget: string, required: false }
-              - { name: rok, label: Rok, widget: number, value_type: int, required: false }
+              - { name: daty, label: Daty, widget: string, required: false, hint: 'Np. 8–12 września 2025.' }
+              - { name: gospodarz, label: Gospodarz, widget: string, required: false, hint: 'Tylko potwierdzony.' }
               - { name: link, label: Strona Forum (adres https://), widget: string, required: false }
+
+  - name: nagrody
+    label: Nagrody
+    files:
+      - name: nagrody
+        label: Nagrody
+        file: nagrody/nagrody.yml
+        fields:
+          - { name: ogloszeni, label: Laureaci ogłoszeni, widget: boolean, default: false, required: false, hint: 'Wyłączone – strona Nagrody pokazuje tylko wstęp i terminy, a strona główna nie ma „Laureatów nagród”. Laureaci to Prelegenci z rodzajem „Laureat nagrody”.' }
 
   - name: prelegenci
     label: Prelegenci
@@ -218,10 +240,19 @@ collections:
           - { label: Wykład plenarny, value: plenarny }
           - { label: Laureat nagrody, value: laureat }
       - { name: nagroda, label: Nagroda, widget: string, required: false }
+      - { name: nagrodaKrotka, label: Krótka nazwa nagrody (na kartach), widget: string, required: false, hint: 'Np. Nagroda im. Banacha. Puste – pełna nazwa.' }
+      - name: grupaNagrody
+        label: Grupa na stronie Nagrody
+        widget: select
+        required: false
+        default: ptm
+        options:
+          - { label: Międzynarodowa Nagroda im. Stefana Banacha, value: banach }
+          - { label: Nagrody PTM, value: ptm }
       - { name: tytulWykladu, label: Tytuł wykładu, widget: string, required: false }
       - { name: stronaDomowa, label: Strona domowa (adres https://), widget: string, required: false }
       - { name: zdjecie, label: Zdjęcie, widget: image, required: false }
       - { name: zdjecieAutor, label: Autor zdjęcia, widget: string, required: false, hint: 'Imię i nazwisko fotografa.' }
-      - { name: wystapienie, label: Identyfikator wystąpienia w programie, widget: string, required: false, hint: 'Np. p1. Strona połączy prelegenta z wykładem.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
+      - { name: wystapienie, label: Identyfikator wystąpienia w programie, widget: string, required: false, hint: 'Np. p1 (wykład plenarny) albo l1 (wykład laureata). Strona połączy osobę z wykładem.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - { name: kolejnosc, label: Kolejność, widget: number, value_type: int, default: 0, required: false }
       - { name: body, label: Biogram, widget: markdown, required: false }

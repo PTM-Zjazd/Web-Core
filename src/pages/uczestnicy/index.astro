@@ -1,0 +1,48 @@
+---
+/** Uczestnicy: wstęp i dwa kafelki (różne kadry jednego zdjęcia) – Lista uczestników i Prelegenci. */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Zdjecie from '../../components/Zdjecie.astro';
+import '../../styles/o-forum.css';
+import { sciezka, t } from '../../i18n';
+import { liczba } from '../../lib/odmiana';
+import { listaUczestnikow } from '../../data/uczestnicy';
+import { publikacja } from '../../data/zrodlo';
+import { kafelkiUczestnikow } from '../../zdjecia';
+
+const napisy = t();
+const u = napisy.uczestnicy;
+const { osoby } = await listaUczestnikow();
+const uczelnie = new Set(osoby.map((o) => o.afiliacja)).size;
+const p = await publikacja();
+const opisy = {
+  lista: u.osobZUczelni.replace('{osoby}', liczba(osoby.length, napisy.ogolne.osoby)).replace('{uczelnie}', liczba(uczelnie, u.uczelnie)),
+  prelegenci: liczba(p.wystapienia.length, u.wystapienia),
+};
+const kafelki = (['lista', 'prelegenci'] as const).map((k) => ({
+  href: sciezka(`uczestnicy/${k}`),
+  tytul: u.kafelki[k].tytul,
+  opis: opisy[k],
+  kadr: kafelkiUczestnikow[k],
+}));
+---
+
+<Baza tytul={napisy.strony.uczestnicy} strona="uczestnicy">
+  <NaglowekStrony strona="uczestnicy" wstep={napisy.wstepy.uczestnicy} />
+  <div class="kontener strona">
+    <ul class="kafelki kafelki--dwa szeroko">
+      {
+        kafelki.map((k) => (
+          <li>
+            <a href={k.href}>
+              <Zdjecie plik={k.kadr.plik} x={k.kadr.x} y={k.kadr.y} />
+              <strong>{k.tytul}</strong>
+              <small>{k.opis}</small>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="probne">{u.probne}</p>
+  </div>
+</Baza>

@@ -17,8 +17,8 @@ const kafelki = (['komitet-naukowy', 'komitet-organizacyjny', 'organizatorzy', '
 ---
 
 <Baza tytul={napisy.strony['o-forum']} strona="o-forum">
+  <NaglowekStrony strona="o-forum" wstep={napisy.oForum.wstep} />
   <div class="kontener strona">
-    <NaglowekStrony strona="o-forum" wstep={napisy.oForum.wstep} />
     <ul class="kafelki szeroko">
       {
         kafelki.map((k) => (

@@ -16,8 +16,8 @@ const lista = [
 ---
 
 <Baza tytul={napisy.strony['o-forum/organizatorzy']} strona="o-forum/organizatorzy">
+  <NaglowekStrony strona="o-forum/organizatorzy" wstep={napisy.wstepy['o-forum/organizatorzy']} />
   <div class="kontener strona">
-    <NaglowekStrony strona="o-forum/organizatorzy" wstep={napisy.wstepy['o-forum/organizatorzy']} />
     <ul class="organizatorzy">
       {
         lista.map((x) => (

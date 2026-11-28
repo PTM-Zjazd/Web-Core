@@ -14,12 +14,15 @@ export interface Chwila {
   symulowana: boolean;
 }
 
-/** Bieżąca chwila w strefie Forum. Parametr ?teraz=RRRR-MM-DDTGG:MM ją symuluje (do podglądu). */
+/**
+ * Bieżąca chwila w strefie Forum. Parametr ?teraz=RRRR-MM-DDTGG:MM ją symuluje (do podglądu);
+ * sama data (?teraz=RRRR-MM-DD) oznacza południe tego dnia.
+ */
 export function teraz(): Chwila {
   const parametr = new URLSearchParams(location.search).get('teraz');
-  const dopasowanie = parametr?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/);
+  const dopasowanie = parametr?.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}))?$/);
   if (dopasowanie) {
-    const [, dzien = '', h = '0', m = '0'] = dopasowanie;
+    const [, dzien = '', h = '12', m = '00'] = dopasowanie;
     return { dzien, minuty: Number(h) * 60 + Number(m), godzina: `${Number(h)}:${m}`, symulowana: true };
   }
   const czesci = Object.fromEntries(

@@ -4,6 +4,7 @@
  * referatem (skrypt podmienia go na bieżący, gdy blok trwa). Z JavaScriptem sekcje są ukryte
  * i służą panelowi; bez niego to zwykła lista pod kalendarzem, do której prowadzą kotwice #blok-….
  */
+import { bezSierot } from '../../lib/tekst';
 import { sciezka, t } from '../../i18n';
 import { dzienTygodnia, godzina, zakresGodzin } from '../../lib/czas';
 import { liczba } from '../../lib/odmiana';
@@ -49,7 +50,7 @@ const metaBloku = (b: BlokRownolegly) => `${dzienTygodnia(b.dzien)}, ${zakresGod
                       <span class="sesja-w-bloku__sala">{s.sala.nazwa}</span>
                     </span>
                     <span class="sesja-w-bloku__org">
-                      {s.sesja ? `${n.organizuja}: ${s.sesja.organizatorzy.map(imieNazwisko).join(', ')}` : n.zgloszoneOpis}
+                      {s.sesja ? bezSierot(`${n.organizuja}: ${s.sesja.organizatorzy.map(imieNazwisko).join(', ')}`) : n.zgloszoneOpis}
                     </span>
                     {pierwszy && (
                       <span class="sesja-w-bloku__referat" data-referat-teraz>

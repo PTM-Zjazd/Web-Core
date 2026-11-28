@@ -55,7 +55,7 @@ const PROBKI = {
     brzegowe.przeniesione,
     'p1',
   ],
-  'program/sesje/': [brzegowe.sesjaJednoWystapienie, 's01', 'zgloszone'],
+  'program/sesje/': [brzegowe.sesjaEdukacyjna, 'sesja-testowa-1'],
 };
 const ZAPASOWO = 3;
 
@@ -74,16 +74,43 @@ for (const [katalog, id] of Object.entries(PROBKI)) {
 
 const baza = BASE.replace(/\/$/, '');
 const adres = (sciezka) => `http://${HOST}:${PORT}${baza}/${sciezka}`;
-// Tryb ciemny (?tryb=dark – public/tryb.js) na stronach z każdego szablonu.
-const CIEMNE = ['', 'program/', 'program/sesje/s01/', 'program/wystapienia/p1/', 'program/ksiega/', 'rejestracja/', 'aktualnosci/', 'pobyt/', 'o-forum/', 'o-forum/komitet-naukowy/', 'na-miejscu/'];
+// Tryb ciemny (?tryb=dark – public/tryb.js) na stronach z każdego szablonu i w każdym kolorze działu
+// (nagłówek podstrony, linki i przyciski w kolorze działu).
+const CIEMNE = [
+  '',
+  'program/',
+  'program/sesje/sesja-testowa-1/',
+  'program/wystapienia/p1/',
+  'program/ksiega/',
+  'program/nagrody/',
+  'rejestracja/',
+  'uczestnicy/',
+  'uczestnicy/prelegenci/',
+  'pobyt/',
+  'pobyt/miejsce/',
+  'pobyt/na-miejscu/',
+  'o-forum/',
+  'o-forum/komitet-naukowy/',
+];
+// Telefon 360 px (najwęższy, który obsługujemy): strona główna i strona każdego działu.
+const WASKIE = ['', 'program/', 'rejestracja/', 'uczestnicy/', 'pobyt/', 'o-forum/'];
+const TELEFON = { width: 360, height: 740 };
 // Karuzele (oś czasu na głównej, bloki na stronie sesji) mają slajdy poza widokiem. axe nie mierzy
 // kontrastu tekstu przyciętego przez przewijany kontener i zgłasza go jako „do sprawdzenia”, a pa11y
 // domyślnie liczy to jako błąd. Na tych stronach takie zgłoszenia są ostrzeżeniami: slajdy widoczne
 // (te same kolory i klasy) axe sprawdza normalnie, a każde zgłoszenie o zmierzonym kontraście dalej jest błędem.
 const KARUZELE = (s) => s === '' || (s.startsWith('program/sesje/') && s !== 'program/sesje/');
-const wpis = (s, dopisek = '') =>
-  KARUZELE(s) ? { url: adres(s) + dopisek, levelCapWhenNeedsReview: 'warning' } : adres(s) + dopisek;
-const adresy = [...wybrane.sort().map((s) => wpis(s)), ...CIEMNE.filter((s) => sciezki.includes(s)).map((s) => wpis(s, '?tryb=dark'))];
+const wpis = (s, dopisek = '', viewport = undefined) =>
+  KARUZELE(s) || viewport
+    ? { url: adres(s) + dopisek, ...(KARUZELE(s) && { levelCapWhenNeedsReview: 'warning' }), ...(viewport && { viewport }) }
+    : adres(s) + dopisek;
+const jest = (s) => sciezki.includes(s);
+const adresy = [
+  ...wybrane.sort().map((s) => wpis(s)),
+  ...CIEMNE.filter(jest).map((s) => wpis(s, '?tryb=dark')),
+  ...WASKIE.filter(jest).map((s) => wpis(s, '#360', TELEFON)),
+  ...WASKIE.filter(jest).map((s) => wpis(s, '?tryb=dark#360', TELEFON)),
+];
 
 const konfiguracja = {
   defaults: {
@@ -94,7 +121,10 @@ const konfiguracja = {
     // - .katex-html: wzór złożony z pojedynczych znaków (axe nie umie ocenić kontrastu tak krótkich
     //   tekstów); czytniki dostają wersję MathML (.katex-mathml), którą testujemy. Kolor wzoru = kolor tekstu.
     // - svg[aria-hidden]: rysunki-motywy (dekoracja, WCAG 1.4.3 jej nie obejmuje).
-    hideElements: '.katex-html, svg[aria-hidden="true"]',
+    // - akapit abstraktu z SVG KaTeX-a (np. \sqrt): kreska pierwiastka to ścieżka szeroka na 400em,
+    //   przycięta przez .hide-tail; siatka axe bierze jej nieprzycięty prostokąt i uznaje, że zasłania
+    //   tekst za wzorem („bgOverlap”, do sprawdzenia). Kolory akapitu są te same co w innych akapitach.
+    hideElements: '.katex-html, svg[aria-hidden="true"], .abstrakt p:has(.katex svg)',
     // Na runnerach Ubuntu 24.04 sandbox Chrome blokuje AppArmor. Testujemy tylko własne strony z localhost.
     // Animacje wyłączone (prefers-reduced-motion): pa11y mierzy zaraz po załadowaniu, więc pojawiający się
     // tekst na pierwszym ekranie łapałby w połowie przejścia. Stan końcowy jest ten sam co bez animacji.

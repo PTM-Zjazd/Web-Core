@@ -96,3 +96,115 @@
     --wysokosc-naglowka: 64px;
   }
 }
+
+/*
+ * Kolory działów – jedna ciągła skala (OKLCH, odcień co 30° od 205° do 325°, w kolejności menu).
+ * Każdy dział: głęboki (tło nagłówka podstrony, cienie zdjęcia, wyróżnienia na jasnym tle),
+ * jasny (światła zdjęcia, kreska pod tytułem, znacznik w menu), akcent (detale w trybie jasnym,
+ * ≥ 6:1 na białym), akcent ciemny (detale w trybie ciemnym, ≥ 9:1 na tle).
+ * Strona główna i strony spoza działów zostają w granacie. <body data-dzial="…"> ustawia Baza.astro.
+ */
+:root {
+  --dz-program-gleboki: #002e33;
+  --dz-program-jasny: #a3dde4;
+  --dz-program-akcent: #006a75;
+  --dz-program-akcent-c: #71cfd9;
+  --dz-rejestracja-gleboki: #022a3d;
+  --dz-rejestracja-jasny: #abd8f3;
+  --dz-rejestracja-akcent: #00638a;
+  --dz-rejestracja-akcent-c: #82c7f0;
+  --dz-uczestnicy-gleboki: #192541;
+  --dz-uczestnicy-jasny: #bed1f9;
+  --dz-uczestnicy-akcent: #3f5893;
+  --dz-uczestnicy-akcent-c: #a1bdf9;
+  --dz-pobyt-gleboki: #29203e;
+  --dz-pobyt-jasny: #d3caf5;
+  --dz-pobyt-akcent: #5f4e8d;
+  --dz-pobyt-akcent-c: #c1b3f2;
+  --dz-oforum-gleboki: #341c35;
+  --dz-oforum-jasny: #e6c4e7;
+  --dz-oforum-akcent: #774579;
+  --dz-oforum-akcent-c: #dcaade;
+}
+
+[data-dzial] {
+  --dz-gleboki: var(--granat);
+  --dz-jasny: #c9d0de;
+  --dz-akcent: #0a6b66;
+  --dz-akcent-c: #7ed8ce;
+}
+
+[data-dzial='program'] {
+  --dz-gleboki: var(--dz-program-gleboki);
+  --dz-jasny: var(--dz-program-jasny);
+  --dz-akcent: var(--dz-program-akcent);
+  --dz-akcent-c: var(--dz-program-akcent-c);
+}
+
+[data-dzial='rejestracja'] {
+  --dz-gleboki: var(--dz-rejestracja-gleboki);
+  --dz-jasny: var(--dz-rejestracja-jasny);
+  --dz-akcent: var(--dz-rejestracja-akcent);
+  --dz-akcent-c: var(--dz-rejestracja-akcent-c);
+}
+
+[data-dzial='uczestnicy'] {
+  --dz-gleboki: var(--dz-uczestnicy-gleboki);
+  --dz-jasny: var(--dz-uczestnicy-jasny);
+  --dz-akcent: var(--dz-uczestnicy-akcent);
+  --dz-akcent-c: var(--dz-uczestnicy-akcent-c);
+}
+
+[data-dzial='pobyt'] {
+  --dz-gleboki: var(--dz-pobyt-gleboki);
+  --dz-jasny: var(--dz-pobyt-jasny);
+  --dz-akcent: var(--dz-pobyt-akcent);
+  --dz-akcent-c: var(--dz-pobyt-akcent-c);
+}
+
+[data-dzial='o-forum'] {
+  --dz-gleboki: var(--dz-oforum-gleboki);
+  --dz-jasny: var(--dz-oforum-jasny);
+  --dz-akcent: var(--dz-oforum-akcent);
+  --dz-akcent-c: var(--dz-oforum-akcent-c);
+}
+
+/* Detale w kolorze działu: linki, grube linie, przyciski główne (jasny: głęboki z białym tekstem). */
+body[data-dzial] {
+  --link: var(--dz-akcent);
+  --fokus: var(--dz-akcent);
+  --dz-mocny: var(--dz-gleboki);
+  --dz-mocny-tekst: #ffffff;
+  --przycisk-tlo: var(--dz-mocny);
+  --przycisk-tekst: var(--dz-mocny-tekst);
+}
+
+/* Tryb ciemny: akcent ciemny w tekście, przyciski w kolorze jasnym z ciemnym tekstem. */
+:root[data-mode='dark'] body[data-dzial] {
+  --link: var(--dz-akcent-c);
+  --fokus: var(--dz-akcent-c);
+  --dz-mocny: var(--dz-jasny);
+  --dz-mocny-tekst: var(--dz-gleboki);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) body[data-dzial] {
+    --link: var(--dz-akcent-c);
+    --fokus: var(--dz-akcent-c);
+    --dz-mocny: var(--dz-jasny);
+    --dz-mocny-tekst: var(--dz-gleboki);
+  }
+}
+
+/* Strona główna w granacie: w trybie ciemnym przyciski jak dotąd w akcencie marki. */
+:root[data-mode='dark'] body[data-dzial='glowna'] {
+  --dz-mocny: var(--akcent);
+  --dz-mocny-tekst: var(--granat);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) body[data-dzial='glowna'] {
+    --dz-mocny: var(--akcent);
+    --dz-mocny-tekst: var(--granat);
+  }
+}

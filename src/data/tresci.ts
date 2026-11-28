@@ -11,11 +11,6 @@ import { dataKrotko, dataPelna, dzienWStrefie, zakresDat } from '../lib/czas';
 
 const naDzien = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function aktualnosci() {
-  const wpisy = await getCollection('aktualnosci', (w) => !w.data.szkic);
-  return wpisy.sort((a, b) => b.data.data.getTime() - a.data.data.getTime() || a.id.localeCompare(b.id));
-}
-
 export interface Termin {
   id: string;
   /** RRRR-MM-DD */
@@ -30,16 +25,19 @@ export interface Termin {
   opis: string;
   rejestracja: boolean;
   href: string | null;
+  /** Tekst linku na karcie terminu („Jak zgłosić sesję”). */
+  linkTekst: string | null;
   minal: boolean;
   /** Dni od dziś (ujemne – minął). */
   zaIle: number;
 }
 
-/** Link z CMS: adres https:// albo ścieżka podstrony (np. rejestracja). */
+/** Link z CMS: adres https:// albo ścieżka podstrony, także z kotwicą (np. rejestracja#oplaty). */
 export function linkTresci(link: string | undefined): string | null {
   if (!link) return null;
   if (/^https:\/\//.test(link)) return link;
-  return sciezka(link.replace(/^\/+|\/+$/g, ''));
+  const [droga = '', kotwica] = link.split('#');
+  return sciezka(droga.replace(/^\/+|\/+$/g, '')) + (kotwica ? `#${kotwica}` : '');
 }
 
 const dniMiedzy = (od: string, doDnia: string) =>
@@ -63,6 +61,7 @@ export async function terminy(dzis = dzienWStrefie(new Date())): Promise<Termin[
         opis: t.opis,
         rejestracja: t.rejestracja,
         href: linkTresci(t.link) ?? (t.rejestracja ? sciezka('rejestracja') : null),
+        linkTekst: t.etykieta_linku ?? null,
         minal: (dataDo ?? data) < dzis,
         zaIle: dniMiedzy(dzis, data),
       };
@@ -73,6 +72,21 @@ export async function terminy(dzis = dzienWStrefie(new Date())): Promise<Termin[
 /** Najbliższy termin, który jeszcze nie minął (dziś też się liczy). */
 export function najblizszy(lista: Termin[]): Termin | undefined {
   return lista.find((t) => !t.minal);
+}
+
+/** Termin o danym id – brak to błąd w treściach (build się zatrzymuje). */
+export function termin(lista: Termin[], id: string): Termin {
+  const t = lista.find((x) => x.id === id);
+  if (!t) throw new Error(`Brak terminu „${id}” w Web-Tresci/wazne-daty.`);
+  return t;
+}
+
+/** Czas Forum dla „Na miejscu” w menu: od pierwszego dnia (termin forum) do 4 dni później. */
+export function okresForum(lista: Termin[]): { od: string; do: string } {
+  const forum = termin(lista, 'forum');
+  const koniec = new Date(`${forum.data}T12:00:00Z`);
+  koniec.setUTCDate(koniec.getUTCDate() + 4);
+  return { od: forum.data, do: naDzien(koniec) };
 }
 
 /** Wstawia etykiety terminów w miejsce {id} w tekście z CMS („Do {oplata} zwracamy…”). */
@@ -100,13 +114,20 @@ export async function partnerzy() {
 }
 
 export async function poprzednieFora() {
-  const [plik] = await getCollection('historia');
+  const [plik] = await getCollection('poprzednie-fora');
   return [...(plik?.data.fora ?? [])].sort((a, b) => b.numer - a.numer);
 }
 
-export async function prelegenci() {
-  const lista = await getCollection('prelegenci', (p) => p.data.rodzaj === 'plenarny');
+/** Zaproszeni prelegenci (plenarny) albo laureaci nagród, w kolejności z CMS. */
+export async function prelegenci(rodzaj: 'plenarny' | 'laureat' = 'plenarny') {
+  const lista = await getCollection('prelegenci', (p) => p.data.rodzaj === rodzaj);
   return lista.sort((a, b) => a.data.kolejnosc - b.data.kolejnosc || porownajOsoby(a.data, b.data));
+}
+
+/** Czy laureaci są ogłoszeni (Web-Tresci/nagrody). Do tego czasu strona ich nie pokazuje. */
+export async function laureaciOgloszeni(): Promise<boolean> {
+  const [plik] = await getCollection('nagrody');
+  return plik?.data.ogloszeni ?? false;
 }
 
 export async function stronaTresci(klucz: string) {

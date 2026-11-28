@@ -2,6 +2,7 @@ import { unified } from '@astrojs/markdown-remark';
 import { defineConfig } from 'astro/config';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { BASE, SITE_URL, TRESCI_DIR } from './src/config';
+import { rehypeBaza } from './src/lib/rehype-baza';
 import { pl } from './src/i18n/pl';
 
 export default defineConfig({
@@ -39,6 +40,8 @@ export default defineConfig({
             clobber: [],
           },
         ],
+        // Linki „/program/…” z CMS z prefiksem BASE (po sanitizerze, który ich nie zmienia).
+        rehypeBaza(BASE),
       ],
     }),
   },

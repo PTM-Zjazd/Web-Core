@@ -18,6 +18,7 @@ import { godzina, minuty, nazwaDnia } from '../../lib/czas';
 import { publikacja } from '../../data/zrodlo';
 import { imieNazwisko, prezentujacy, program, wpisyDnia, zakresOsi } from '../../data/widoki';
 import { kafelkiProgramu } from '../../zdjecia';
+import { prelegenci } from '../../data/tresci';
 
 const napisy = t();
 const n = napisy.program;
@@ -32,17 +33,21 @@ const dl = (a: string, b: string) => minuty(b) - minuty(a);
 const typTowarzyszacy = new Set(['towarzyszace', 'bankiet', 'wycieczka']);
 const typWykladu = new Set(['otwarcie', 'zamkniecie']);
 const dni = p.dni.map((dzien) => ({ dzien, wpisy: wpisyDnia(p, prog, dzien) }));
-const kafelki = (['sesje', 'plenarne', 'ksiega', 'wydarzenia'] as const).map((k) => ({
+const liczbaPlenarnych = (await prelegenci('plenarny')).length || p.wystapienia.filter((w) => w.typ === 'plenarny').length;
+const ile: Record<string, number> = { sesje: p.sesje.length, plenarne: liczbaPlenarnych };
+const kafelki = (['sesje', 'plenarne', 'nagrody', 'edukacja', 'ksiega', 'wydarzenia'] as const).map((k) => ({
   klucz: k,
   href: sciezka(`program/${k}`),
-  ...n.kafelki[k],
+  tytul: n.kafelki[k].tytul,
+  opis: n.kafelki[k].opis.replace('{n}', String(ile[k] ?? '')),
   kadr: kafelkiProgramu[k],
 }));
+const salaNazwa = (id: string) => prog.ix.sale.get(id)?.nazwa ?? '';
 ---
 
 <Baza tytul={napisy.strony.program} strona="program">
+  <NaglowekStrony strona="program" />
   <div class="kontener strona">
-    <NaglowekStrony strona="program" />
     <p class="wstep">
       <span class="tylko-telefon">{napisy.wstepy.program}</span>
       <span class="tylko-komputer">{napisy.wstepy.programKomputer}</span>
@@ -94,6 +99,18 @@ const kafelki = (['sesje', 'plenarne', 'ksiega', 'wydarzenia'] as const).map((k)
                       </li>
                     );
                   }
+                  if (wpis.rodzaj === 'laureaci') {
+                    return (
+                      <li>
+                        <a class="kal__wpis kal__wpis--wyklad" style={styl} href={`${sciezka('program/nagrody')}#wyklady`}>
+                          <b>
+                            {godzina(wpis.od)} {n.laureaci}
+                          </b>
+                          {wysoki && <span class="kal__opis">{`${salaNazwa(wpis.wystapienia[0]!.sala)} · ${n.laureaciTestowi}`}</span>}
+                        </a>
+                      </li>
+                    );
+                  }
                   if (wpis.rodzaj === 'wyklad') {
                     const w = wpis.wystapienie;
                     return (
@@ -122,7 +139,10 @@ const kafelki = (['sesje', 'plenarne', 'ksiega', 'wydarzenia'] as const).map((k)
                   }
                   return (
                     <li>
-                      <div class:list={['kal__wpis', typWykladu.has(e.rodzaj) ? 'kal__wpis--wyklad' : 'kal__wpis--przerwa']} style={styl}>
+                      <div
+                        class:list={['kal__wpis', typWykladu.has(e.rodzaj) ? 'kal__wpis--wyklad' : e.rodzaj === 'plakaty' ? 'kal__wpis--plakaty' : 'kal__wpis--przerwa']}
+                        style={styl}
+                      >
                         <span>
                           <b>{godzina(e.od)}</b> {e.nazwa}
                         </span>
@@ -144,7 +164,7 @@ const kafelki = (['sesje', 'plenarne', 'ksiega', 'wydarzenia'] as const).map((k)
 
     <section class="wiecej szeroko" aria-labelledby="wiecej">
       <h2 id="wiecej">{n.wiecejWProgramie}</h2>
-      <ul class="kafelki">
+      <ul class="kafelki kafelki--program">
         {
           kafelki.map((k) => (
             <li>

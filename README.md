@@ -48,10 +48,11 @@ npm run dev:zdjecia    # to samo ze zdjęciami testowymi z ../makiety (tylko lok
 
 | Parametr | Działanie |
 |---|---|
-| `?teraz=2027-09-06T11:47` | udaje podaną chwilę w strefie Forum: czerwona linia „teraz” w Programie, trwające bloki i referaty, karta „Teraz” w Na miejscu, terminy w Rejestracji |
+| `?teraz=2027-09-06T11:47` | udaje podaną chwilę w strefie Forum (sama data, np. `?teraz=2027-07-10`, to południe): czerwona linia „teraz” w Programie, trwające bloki i referaty, karta „Teraz” w Na miejscu, „Na miejscu” w menu, a w Rejestracji terminy, zgłaszanie sesji, kolumna opłat „teraz” i stopień zwrotu |
 | `?tryb=dark` / `?tryb=light` | tryb ciemny albo jasny tylko dla tej strony, bez zapisu wyboru (podgląd i testy pa11y) |
 
-Przykład: `program/?teraz=2027-09-06T11:47`, `na-miejscu/?teraz=2027-09-08T10:42&tryb=dark`.
+Przykład: `program/?teraz=2027-09-06T11:47`, `pobyt/na-miejscu/?teraz=2027-09-08T10:42&tryb=dark`,
+`rejestracja/?teraz=2027-07-10`.
 
 ## Ustawienia: `src/config.ts`
 
@@ -74,21 +75,25 @@ Przykład: `program/?teraz=2027-09-06T11:47`, `na-miejscu/?teraz=2027-09-08T10:4
 ```
 src/
   config.ts            ustawienia (wyżej)
-  zdjecia.ts           pliki zdjęć, kadry pasków działów, przełącznik zdjęć testowych
+  zdjecia.ts           pliki zdjęć, kadry nagłówków podstron i kafelków, przełącznik zdjęć testowych
   i18n/pl.ts           wszystkie napisy interfejsu
   i18n/index.ts        t() i sciezka() – adresy z BASE i językiem
-  nawigacja.ts         działy menu (z miniaturami) i linki stopki
-  content.config.ts    kolekcje treści (zod): aktualnosci, strony, wazne-daty, oplaty, komitety,
-                       partnerzy, historia, prelegenci
-  layouts/Baza.astro   szkielet HTML: nagłówek, pasek zdjęcia działu, stopka
-  components/          nagłówek z menu, stopka, pasek, nagłówek podstrony, oś czasu, panel (Arkusz),
-                       komitet, zdjęcie/zaślepka; program/ – szczegóły referatu, źródła bloków, abstrakt
+  nawigacja.ts         działy menu, kolor działu strony (<body data-dzial>) i linki stopki
+  content.config.ts    kolekcje treści (zod): strony, wazne-daty, oplaty, komitety, partnerzy,
+                       poprzednie-fora, nagrody, prelegenci
+  layouts/Baza.astro   szkielet HTML: nagłówek, kolor działu, stopka
+  components/          nagłówek z menu i znakami UG/PTM, stopka, nagłówek podstrony (zdjęcie w dwóch
+                       kolorach działu), oś czasu, panel (Arkusz), komitet, portret (zdjęcie albo
+                       rysowany portret testowy); program/ – szczegóły referatu, źródła bloków, abstrakt
   data/publikacja.ts   schemat migawki „Publikacja” (zod) – kontrakt z backendem
   data/zrodlo.ts       skąd program: dane testowe albo backend (API_URL)
   data/widoki.ts       bloki równoległe, bloki sesji, wpisy kalendarza dnia, oś godzin
-  data/tresci.ts       treści z Web-Tresci (aktualności, terminy, opłaty, komitety, partnerzy…)
-  lib/                 daty (strefa Europe/Warsaw), LaTeX → KaTeX, pliki .ics, odmiana, wyszukiwanie
-  scripts/             skrypty przeglądarki (menu, panel, Program, sesja, Mój plan, Księga,
+  data/tresci.ts       treści z Web-Tresci (terminy, opłaty, komitety, partnerzy, poprzednie Fora…)
+  data/goscie.ts       prelegenci plenarni i laureaci z CMS połączeni z wykładami w programie
+  data/uczestnicy.ts   publiczna lista uczestników (jedno miejsce do podmiany źródła w etapie 2)
+  lib/                 daty (strefa Europe/Warsaw), LaTeX → KaTeX, pliki .ics, odmiana, wyszukiwanie,
+                       działy MSC, prefiks BASE dla linków z Markdownu (rehype-baza)
+  scripts/             skrypty przeglądarki (menu, panel, Program, sesja, Mój plan, filtr list,
                        Rejestracja, Na miejscu); żadnych inline
   styles/tokens.css    kolory (jasny i ciemny), czcionki, wymiary – tu podmieniamy wygląd
   pages/               strony; admin/index.astro to panel Sveltia CMS
@@ -110,11 +115,13 @@ Program, sesje, sale i wydarzenia przychodzą z jednej migawki „Publikacja”
   „Uczelnia testowa 3”, „Sesja testowa 5”, „Temat testowy 41” itd.
 - `API_URL` ustawione → build pobiera `GET API_URL?akcja=publikacja`. Migawka niezgodna ze schematem
   zatrzymuje build.
-- Skala danych testowych: 5 dni, 7 sal (aula i 6 sal), 14 sesji (w tym jedna z jednym referatem),
-  267 wystąpień (8 wykładów plenarnych, 247 referatów w sesjach, 12 zgłoszonych bez sesji), 19 wydarzeń.
+- Skala danych testowych (jak w makiecie v3): 5 dni, 7 sal (aula na parterze, sale 1–3 na 1. piętrze,
+  4–6 na 2. piętrze), 12 sesji `sesja-testowa-1…12` (12. – edukacyjna, MSC 97), 368 wystąpień
+  (5 wykładów plenarnych, 4 wykłady laureatów we wtorek o 17:00, 359 referatów), 23 wydarzenia
+  (otwarcie, przerwy, obiady, sesje plakatowe, wydarzenia towarzyszące, zamknięcie), 64 uczestników.
 - Przypadki brzegowe (identyfikatory wypisuje `npm run dane-testowe`): błąd w LaTeX-u (`w002`),
   długi tytuł (`w007`), długie nazwisko (`w003`), 6 współautorów (`w004`), odwołany (`w017`),
-  zmiana sali (`w176`), sesja z jednym referatem (`s14`).
+  zmiana sali (`w049`), sesja edukacyjna (`sesja-testowa-12`).
 
 Wzory LaTeX w abstraktach renderuje KaTeX przy buildzie (HTML + MathML). Na stronie nie ma
 JavaScriptu KaTeX-a. Błędny wzór pokazuje się jako kod źródłowy z oznaczeniem błędu, reszta abstraktu
@@ -126,7 +133,7 @@ renderuje się normalnie.
   (scroll-snap) albo strzałkami ‹ › w przyklejonym nagłówku dnia; na komputerze (od 900 px) pięć kolumn.
   Blok sesji równoległych otwiera panel (na telefonie od dołu, na komputerze z prawej, 420 px)
   z listą sesji w tym bloku. W dniu Forum czerwona linia „teraz”, w trwającym bloku „Teraz: …”.
-- **Strona sesji** (`/program/sesje/s01/`): bloki tej sesji („Blok 2 z 6 · wtorek, 10:30–12:30”),
+- **Strona sesji** (`/program/sesje/sesja-testowa-1/`): organizatorzy z portretami, bloki tej sesji („Blok 2 z 6 · wtorek, 10:30–12:30”),
   przesuwane palcem, strzałkami albo klawiaturą; referat otwiera panel ze szczegółami i abstraktem.
 - **Panel** to natywny `<dialog>`. Jego treść jest już w HTML strony (ukryte sekcje), skrypt ją tylko
   kopiuje. Bez JavaScriptu link bloku prowadzi do tej sekcji, a link referatu do strony

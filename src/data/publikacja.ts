@@ -69,7 +69,7 @@ export const schematWystapienia = z.object({
   poprzedniaSala: id.nullable(),
 });
 
-export const rodzajeWydarzen = ['otwarcie', 'zamkniecie', 'przerwa', 'obiad', 'bankiet', 'wycieczka', 'towarzyszace'] as const;
+export const rodzajeWydarzen = ['otwarcie', 'zamkniecie', 'przerwa', 'obiad', 'plakaty', 'bankiet', 'wycieczka', 'towarzyszace'] as const;
 
 export const schematWydarzenia = z.object({
   id,

@@ -5,17 +5,17 @@
  * planu dni na tej stronie; bez JavaScriptu i poza Forum – krótki komunikat.
  * Czas: Europe/Warsaw albo ?teraz=2027-09-06T11:47 (podgląd).
  */
-import Baza from '../layouts/Baza.astro';
-import Arkusz from '../components/Arkusz.astro';
-import NaglowekStrony from '../components/NaglowekStrony.astro';
-import ZrodlaBlokow from '../components/program/ZrodlaBlokow.astro';
-import '../styles/program.css';
-import '../styles/na-miejscu.css';
-import { sciezka, t } from '../i18n';
-import { godzina } from '../lib/czas';
-import { liczba } from '../lib/odmiana';
-import { publikacja } from '../data/zrodlo';
-import { imieNazwisko, prezentujacy, program, wpisyDnia } from '../data/widoki';
+import Baza from '../../layouts/Baza.astro';
+import Arkusz from '../../components/Arkusz.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import ZrodlaBlokow from '../../components/program/ZrodlaBlokow.astro';
+import '../../styles/program.css';
+import '../../styles/na-miejscu.css';
+import { sciezka, t } from '../../i18n';
+import { godzina } from '../../lib/czas';
+import { liczba } from '../../lib/odmiana';
+import { publikacja } from '../../data/zrodlo';
+import { imieNazwisko, prezentujacy, program, wpisyDnia } from '../../data/widoki';
 
 const napisy = t();
 const m = napisy.naMiejscu;
@@ -31,6 +31,15 @@ const dni = p.dni.map((dzien) => ({
         nazwa: napisy.program.sesjeRownolegle,
         opis: `${liczba(w.blok.sesje.length, napisy.program.sesje)} ${m.sesjiWSalach}, ${napisy.rejestracja.do} ${godzina(w.do)}`,
         blok: `blok-${w.blok.id}`,
+      };
+    }
+    if (w.rodzaj === 'laureaci') {
+      return {
+        od: w.od,
+        do: w.do,
+        nazwa: napisy.program.laureaci,
+        opis: prog.ix.sale.get(w.wystapienia[0]!.sala)?.nazwa ?? '',
+        blok: '',
       };
     }
     if (w.rodzaj === 'wyklad') {
@@ -49,13 +58,20 @@ const dni = p.dni.map((dzien) => ({
 }));
 const szybkie = m.szybkie.map((s) => ({
   ...s,
-  href: s.klucz === 'program' ? sciezka('program') : s.klucz === 'plan' ? sciezka('program/moj-plan') : null,
+  href:
+    s.klucz === 'program'
+      ? sciezka('program')
+      : s.klucz === 'plan'
+        ? sciezka('program/moj-plan')
+        : s.klucz === 'sale'
+          ? sciezka('pobyt/miejsce')
+          : `${sciezka('pobyt/miejsce')}#wi-fi`,
 }));
 ---
 
-<Baza tytul={napisy.strony['na-miejscu']} strona="na-miejscu">
+<Baza tytul={napisy.strony['pobyt/na-miejscu']} strona="pobyt/na-miejscu">
+  <NaglowekStrony strona="pobyt/na-miejscu" wstep={napisy.wstepy['pobyt/na-miejscu']} />
   <div class="kontener strona">
-    <NaglowekStrony strona="na-miejscu" wstep={napisy.wstepy['na-miejscu']} />
 
     <section
       class="teraz na-granacie"
@@ -114,5 +130,5 @@ const szybkie = m.szybkie.map((s) => ({
   </div>
 
   <Arkusz slot="po-stopce" />
-  <script src="../scripts/na-miejscu.ts"></script>
+  <script src="../../scripts/na-miejscu.ts"></script>
 </Baza>

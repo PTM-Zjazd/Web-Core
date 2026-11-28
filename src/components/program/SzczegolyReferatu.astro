@@ -1,9 +1,10 @@
 ---
 /**
- * Szczegóły referatu: kiedy, gdzie, sesja, autorzy z afiliacjami, abstrakt (KaTeX przy buildzie),
+ * Szczegóły referatu: kiedy, gdzie, sesja, MSC, autorzy z afiliacjami, abstrakt (KaTeX przy buildzie),
  * „Dodaj do mojego planu” i link do księgi abstraktów. To samo na stronie referatu i w panelu
  * na stronie sesji (panel kopiuje ten fragment z HTML strony – bez pobierania z sieci).
  */
+import { bezSierot } from '../../lib/tekst';
 import Abstrakt from './Abstrakt.astro';
 import { sciezka, t } from '../../i18n';
 import { dzienTygodnia, zakresGodzin } from '../../lib/czas';
@@ -57,8 +58,16 @@ const adresSesji = sesja ? `${sciezka('program/sesje')}${sesja.id}/${numerBloku 
       </>
     )
   }
+  {
+    w.msc.length > 0 && (
+      <>
+        <dt>{n.msc}</dt>
+        <dd class="referat-msc">{w.msc.join(', ')}</dd>
+      </>
+    )
+  }
   <dt>{n.autorzy}</dt>
-  <dd>{w.autorzy.map((a) => `${imieNazwisko(a)} (${a.afiliacja})`).join(', ')}</dd>
+  <dd>{bezSierot(w.autorzy.map((a) => `${imieNazwisko(a)} (${a.afiliacja})`).join(', '))}</dd>
 </dl>
 
 <section class="referat-sekcja">

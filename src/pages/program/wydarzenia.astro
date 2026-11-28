@@ -19,8 +19,8 @@ const sala = (id: string | null) => (id ? (p.sale.find((s) => s.id === id)?.nazw
 ---
 
 <Baza tytul={napisy.strony['program/wydarzenia']} strona="program/wydarzenia">
+  <NaglowekStrony strona="program/wydarzenia" wstep={napisy.wstepy['program/wydarzenia']} />
   <div class="kontener strona">
-    <NaglowekStrony strona="program/wydarzenia" wstep={napisy.wstepy['program/wydarzenia']} />
     <ul class="wydarzenia linie">
       {
         wydarzenia.map((w, i) => (

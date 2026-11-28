@@ -1,5 +1,5 @@
 ---
-/** Pobyt: wstęp i zestawienie z CMS, potem podstrony z miniaturami (Dojazd, Noclegi, O Gdańsku). */
+/** Pobyt: wstęp z CMS, potem podstrony z miniaturami (Miejsce wykładów, Dojazd, Noclegi, O Gdańsku, Na miejscu). */
 import Baza from '../../layouts/Baza.astro';
 import StronaTresci from '../../components/StronaTresci.astro';
 import Zdjecie from '../../components/Zdjecie.astro';
@@ -7,7 +7,7 @@ import { sciezka, t } from '../../i18n';
 import { kafelkiPobytu } from '../../zdjecia';
 
 const napisy = t();
-const podstrony = (['dojazd', 'noclegi', 'gdansk'] as const).map((k) => ({
+const podstrony = (['miejsce', 'dojazd', 'noclegi', 'gdansk', 'na-miejscu'] as const).map((k) => ({
   href: sciezka(`pobyt/${k}`),
   tytul: napisy.strony[`pobyt/${k}`],
   opis: napisy.pobyt.podstrony[k],

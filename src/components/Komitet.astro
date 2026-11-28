@@ -4,8 +4,10 @@
  * liczba osób nad siatką. Pod nazwiskiem uczelnia i dziedzina albo zadanie (komitet organizacyjny).
  */
 import NaglowekStrony from './NaglowekStrony.astro';
+import Portret from './Portret.astro';
 import { t } from '../i18n';
 import { liczba } from '../lib/odmiana';
+import { bezSierot } from '../lib/tekst';
 import { komitet } from '../data/tresci';
 import type { KluczStrony } from '../i18n/pl';
 
@@ -20,18 +22,16 @@ const osoby = await komitet(nazwa);
 const wstep = napisy.wstepy[strona as keyof typeof napisy.wstepy];
 ---
 
+<NaglowekStrony strona={strona} wstep={wstep} />
 <div class="kontener strona">
-  <NaglowekStrony strona={strona} wstep={wstep} />
   <p class="liczba-osob">{`${liczba(osoby.length, napisy.ogolne.osoby)} · ${napisy.oForum.alfabetycznie}`}</p>
   <ul class="osoby szeroko">
     {
       osoby.map((o) => (
         <li class="osoba">
-          <span class="zdjecie zaslepka zaslepka--osoba">
-            <span aria-hidden="true">{napisy.zdjecia.zaslepka}</span>
-          </span>
-          <strong>{`${o.imie} ${o.nazwisko}`}</strong>
-          <span>{o.afiliacja}</span>
+          <Portret nazwa={`${o.imie} ${o.nazwisko}`} class="portret--duzy" />
+          <strong>{bezSierot(`${o.imie} ${o.nazwisko}`)}</strong>
+          <span>{bezSierot(o.afiliacja)}</span>
           {o.opis && <span>{o.opis}</span>}
         </li>
       ))

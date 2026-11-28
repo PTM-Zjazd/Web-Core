@@ -1,0 +1,92 @@
+---
+/**
+ * Edukacja matematyczna: wstęp, Kiedy / Gdzie / Dla kogo / Udział (Web-Tresci/strony/edukacja.md),
+ * „W programie” – sesja edukacyjna z programu (dział MSC 97) z linkiem do strony sesji, potem
+ * pozostałe punkty z CMS (panel dyskusyjny, warsztaty) – i link „Jak się zgłosić”.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import { sciezka, t } from '../../i18n';
+import { linkTresci, stronaTresci } from '../../data/tresci';
+import { publikacja } from '../../data/zrodlo';
+import { program } from '../../data/widoki';
+
+const napisy = t();
+const n = napisy.program;
+const wpis = await stronaTresci('edukacja');
+const p = await publikacja();
+const prog = program(p);
+const sesje = p.sesje
+  .filter((s) => s.msc.some((k) => k.startsWith('97')))
+  .map((s) => ({ s, sala: prog.blokiSesji.get(s.id)?.[0]?.sala.nazwa ?? '' }));
+const [pierwsza, ...pozostale] = wpis.data.sekcje;
+const link = linkTresci(wpis.data.link);
+---
+
+<Baza tytul={wpis.data.tytul} strona="program/edukacja">
+  <NaglowekStrony strona="program/edukacja" tytul={wpis.data.tytul} wstep={wpis.data.wstep} />
+  <div class="kontener strona">
+    {
+      wpis.data.zestawienie.length > 0 && (
+        <dl class="dane">
+          {wpis.data.zestawienie.map((z) => (
+            <>
+              <dt>{z.etykieta}</dt>
+              <dd>{z.tekst}</dd>
+            </>
+          ))}
+        </dl>
+      )
+    }
+    {
+      (pierwsza || sesje.length > 0) && (
+        <section aria-labelledby="w-programie">
+          <h2 class="tytul-sekcji" id="w-programie">
+            {pierwsza?.tytul ?? napisy.strony.program}
+          </h2>
+          <ul class="wiersze linie">
+            {sesje.map(({ s, sala }) => (
+              <li>
+                <span>
+                  <a href={`${sciezka('program/sesje')}${s.id}/`}>{s.tytul}</a>
+                </span>
+                <span>{`${n.sesjaEdukacyjna} · ${sala}`}</span>
+              </li>
+            ))}
+            {pierwsza?.wiersze.map((w) => (
+              <li>
+                <span>{w.nazwa}</span>
+                {w.opis && <span>{w.opis}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      pozostale.map((s) => (
+        <section aria-label={s.tytul}>
+          <h2 class="tytul-sekcji">{s.tytul}</h2>
+          <ul class="wiersze linie">
+            {s.wiersze.map((w) => (
+              <li>
+                <span>{w.nazwa}</span>
+                {w.opis && <span>{w.opis}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    {
+      link && wpis.data.linkTekst && (
+        <p>
+          <a class="link-mocny" href={link}>
+            {wpis.data.linkTekst}
+          </a>
+        </p>
+      )
+    }
+    {wpis.data.uwaga && <p class="probne">{wpis.data.uwaga}</p>}
+  </div>
+</Baza>

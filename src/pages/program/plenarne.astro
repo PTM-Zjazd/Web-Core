@@ -1,12 +1,15 @@
 ---
 /**
- * Wykłady plenarne: rozwijana lista – osoba, dzień i godzina, uczelnia; w środku temat, streszczenie
- * i biogram z CMS (Web-Tresci/prelegenci, połączone polem „wystapienie”).
+ * Wykłady plenarne (bez wykładów laureatów – te są na stronie Nagrody): rozwijana lista – portret,
+ * osoba, dzień i godzina, uczelnia; w środku temat, streszczenie i biogram z CMS
+ * (Web-Tresci/prelegenci, połączone polem „wystapienie”).
  */
+import { bezSierot } from '../../lib/tekst';
 import { render } from 'astro:content';
 import Baza from '../../layouts/Baza.astro';
 import NaglowekStrony from '../../components/NaglowekStrony.astro';
 import Abstrakt from '../../components/program/Abstrakt.astro';
+import Portret from '../../components/Portret.astro';
 import '../../styles/program.css';
 import { sciezka, t } from '../../i18n';
 import { dzienTygodnia, zakresGodzin } from '../../lib/czas';
@@ -20,35 +23,33 @@ const p = await publikacja();
 const osoby = await prelegenci();
 const wyklady = await Promise.all(
   p.wystapienia
-    .filter((w) => w.typ === 'plenarny' || w.typ === 'laureata')
+    .filter((w) => w.typ === 'plenarny')
     .sort(porownajWystapienia)
     .map(async (w) => {
       const wpis = osoby.find((o) => o.data.wystapienie === w.id);
-      return { w, osoba: prezentujacy(w), biogram: wpis ? (await render(wpis)).Content : null };
+      return { w, osoba: prezentujacy(w), zdjecie: wpis?.data.zdjecie, biogram: wpis ? (await render(wpis)).Content : null };
     }),
 );
 const sala = (id: string) => p.sale.find((s) => s.id === id)?.nazwa ?? '';
 ---
 
 <Baza tytul={napisy.strony['program/plenarne']} strona="program/plenarne">
+  <NaglowekStrony strona="program/plenarne" wstep={napisy.wstepy['program/plenarne']} />
   <div class="kontener strona">
-    <NaglowekStrony strona="program/plenarne" wstep={napisy.wstepy['program/plenarne']} />
     <div class="rozwijane plenarne">
       {
-        wyklady.map(({ w, osoba, biogram: Biogram }) => (
+        wyklady.map(({ w, osoba, zdjecie, biogram: Biogram }) => (
           <details id={w.id}>
             <summary>
-              <span class="zdjecie zaslepka zaslepka--osoba plenarne__zdjecie">
-                <span aria-hidden="true">{napisy.zdjecia.zaslepka}</span>
-              </span>
+              <Portret nazwa={imieNazwisko(osoba)} zdjecie={zdjecie} class="plenarne__zdjecie" />
               <span>
-                <span class="plenarne__osoba">{imieNazwisko(osoba)}</span>
-                <span class="plenarne__kiedy">{`${dzienTygodnia(w.dzien)}, ${zakresGodzin(w.od, w.do)} · ${osoba.afiliacja}`}</span>
+                <span class="plenarne__osoba">{bezSierot(imieNazwisko(osoba))}</span>
+                <span class="plenarne__kiedy">{bezSierot(`${dzienTygodnia(w.dzien)}, ${zakresGodzin(w.od, w.do)} · ${osoba.afiliacja}`)}</span>
               </span>
             </summary>
             <div>
               <p class="plenarne__temat">{w.tytul}</p>
-              <p class="pomocniczy">{`${sala(w.sala)}${w.nagroda ? ` · ${w.nagroda}` : ''}`}</p>
+              <p class="pomocniczy">{sala(w.sala)}</p>
               <section class="referat-sekcja">
                 <h2 class="sr-only">{n.oWykladzie}</h2>
                 {w.abstrakt ? <Abstrakt tekst={w.abstrakt} /> : <p>{n.streszczenieWkrotce}</p>}

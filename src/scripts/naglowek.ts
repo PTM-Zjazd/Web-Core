@@ -1,7 +1,10 @@
 /**
- * Nagłówek: menu w panelu z prawej, przełącznik trybu ciemnego i przezroczystość nad zdjęciem.
+ * Nagłówek: menu w panelu z prawej, przełącznik trybu ciemnego, przezroczystość nad zdjęciem,
+ * „Na miejscu” w czasie Forum i krótkie komunikaty (np. EN – wersja angielska wkrótce).
  * Bez JavaScriptu menu otwiera się przez :target (#menu), a nagłówek jest zawsze nieprzezroczysty.
  */
+import { dzisWarszawa } from './wspolne';
+
 const KLUCZ_TRYBU = 'fmp11-tryb';
 const root = document.documentElement;
 
@@ -74,7 +77,7 @@ pokazTryb();
 
 /* ---------------------------------------------------------------- nagłówek nad zdjęciem */
 const naglowek = document.querySelector<HTMLElement>('[data-naglowek]');
-const zdjecie = document.querySelector<HTMLElement>('.pierwszy-ekran, .pasek');
+const zdjecie = document.querySelector<HTMLElement>('.pierwszy-ekran, .naglowek-dzialu');
 
 if (naglowek?.classList.contains('naglowek--nad-zdjeciem') && zdjecie) {
   const n: HTMLElement = naglowek;
@@ -95,3 +98,30 @@ if (naglowek?.classList.contains('naglowek--nad-zdjeciem') && zdjecie) {
   addEventListener('resize', sprawdz);
   sprawdz();
 }
+
+/* ---------------------------------------------------------------- „Na miejscu” w czasie Forum */
+const dzis = dzisWarszawa();
+for (const el of document.querySelectorAll<HTMLElement>('[data-w-czasie-forum]')) {
+  const { od = '', do: doDnia = '' } = el.dataset;
+  el.hidden = !(dzis >= od && dzis <= doDnia);
+}
+
+/* ---------------------------------------------------------------- komunikaty (dymek na dole) */
+const dymek = document.querySelector<HTMLElement>('[data-dymek]');
+let zegar = 0;
+
+/** Krótki komunikat na dole ekranu (role=status), znika po 2,8 s. */
+export function pokazKomunikat(tekst: string): void {
+  if (!dymek) return;
+  dymek.textContent = tekst;
+  dymek.classList.add('widoczny');
+  window.clearTimeout(zegar);
+  zegar = window.setTimeout(() => dymek.classList.remove('widoczny'), 2800);
+}
+
+document.addEventListener('click', (e) => {
+  const cel = (e.target as Element | null)?.closest<HTMLElement>('[data-komunikat]');
+  if (!cel?.dataset.komunikat) return;
+  e.preventDefault();
+  pokazKomunikat(cel.dataset.komunikat);
+});

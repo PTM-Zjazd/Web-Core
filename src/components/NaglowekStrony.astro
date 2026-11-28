@@ -1,11 +1,16 @@
 ---
 /**
- * Początek podstrony: ścieżka kursywą z linkiem do strony działu, tytuł h1 i jedno zdanie wstępu.
- * Ścieżka sama się wylicza dla podstron („Program › Sesje tematyczne”); strony działów jej nie mają,
- * chyba że przekażemy ją wprost.
+ * Nagłówek podstrony w kolorze działu (jak na stronie IM UWr): zdjęcie działu „wychodzi” z jego koloru,
+ * w nagłówku ścieżka kursywą (pominięta, gdy równa tytułowi), biały tytuł i kreska w jasnym kolorze
+ * działu. Bez podpisów pod zdjęciem. Wstęp (lead) zostaje pod nagłówkiem, w treści.
+ *
+ * Kadr (zdjęcie i object-position) z src/zdjecia.ts – każda podstrona ma swój. Bez zdjęć testowych
+ * nagłówek jest gładkim kolorem działu. Kolor bierze się z <body data-dzial> (Baza.astro).
+ * Wstawiany przed kontenerem treści strony (na całą szerokość).
  */
 import { sciezka as adres, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
+import { adresZdjecia, paski, type Kadr } from '../zdjecia';
 
 interface Ogniwo {
   nazwa: string;
@@ -18,25 +23,48 @@ interface Props {
   tytul?: string;
   wstep?: string | null;
   sciezka?: Ogniwo[];
+  /** Kadr inny niż domyślny dla strony. */
+  kadr?: Kadr;
 }
 
 const { strona, tytul, wstep } = Astro.props;
 const napisy = t();
 const dzial = strona.split('/')[0] as KluczStrony;
 const auto: Ogniwo[] = strona.includes('/') ? [{ nazwa: napisy.strony[dzial], href: adres(dzial) }, { nazwa: napisy.strony[strona] }] : [];
-const czlony = Astro.props.sciezka ?? auto;
+const tytulStrony = tytul ?? napisy.strony[strona];
+const czlony = (Astro.props.sciezka ?? auto).filter((c, i, lista) => !(lista.length === 1 && i === 0 && c.nazwa === tytulStrony));
+const kadr = Astro.props.kadr ?? paski[strona] ?? paski[dzial];
+const zdjecie = kadr ? adresZdjecia(kadr.plik) : null;
 ---
 
+<header class:list={['naglowek-dzialu', { 'naglowek-dzialu--foto': kadr && zdjecie }]}>
+  {
+    kadr && zdjecie && (
+      <div class="naglowek-dzialu__foto" aria-hidden="true" style={kadr.pozycja ? `--pozycja:${kadr.pozycja}` : undefined}>
+        <img src={zdjecie} alt="" decoding="async" />
+      </div>
+    )
+  }
+  <div class="kontener naglowek-dzialu__wnetrze">
+    {
+      czlony.length > 0 && (
+        <nav class="sciezka" aria-label={napisy.ogolne.sciezka}>
+          <ol>
+            {czlony.map((c) => (
+              <li aria-current={c.href ? undefined : 'page'}>{c.href ? <a href={c.href}>{c.nazwa}</a> : c.nazwa}</li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <h1>{tytulStrony}</h1>
+    <span class="naglowek-dzialu__kreska" aria-hidden="true"></span>
+  </div>
+</header>
 {
-  czlony.length > 0 && (
-    <nav class="sciezka" aria-label={napisy.ogolne.sciezka}>
-      <ol>
-        {czlony.map((c) => (
-          <li aria-current={c.href ? undefined : 'page'}>{c.href ? <a href={c.href}>{c.nazwa}</a> : c.nazwa}</li>
-        ))}
-      </ol>
-    </nav>
+  wstep && (
+    <div class="kontener wstep-strony">
+      <p class="wstep">{wstep}</p>
+    </div>
   )
 }
-<h1>{tytul ?? napisy.strony[strona]}</h1>
-{wstep && <p class="wstep">{wstep}</p>}

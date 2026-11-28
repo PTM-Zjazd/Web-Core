@@ -397,7 +397,7 @@ input::placeholder {
 .logo {
   display: flex;
   flex-direction: column;
-  margin-right: auto;
+  flex: none;
   color: inherit;
   line-height: 1.1;
   text-decoration: none;
@@ -414,6 +414,41 @@ input::placeholder {
 
 .nawigacja {
   display: none;
+}
+
+/* Znaki organizatorów (zastępcze ramki UG i PTM) za cienką kreską przy logo */
+.znaki-org {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto 0 12px;
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.znak-org {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: var(--promien);
+  color: inherit;
+  font: 800 10.5px/1 var(--bezszeryf);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+
+/* Cel dotyku 44 px przy ramce 32 px */
+.znak-org::after {
+  content: '';
+  position: absolute;
+  inset: -6px -3px;
+}
+
+.znak-org:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .jezyk {
@@ -559,19 +594,38 @@ input::placeholder {
   border-bottom: 1px solid rgb(255 255 255 / 0.12);
 }
 
+/* Pozycja: nazwa i podpis kursywą, przy lewej krawędzi znacznik w jasnym kolorze działu (55% krycia).
+   W menu widać całą skalę kolorów; bieżący dział – znacznik pełny i szerszy, jaśniejsze tło. */
 .szuflada__pozycja {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
+  display: block;
+  padding: 13px 16px 13px 20px;
   color: #fff;
   text-decoration: none;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--znacznik) 55%, transparent);
 }
 
-.szuflada__pozycja .zdjecie {
-  width: 52px;
-  height: 52px;
+[data-kolor='glowna'] {
+  --znacznik: #c9d0de;
+}
+
+[data-kolor='program'] {
+  --znacznik: var(--dz-program-jasny);
+}
+
+[data-kolor='rejestracja'] {
+  --znacznik: var(--dz-rejestracja-jasny);
+}
+
+[data-kolor='uczestnicy'] {
+  --znacznik: var(--dz-uczestnicy-jasny);
+}
+
+[data-kolor='pobyt'] {
+  --znacznik: var(--dz-pobyt-jasny);
+}
+
+[data-kolor='o-forum'] {
+  --znacznik: var(--dz-oforum-jasny);
 }
 
 .szuflada__pozycja strong {
@@ -586,18 +640,28 @@ input::placeholder {
 }
 
 .szuflada__pozycja[aria-current='page'] {
-  box-shadow: inset 3px 0 0 var(--akcent);
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 6px 0 0 var(--znacznik);
 }
 
 .szuflada__pozycja[aria-current='page'] strong {
-  color: var(--akcent);
+  color: var(--znacznik);
 }
 
 .szuflada__stopka {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
   padding: 20px 16px 32px;
+}
+
+.szuflada__zaloguj {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fff;
+  font-weight: 700;
 }
 
 @media (min-width: 900px) {
@@ -638,59 +702,136 @@ input::placeholder {
   color: var(--pomocniczy);
 }
 
-/* ---------------------------------------------------------------- pasek zdjęcia działu */
-.pasek {
+/* ---------------------------------------------------------------- nagłówek podstrony (jak IM UWr) */
+/* Blok w kolorze głębokim działu sięga pod pasek; pod paskiem tylko gładki kolor, zdjęcie zaczyna się
+   pod nim (krótkie wygaszenie górnej krawędzi). Zdjęcie w dwóch kolorach działu: jasny pod spodem,
+   obraz w odcieniach szarości (multiply), głęboki z góry (lighten). Na całości gradient od lewej. */
+.naglowek-dzialu {
   position: relative;
-  height: 178px;
-  margin-top: calc(-1 * var(--wysokosc-naglowka) - 1px);
+  isolation: isolate;
   overflow: hidden;
-  background: var(--granat);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(156px + var(--wysokosc-naglowka));
+  margin-top: calc(-1 * var(--wysokosc-naglowka) - 1px);
+  padding-block: calc(var(--wysokosc-naglowka) + 30px) 20px;
+  background: var(--dz-gleboki);
+  color: #fff;
 }
 
-.pasek .zdjecie {
+.naglowek-dzialu__foto {
   position: absolute;
-  inset: 0;
+  inset: var(--wysokosc-naglowka) 0 0;
+  z-index: -2;
+  background: var(--dz-jasny);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
 }
 
-/* Przyciemnienie tylko na zdjęciu: na granatowej zaślepce podpis ma pełny kontrast (i axe go zmierzy). */
-.pasek .zdjecie:not(.zaslepka)::after {
+.naglowek-dzialu__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pozycja, center);
+  filter: grayscale(1) contrast(1.15) brightness(1.06);
+  mix-blend-mode: multiply;
+}
+
+.naglowek-dzialu__foto::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(14 29 54 / 0.5) 0%, rgb(14 29 54 / 0) 42%, rgb(14 29 54 / 0) 60%, rgb(14 29 54 / 0.55) 100%);
-  pointer-events: none;
+  background: var(--dz-gleboki);
+  mix-blend-mode: lighten;
 }
 
-.pasek__podpis {
+/* Gradient tylko nad zdjęciem; bez zdjęcia tło jest gładkie (kontrast liczony wprost). */
+.naglowek-dzialu--foto::before {
+  content: '';
   position: absolute;
-  right: 10px;
-  bottom: 8px;
-  z-index: 1;
-  max-width: 80%;
-  font: italic 400 12.5px/1.3 var(--szeryf);
-  color: rgb(255 255 255 / 0.9);
-  text-align: right;
-  text-shadow: 0 1px 4px rgb(5 10 20 / 0.7);
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    var(--dz-gleboki) 0,
+    color-mix(in srgb, var(--dz-gleboki) 86%, transparent) 30%,
+    color-mix(in srgb, var(--dz-gleboki) 40%, transparent) 72%,
+    color-mix(in srgb, var(--dz-gleboki) 18%, transparent) 100%
+  );
 }
 
-.pasek .zaslepka {
-  justify-content: flex-start;
-  padding: 0 0 8px 10px;
+.naglowek-dzialu__wnetrze {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
+.naglowek-dzialu .sciezka {
+  color: color-mix(in srgb, var(--dz-jasny) 70%, #fff);
+}
+
+.naglowek-dzialu .sciezka a {
+  color: #fff;
+  text-decoration-color: color-mix(in srgb, var(--dz-jasny) 70%, transparent);
+}
+
+.naglowek-dzialu h1 {
+  max-width: 15em;
+  color: #fff;
+  font-size: 33px;
+}
+
+.naglowek-dzialu__kreska {
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin-top: 6px;
+  background: var(--dz-jasny);
+}
+
+.naglowek-dzialu :focus-visible {
+  outline-color: var(--dz-jasny);
+}
+
+/* Wstęp pod nagłówkiem podstrony, w treści */
+.wstep-strony {
+  padding-top: 20px;
+}
+
+.wstep-strony + .strona {
+  padding-top: 14px;
+}
+
+/* Komputer: blok w kolorze głębokim z tytułem po lewej, zdjęcie po prawej wyłania się z tego koloru. */
 @media (min-width: 900px) {
-  .pasek {
-    height: 260px;
+  .naglowek-dzialu {
+    min-height: calc(230px + var(--wysokosc-naglowka));
+    padding-bottom: 34px;
   }
 
-  .pasek__podpis {
-    right: max(var(--margines), calc((100vw - var(--szerokosc)) / 2));
-    bottom: 12px;
-    font-size: 14px;
+  .naglowek-dzialu__foto {
+    left: 34%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%);
+    mask-image: linear-gradient(to right, transparent 0, #000 38%);
+  }
+
+  .naglowek-dzialu--foto::before {
+    background: linear-gradient(
+      90deg,
+      var(--dz-gleboki) 0,
+      var(--dz-gleboki) 34%,
+      color-mix(in srgb, var(--dz-gleboki) 55%, transparent) 62%,
+      color-mix(in srgb, var(--dz-gleboki) 12%, transparent) 100%
+    );
+  }
+
+  .naglowek-dzialu h1 {
+    font-size: 44px;
   }
 }
 
-/* Strona bez paska: odstęp od nagłówka */
+/* Strona bez nagłówka podstrony: odstęp od paska */
 .bez-paska {
   padding-top: 8px;
 }
@@ -1082,10 +1223,130 @@ input::placeholder {
   }
 }
 
-/* Data nad tytułem komunikatu (Aktualności) */
-.aktualnosci__data {
+/* ---------------------------------------------------------------- komunikat na dole ekranu */
+.komunikat-dymek {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 60;
+  max-width: min(92vw, 480px);
+  padding: 12px 16px;
+  background: var(--tekst);
+  color: var(--tlo);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 30px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.komunikat-dymek:empty {
+  display: none;
+}
+
+.komunikat-dymek.widoczny {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------------------------------------------------------------- portrety */
+/* Zdjęcie osoby albo (w danych testowych) rysowany portret; bez zdjęcia – tło w kolorze działu. */
+.portret {
   display: block;
-  font: italic 400 15px/1.3 var(--szeryf);
+  flex: none;
+  overflow: hidden;
+  background: var(--tlo-1);
+}
+
+.portret img,
+.portret svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portret--brak {
+  border: 1px solid var(--linia);
+}
+
+.portret--maly {
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+}
+
+.portret--osoba {
+  width: 72px;
+  height: 88px;
+}
+
+.portret--kwadrat {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.portret--duzy {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+
+/* Organizatorzy sesji: mały portret, imię i nazwisko, afiliacja */
+.osoby-male {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.osoby-male > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.osoby-male span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.osoby-male strong {
+  font: 600 16px/1.3 var(--szeryf);
+}
+
+.osoby-male small {
+  font: italic 400 14.5px/1.3 var(--szeryf);
   color: var(--pomocniczy);
-  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+/* Kafelki programu 2 × 3 (komputer: 3 w rzędzie); dwa kafelki (Uczestnicy) */
+@media (min-width: 900px) {
+  .kafelki--program {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kafelki--dwa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 760px;
+  }
+}
+
+/* Pola wyboru (np. dział MSC) jak pola tekstowe */
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--pomocniczy);
+  border-radius: var(--promien);
+  background: var(--tlo);
+  color: var(--tekst);
+  font-size: 16px;
+}
+
+/* Imię i nazwisko nie łamie się w środku (np. „Organizator testowy 1”) */
+.bez-lamania {
+  white-space: nowrap;
 }

@@ -31,8 +31,10 @@ const klucz = w.sesja ?? (w.typ === 'zgloszony' ? ZGLOSZONE : null);
 const numerBloku = klucz ? prog.blokiSesji.get(klucz)?.find((b) => b.wystapienia.some((x) => x.id === w.id))?.numer : undefined;
 const osoba = prezentujacy(w);
 const rodzic =
-  w.typ === 'plenarny' || w.typ === 'laureata'
+  w.typ === 'plenarny'
     ? { nazwa: napisy.strony['program/plenarne'], href: sciezka('program/plenarne') }
+    : w.typ === 'laureata'
+      ? { nazwa: napisy.strony['program/nagrody'], href: sciezka('program/nagrody') }
     : sesja
       ? { nazwa: sesja.tytul, href: `${sciezka('program/sesje')}${sesja.id}/${numerBloku ? `#blok-${numerBloku}` : ''}` }
       : { nazwa: n.zgloszone, href: `${sciezka('program/sesje')}${ZGLOSZONE}/${numerBloku ? `#blok-${numerBloku}` : ''}` };
@@ -40,15 +42,16 @@ const opis = `${n.typ[w.typ]}: ${w.tytul} – ${w.autorzy.map(imieNazwisko).join
 ---
 
 <Baza tytul={w.tytul} strona="program/wystapienia" opis={opis}>
+  <NaglowekStrony
+    strona="program/wystapienia"
+    tytul={w.tytul}
+    wstep={`${imieNazwisko(osoba)} · ${osoba.afiliacja}`}
+    sciezka={[{ nazwa: napisy.strony.program, href: sciezka('program') }, rodzic, { nazwa: w.tytul }]}
+  />
   <div class="kontener strona">
-    <NaglowekStrony
-      strona="program/wystapienia"
-      tytul={w.tytul}
-      wstep={`${imieNazwisko(osoba)} · ${osoba.afiliacja}`}
-      sciezka={[{ nazwa: napisy.strony.program, href: sciezka('program') }, rodzic, { nazwa: w.tytul }]}
-    />
     <p class="probne">{n.probne}</p>
-    <div>
+    <div data-arkusz-zrodlo data-tytul={w.tytul} data-meta={`${imieNazwisko(osoba)} · ${osoba.afiliacja}`}>
+      <div data-tresc>
       <SzczegolyReferatu
         w={w}
         sala={prog.ix.sale.get(w.sala)!}
@@ -57,6 +60,7 @@ const opis = `${n.typ[w.typ]}: ${w.tytul} – ${w.autorzy.map(imieNazwisko).join
         numerBloku={numerBloku}
         poziom={2}
       />
+      </div>
     </div>
   </div>
   <script src="../../../scripts/gwiazdki.ts"></script>

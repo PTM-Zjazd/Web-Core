@@ -1,6 +1,8 @@
 /**
  * Panel z dołu: <a href="#id" data-arkusz> otwiera <dialog data-arkusz-okno> z kopią ukrytej sekcji
  * o tym id. Sekcja niesie tytuł i opis w data-tytul / data-meta, a treść w [data-tresc].
+ * <a href="…/wystapienia/w001/" data-arkusz-adres> pobiera tę stronę (ten sam serwis, bez danych
+ * z zewnątrz) i pokazuje jej sekcję [data-arkusz-zrodlo]; przy błędzie sieci link działa zwyczajnie.
  * Kopia nie ma atrybutów id (żeby się nie powtarzały). Po otwarciu wysyła zdarzenie „arkusz:otwarty”
  * (np. przyciski „Mój plan” odświeżają wtedy swój stan).
  */
@@ -16,8 +18,8 @@ if (okno) {
   const belka = dialog.querySelector<HTMLElement>('[data-arkusz-belka]')!;
   let powrot: HTMLElement | null = null;
 
-  const otworz = (id: string, zrodlo: HTMLElement | null) => {
-    const sekcja = document.getElementById(id);
+  const otworz = (id: string, zrodlo: HTMLElement | null, z?: HTMLElement | null) => {
+    const sekcja = z ?? document.getElementById(id);
     const wnetrze = sekcja?.querySelector<HTMLElement>('[data-tresc]');
     if (!sekcja || !wnetrze) return false;
     tytul.textContent = sekcja.dataset.tytul ?? '';
@@ -47,8 +49,37 @@ if (okno) {
     powrot = null;
   });
 
+  /** Panel z treścią innej strony tego serwisu (np. referatu na liście prelegentów). */
+  const pobrane = new Map<string, HTMLElement | null>();
+  const otworzAdres = async (link: HTMLAnchorElement) => {
+    const adres = new URL(link.href, location.href);
+    if (adres.origin !== location.origin) return false;
+    let sekcja = pobrane.get(adres.pathname);
+    if (sekcja === undefined) {
+      try {
+        const odp = await fetch(adres.pathname, { credentials: 'same-origin' });
+        if (!odp.ok) return false;
+        const strona = new DOMParser().parseFromString(await odp.text(), 'text/html');
+        sekcja = strona.querySelector<HTMLElement>('[data-arkusz-zrodlo]');
+      } catch {
+        sekcja = null;
+      }
+      pobrane.set(adres.pathname, sekcja);
+    }
+    if (!sekcja) return false;
+    return otworz(adres.pathname, link, document.importNode(sekcja, true) as HTMLElement);
+  };
+
   document.addEventListener('click', (e) => {
     const cel = e.target as Element | null;
+    const zdalny = cel?.closest<HTMLAnchorElement>('a[data-arkusz-adres]');
+    if (zdalny && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+      e.preventDefault();
+      void otworzAdres(zdalny).then((ok) => {
+        if (!ok) location.href = zdalny.href;
+      });
+      return;
+    }
     const link = cel?.closest<HTMLAnchorElement>('a[data-arkusz]');
     if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
       const id = link.dataset.arkusz || link.hash.slice(1);

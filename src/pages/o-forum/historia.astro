@@ -1,5 +1,8 @@
 ---
-/** Poprzednie Fora: numer, miasto i rok, link do strony (z CMS; puste – „do uzupełnienia”). */
+/**
+ * Poprzednie Fora (Web-Tresci/poprzednie-fora): „10. Forum · Białystok”, pod spodem daty i gospodarz
+ * (tylko potwierdzony), po prawej link do strony Forum, jeśli jest. Bez linku – pusta kolumna.
+ */
 import Baza from '../../layouts/Baza.astro';
 import NaglowekStrony from '../../components/NaglowekStrony.astro';
 import '../../styles/o-forum.css';
@@ -11,17 +14,17 @@ const fora = await poprzednieFora();
 ---
 
 <Baza tytul={napisy.strony['o-forum/historia']} strona="o-forum/historia">
+  <NaglowekStrony strona="o-forum/historia" wstep={napisy.wstepy['o-forum/historia']} />
   <div class="kontener strona">
-    <NaglowekStrony strona="o-forum/historia" wstep={napisy.wstepy['o-forum/historia']} />
     <ul class="wiersze linie fora">
       {
         fora.map((f) => (
           <li>
             <span>
-              <b>{`${f.numer}. ${napisy.oForum.forum}`}</b>
-              <span>{f.miasto || f.rok ? [f.miasto, f.rok].filter(Boolean).join(', ') : napisy.oForum.miastoIRok}</span>
+              <b>{[`${f.numer}. ${napisy.oForum.forum}`, f.miasto].filter(Boolean).join(' · ')}</b>
+              {(f.daty || f.gospodarz) && <span>{[f.daty, f.gospodarz].filter(Boolean).join(' · ')}</span>}
             </span>
-            <span>{f.link ? <a href={f.link}>{napisy.oForum.stronaForum}</a> : napisy.ogolne.doUzupelnienia}</span>
+            <span>{f.link && <a href={f.link}>{napisy.oForum.stronaForum}</a>}</span>
           </li>
         ))
       }

@@ -1,4 +1,5 @@
-/* Rejestracja: pole konta, kroki, terminy, tabela opłat. Komputer: dwie kolumny. */
+/* Rejestracja (wariant D): panel konta, zgłoszenie sesji, kroki, terminy, tabela opłat z wyróżnioną
+   kolumną, blankiet przelewu, schodki zwrotu. Komputer: dwie kolumny. Kolor wyróżnienia – kolor działu. */
 .rejestracja {
   display: flex;
   flex-direction: column;
@@ -14,8 +15,24 @@
   max-width: var(--szerokosc-tekstu);
 }
 
-.rejestracja__tresc h2:not(.etykieta) {
-  margin-bottom: 8px;
+.rejestracja__lewa {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.rejestracja__tresc > section,
+.rejestracja__lewa > section,
+.rejestracja__oplaty > section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rejestracja__oplaty {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
 .rejestracja__tresc .etykieta {
@@ -121,14 +138,16 @@
 .oplaty {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: oldstyle-nums proportional-nums;
 }
 
 .oplaty thead th {
-  padding: 6px 0 6px 8px;
-  border-bottom: 2px solid var(--tekst);
-  font: italic 400 14px/1.3 var(--szeryf);
+  padding: 8px;
+  border-bottom: 1px solid var(--linia);
+  font: italic 400 14px/1.2 var(--szeryf);
   color: var(--pomocniczy);
   text-align: right;
+  vertical-align: bottom;
   white-space: nowrap;
 }
 
@@ -137,33 +156,170 @@
   text-align: left;
 }
 
+.oplaty thead th.on {
+  background: var(--dz-mocny);
+  color: var(--dz-mocny-tekst);
+}
+
+.oplaty thead th em {
+  display: block;
+  margin-bottom: 2px;
+  font: 700 11.5px/1.2 var(--bezszeryf);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .oplaty td,
 .oplaty tbody th {
-  padding: 10px 0 10px 8px;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--linia);
 }
 
 .oplaty tbody th {
   padding-left: 0;
-  font: 400 15px/1.35 var(--bezszeryf);
+  font: 600 16px/1.25 var(--szeryf);
   text-align: left;
 }
 
 .oplaty td {
-  font: 400 16px/1.3 var(--szeryf);
-  font-variant-numeric: oldstyle-nums tabular-nums;
+  font: 400 17px var(--szeryf);
   color: var(--pomocniczy);
   text-align: right;
   white-space: nowrap;
 }
 
-.oplaty .biezaca {
+.oplaty td.on {
+  background: var(--tlo-1);
   color: var(--tekst);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.oplaty thead th.biezaca {
-  font-style: normal;
+.oplaty__opis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  font-size: 15px;
+}
+
+.oplaty__uwagi {
+  font: italic 400 15px/1.4 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+/* Blankiet przelewu (wzór) */
+.blankiet {
+  margin-bottom: 8px;
+  padding: 12px 12px 14px;
+  border: 1px solid var(--tekst);
+  background: var(--tlo-1);
+}
+
+.blankiet__gora {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--tekst);
+}
+
+.blankiet__gora b {
+  font: 600 17px var(--szeryf);
+}
+
+.blankiet__gora span {
+  font: italic 400 13px var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+.blankiet__pola {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.blankiet__pole {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+
+.blankiet__pole--pol {
+  grid-column: auto;
+}
+
+.blankiet__pole dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pomocniczy);
+}
+
+.blankiet__pole dd:not(.blankiet__podpowiedz) {
+  margin-top: 3px;
+  padding: 7px 9px;
+  border: 1px solid var(--linia);
+  background: var(--tlo);
+  font: 500 14.5px/1.35 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.blankiet__podpowiedz {
+  margin-top: 3px;
+  font: italic 400 13.5px var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+/* Schodki zwrotu: wysokość słupka = część opłaty */
+.schodki {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 8px;
+  height: 130px;
+  margin-top: 4px;
+  border-bottom: 2px solid var(--tekst);
+}
+
+.schodki > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.schodki b {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 16px/1.2 var(--szeryf);
+}
+
+.schodki i {
+  display: block;
+  height: var(--wys);
+  border: 1px solid var(--linia);
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--dz-jasny) 45%, var(--tlo));
+}
+
+.schodki .zero i {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--linia) 5px 6px);
+}
+
+.schodki .on i {
+  border-color: var(--dz-mocny);
+  background: var(--dz-mocny);
+}
+
+.schodki__podpisy {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+  font: italic 400 14px/1.3 var(--szeryf);
+  color: var(--pomocniczy);
 }
 
 .dane--szerokie {
@@ -173,13 +329,24 @@
 @media (min-width: 900px) {
   .rejestracja {
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: 360px minmax(0, 1fr);
     align-items: start;
     gap: 48px;
   }
 
-  .konto {
+  .rejestracja__lewa {
     position: sticky;
     top: calc(var(--wysokosc-naglowka) + 24px);
+  }
+
+  .rejestracja__tresc {
+    max-width: none;
+  }
+
+  .rejestracja__oplaty {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
   }
 }

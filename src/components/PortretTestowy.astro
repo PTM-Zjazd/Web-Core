@@ -1,0 +1,84 @@
+---
+/**
+ * Rysowany portret testowy (funkcja face() z makiety): SVG wyliczany deterministycznie z nazwiska.
+ * To nie są zdjęcia prawdziwych osób – używamy go tylko przy danych testowych (PORTRETY_TESTOWE).
+ *
+ * Nazwisko służy wyłącznie jako ziarno skrótu FNV-1a; do SVG trafiają tylko kolory ze stałych list
+ * i stałe kształty – żaden tekst z danych.
+ */
+interface Props {
+  /** Pełne imię i nazwisko – ziarno rysunku. */
+  nazwa: string;
+}
+
+const TLA = ['#DCE4EE', '#E2EFEC', '#ECE4D6', '#E4E2EE', '#EFE3DF', '#D8E6E9'];
+const SKORA = ['#F3D2BA', '#E7B796', '#D29C78', '#B57B57', '#8E5A3C', '#6B4129'];
+const WLOSY = ['#2A211B', '#46301F', '#7A4E2C', '#B88A55', '#8C8C8C', '#151515', '#9C3E26', '#D8C9A8'];
+const UBRANIE = ['#1E3557', '#0A6B66', '#5A2637', '#36465C', '#7A2230', '#2B5A4B', '#4C5D7A'];
+const LOKI: [number, number][] = [[37, 34], [43, 27], [50, 24.5], [57, 27], [63, 34], [39, 41], [61, 41], [46, 29], [54, 29]];
+
+let h = 2166136261;
+for (const c of Astro.props.nazwa) {
+  h ^= c.charCodeAt(0);
+  h = Math.imul(h, 16777619) >>> 0;
+}
+const r = (k: number) => {
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  return h % k;
+};
+const wybierz = (lista: string[]) => lista[r(lista.length)]!;
+const tlo = wybierz(TLA);
+const skora = wybierz(SKORA);
+const wlosy = wybierz(WLOSY);
+const ubranie = wybierz(UBRANIE);
+const fryzura = r(7);
+const okulary = r(4) === 0;
+const broda = r(6) === 0;
+---
+
+<svg class="portret-testowy" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <rect width="100" height="100" fill={tlo}></rect>
+  {fryzura === 1 && <path d="M31 46C29 23 71 23 69 46L72 78Q50 84 28 78Z" fill={wlosy}></path>}
+  {fryzura === 5 && <path d="M32 48C30 26 70 26 68 48L70 62Q50 68 30 62Z" fill={wlosy}></path>}
+  <path d="M12 101C13 82 29 73.5 50 73.5S87 82 88 101Z" fill={ubranie}></path>
+  <path d="M42.5 58h15v17.5Q50 80 42.5 75.5Z" fill={skora}></path>
+  <path d="M42.5 66Q50 71 57.5 66v3Q50 74 42.5 69Z" fill="#000" opacity=".10"></path>
+  <ellipse cx="50" cy="45" rx="15.5" ry="18.5" fill={skora}></ellipse>
+  <ellipse cx="34.8" cy="47" rx="2.6" ry="4" fill={skora}></ellipse>
+  <ellipse cx="65.2" cy="47" rx="2.6" ry="4" fill={skora}></ellipse>
+  {broda && <path d="M35.5 50Q37 64.5 50 64.5T64.5 50Q61 58 50 58.5T35.5 50Z" fill={wlosy}></path>}
+  {fryzura === 0 && <path d="M34.5 43C33 25 45 20.5 51 21C62 21 67.5 28 65.5 43C63 35 59 31.5 51 31.5C43 31.5 37.5 35 34.5 43Z" fill={wlosy}></path>}
+  {fryzura === 1 && <path d="M34 46C32 24 46 20 51 20.5C63 21 68 29 66 46C64 34 57 29 46 31C40 33 36 38 34 46Z" fill={wlosy}></path>}
+  {
+    fryzura === 2 && (
+      <>
+        <circle cx="50" cy="19" r="7.5" fill={wlosy}></circle>
+        <path d="M35 41C34 26 44 22.5 50 22.5C58 22.5 66 27 65 41C62 34 57 31 50 31C43 31 38 34 35 41Z" fill={wlosy}></path>
+      </>
+    )
+  }
+  {fryzura === 3 && <path d="M35 47C34 40 35 36 37 34L38.5 46ZM65 47C66 40 65 36 63 34L61.5 46Z" fill={wlosy}></path>}
+  {
+    fryzura === 4 && (
+      <g fill={wlosy}>
+        {LOKI.map(([x, y]) => (
+          <circle cx={x} cy={y} r="6.2"></circle>
+        ))}
+      </g>
+    )
+  }
+  {fryzura === 5 && <path d="M34 44C33 26 44 21.5 51 21.5C61 21.5 67 27 66 44C65 36 61 32 56 31C52 35 43 36 34 44Z" fill={wlosy}></path>}
+  {fryzura === 6 && <path d="M35 42C35 28 43 23 50 23C57 23 65 28 65 42C62 36 57 33.5 50 33.5C43 33.5 38 36 35 42Z" fill={wlosy}></path>}
+  <path d="M43 76L50 84.5L57 76" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"></path>
+  {
+    okulary && (
+      <g fill="none" stroke="#1d2533" stroke-width="1.5">
+        <rect x="38" y="42" width="10" height="7" rx="1.5"></rect>
+        <rect x="52" y="42" width="10" height="7" rx="1.5"></rect>
+        <path d="M48 45h4"></path>
+      </g>
+    )
+  }
+</svg>

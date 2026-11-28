@@ -17,8 +17,7 @@
   flex-direction: column;
 }
 
-.osoba .zaslepka {
-  aspect-ratio: 4 / 5;
+.osoba .portret {
   margin-bottom: 6px;
 }
 

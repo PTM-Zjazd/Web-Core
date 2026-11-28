@@ -1,23 +1,61 @@
 ---
 /**
  * Strona główna: pierwszy ekran (Motława wyłaniająca się z granatu, gwiazdozbiór Kasjopei, najbliższy
- * termin), O wydarzeniu z osią czasu „Ważne daty”, zaproszeni prelegenci, patroni i sponsorzy.
- * Bez przycisków na pierwszym ekranie, bez licznika dni i bez sekcji „Kontakt” (adres jest w stopce).
+ * termin), O wydarzeniu (Web-Tresci/strony/o-wydarzeniu.md) z osią czasu „Ważne daty”, granatowy pas
+ * „Zaproszeni prelegenci” i „Laureaci nagród” (karty 3 w rzędzie; dotknięcie otwiera panel z wykładem,
+ * bez JavaScriptu link prowadzi na stronę wykładów), patroni i sponsorzy. Bez przycisków na pierwszym
+ * ekranie i bez sekcji „Kontakt” (adres jest w stopce).
  */
+import { render } from 'astro:content';
 import Baza from '../layouts/Baza.astro';
+import Arkusz from '../components/Arkusz.astro';
 import OsCzasu from '../components/OsCzasu.astro';
+import Portret from '../components/Portret.astro';
 import ZnakPartnera from '../components/ZnakPartnera.astro';
 import Zdjecie from '../components/Zdjecie.astro';
+import Abstrakt from '../components/program/Abstrakt.astro';
 import '../styles/glowna.css';
 import { sciezka, t } from '../i18n';
-import { najblizszy, partnerzy, prelegenci, terminy } from '../data/tresci';
+import { dzienTygodnia, zakresGodzin } from '../lib/czas';
+import { bezSierot } from '../lib/tekst';
+import { laureaciOgloszeni, najblizszy, partnerzy, stronaTresci, terminy } from '../data/tresci';
+import { goscie, type Gosc } from '../data/goscie';
+import { publikacja } from '../data/zrodlo';
 import { adresZdjecia, pliki } from '../zdjecia';
 
 const napisy = t();
 const g = napisy.glowna;
 const lista = await terminy();
 const nast = najblizszy(lista);
-const plenarni = (await prelegenci()).slice(0, 4);
+const oWydarzeniu = await stronaTresci('o-wydarzeniu');
+const { Content: Opis } = await render(oWydarzeniu);
+const p = await publikacja();
+const sala = (id: string) => p.sale.find((s) => s.id === id)?.nazwa ?? '';
+const ogloszeni = await laureaciOgloszeni();
+
+interface Karta {
+  x: Gosc;
+  rodzaj: 'plenarny' | 'laureat';
+  id: string;
+  nazwa: string;
+  href: string;
+  kiedy: string | null;
+  gdzie: string | null;
+}
+
+/** Karta osoby i ukryta sekcja panelu z wykładem. */
+const karta = (x: Gosc, rodzaj: Karta['rodzaj']): Karta => ({
+  x,
+  rodzaj,
+  id: `osoba-${x.wpis.id}`,
+  nazwa: `${x.imie} ${x.nazwisko}`,
+  href: rodzaj === 'plenarny' ? `${sciezka('program/plenarne')}${x.w ? `#${x.w.id}` : ''}` : sciezka('program/nagrody'),
+  kiedy: x.w ? `${dzienTygodnia(x.w.dzien)}, ${zakresGodzin(x.w.od, x.w.do)}` : null,
+  gdzie: x.w ? sala(x.w.sala) : null,
+});
+const plenarni = (await goscie('plenarny')).map((x) => karta(x, 'plenarny'));
+const laureaci = ogloszeni ? (await goscie('laureat')).map((x) => karta(x, 'laureat')) : [];
+const karty = [...plenarni, ...laureaci];
 const { patroni, sponsorzy } = await partnerzy();
 const zdjeciePionowe = adresZdjecia('hero-tall');
 const zdjeciePoziome = adresZdjecia('hero');
@@ -70,37 +108,103 @@ const opisNast = nast ? `${nast.etykietaBezRoku} – ${nast.opis.charAt(0).toLoc
 
   <div class="kontener strona glowna">
     <section class="glowna__sekcja" aria-labelledby="o-wydarzeniu">
-      <h2 id="o-wydarzeniu">{g.oWydarzeniu}</h2>
-      {g.oWydarzeniuTekst.map((akapit) => <p>{akapit}</p>)}
+      <h2 id="o-wydarzeniu">{oWydarzeniu.data.tytul}</h2>
+      <div class="tresc">
+        <Opis />
+      </div>
       <h3 class="etykieta glowna__daty">{g.wazneDaty}</h3>
       <OsCzasu terminy={lista} etykieta={g.wazneDaty} />
     </section>
+  </div>
 
-    <section class="glowna__sekcja szeroko" aria-labelledby="prelegenci">
+  <section class="pas-granatowy na-granacie" aria-labelledby="prelegenci">
+    <div class="kontener glowna__sekcja">
       <h2 id="prelegenci">{g.prelegenci}</h2>
       {
         plenarni.length > 0 ? (
-          <ul class="prelegenci linie">
-            {plenarni.map((pr) => (
-              <li class="prelegent">
-                <span class="zdjecie zaslepka zaslepka--osoba prelegent__zdjecie">
-                  <span aria-hidden="true">{napisy.zdjecia.zaslepka}</span>
-                </span>
-                <span class="prelegent__tekst">
-                  <strong>{`${pr.data.imie} ${pr.data.nazwisko}`}</strong>
-                  <small>{pr.data.afiliacja}</small>
-                  {pr.data.tytulWykladu && <em>{pr.data.tytulWykladu}</em>}
-                </span>
+          <ul class="karty-osob">
+            {plenarni.map((k) => (
+              <li>
+                <a href={k.href} data-arkusz={k.id}>
+                  <Portret nazwa={k.nazwa} zdjecie={k.x.zdjecie} class="portret--kwadrat" />
+                  <b>{bezSierot(k.nazwa)}</b>
+                  <small>{bezSierot(k.x.afiliacja)}</small>
+                </a>
               </li>
             ))}
           </ul>
         ) : (
-          <p class="pomocniczy">{napisy.prelegenci.brak}</p>
+          <p>{napisy.prelegenci.brak}</p>
         )
       }
-      <p><a class="link-mocny" href={sciezka('program/plenarne')}>{g.wszystkiePlenarne}</a></p>
-    </section>
+      {
+        laureaci.length > 0 && (
+          <>
+            <h3 class="etykieta karty-osob__naglowek">{g.laureaci}</h3>
+            <ul class="karty-osob">
+              {laureaci.map((k) => (
+                <li>
+                  <a href={k.href} data-arkusz={k.id}>
+                    <Portret nazwa={k.nazwa} zdjecie={k.x.zdjecie} class="portret--kwadrat" />
+                    <b>{bezSierot(k.nazwa)}</b>
+                    <small>{bezSierot(k.x.afiliacja)}</small>
+                    {k.x.nagrodaKrotka && <span class="karty-osob__nagroda">{k.x.nagrodaKrotka}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+  </section>
 
+  <div hidden>
+    {
+      karty.map((k) => (
+        <section id={k.id} data-tytul={k.nazwa} data-meta={k.x.afiliacja}>
+          <div data-tresc>
+            <div class="arkusz-osoba__tresc">
+            <div class="arkusz-osoba">
+              <Portret nazwa={k.nazwa} zdjecie={k.x.zdjecie} class="portret--osoba" />
+              <p class="arkusz-osoba__rodzaj">{k.rodzaj === 'plenarny' ? g.wykladPlenarny : g.wykladLaureata}</p>
+            </div>
+            {k.x.tytul && <h3 class="arkusz-osoba__temat">{k.x.tytul}</h3>}
+            <dl class="dane">
+              {k.kiedy && (
+                <>
+                  <dt>{napisy.program.kiedy}</dt>
+                  <dd>{k.kiedy}</dd>
+                </>
+              )}
+              {k.gdzie && (
+                <>
+                  <dt>{napisy.program.gdzie}</dt>
+                  <dd>{k.gdzie}</dd>
+                </>
+              )}
+              {k.rodzaj === 'laureat' && k.x.nagroda && (
+                <>
+                  <dt>{g.nagroda}</dt>
+                  <dd>{k.x.nagroda}</dd>
+                </>
+              )}
+            </dl>
+            {k.x.w?.abstrakt ? <Abstrakt tekst={k.x.w.abstrakt} /> : <p>{g.streszczenie}</p>}
+            <p>
+              <a class="link-mocny" href={k.href}>
+                {k.rodzaj === 'plenarny' ? g.wszystkiePlenarne : g.nagrodyILaureaci}
+              </a>
+            </p>
+            {p.testowe && <p class="probne">{g.probneOsoby}</p>}
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="kontener strona glowna">
     <section class="glowna__sekcja szeroko" aria-labelledby="patroni">
       <h2 id="patroni">{g.patroniISponsorzy}</h2>
       {
@@ -141,4 +245,5 @@ const opisNast = nast ? `${nast.etykietaBezRoku} – ${nast.opis.charAt(0).toLoc
       }
     </section>
   </div>
+  <Arkusz slot="po-stopce" />
 </Baza>

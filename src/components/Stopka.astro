@@ -7,13 +7,30 @@ import { partnerzy } from '../data/tresci';
 import { zdjeciaWlaczone } from '../zdjecia';
 
 const napisy = t();
-const { organizatorzy } = await partnerzy();
+// W stopce tylko organizatorzy z adresem strony (PTM i UG), jako linki w nowej karcie.
+const organizatorzy = (await partnerzy()).organizatorzy.filter((o) => o.rola === 'Organizator');
 ---
 
 <footer class="stopka na-granacie">
   <div class="kontener stopka__wnetrze">
     <p class="stopka__etykieta">{napisy.stopka.organizatorzy}</p>
-    <p>{organizatorzy.map((o) => o.nazwa).join(' · ')}</p>
+    <p>
+      {
+        organizatorzy.map((o, i) => (
+          <>
+            {i > 0 && ' · '}
+            {o.link ? (
+              <a class="bez-lamania" href={o.link} target="_blank" rel="noopener">
+                {o.nazwa}
+                <span class="sr-only">{` ${napisy.ogolne.nowaKarta}`}</span>
+              </a>
+            ) : (
+              o.nazwa
+            )}
+          </>
+        ))
+      }
+    </p>
     <p>
       {`${napisy.stopka.kontakt}: `}
       {EMAIL_KONTAKTOWY ? <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : napisy.stopka.emailWkrotce}

@@ -62,3 +62,17 @@ export const EMAIL_KONTAKTOWY = '';
 
 /** Ziarno generatora danych testowych (scripts/dane-testowe). Ta sama liczba daje te same dane. */
 export const ZIARNO_DANYCH_TESTOWYCH = 2027;
+
+/**
+ * Awatary (rysowane portrety testowe albo zdjęcia) na listach uczestników i prelegentów z sesji.
+ * Decyzja o zdjęciach na tych listach jest otwarta – false wyłącza awatary w obu listach.
+ * Uczestnicy nie wgrywają zdjęć; prawdziwe zdjęcia przewidujemy tylko dla prelegentów plenarnych,
+ * laureatów i komitetów (CMS).
+ */
+export const awataryNaListach: boolean = true;
+
+/**
+ * Portrety testowe: rysowane SVG (komponent PortretTestowy) zamiast zdjęć osób bez pola `zdjecie`.
+ * Tylko przy danych testowych – przy prawdziwych danych osoba bez zdjęcia dostaje zaślepkę.
+ */
+export const PORTRETY_TESTOWE: boolean = API_URL === '';
