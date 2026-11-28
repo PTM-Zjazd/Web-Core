@@ -67,7 +67,15 @@ if (okno) {
       pobrane.set(adres.pathname, sekcja);
     }
     if (!sekcja) return false;
-    return otworz(adres.pathname, link, document.importNode(sekcja, true) as HTMLElement);
+    const kopia = document.importNode(sekcja, true) as HTMLElement;
+    // Tytuł panelu to h2 – nagłówki h2 pobranej strony schodzą o poziom niżej (węzły przenoszone, bez HTML).
+    kopia.querySelectorAll('h2').forEach((h2) => {
+      const h3 = document.createElement('h3');
+      if (h2.className) h3.className = h2.className;
+      h3.append(...h2.childNodes);
+      h2.replaceWith(h3);
+    });
+    return otworz(adres.pathname, link, kopia);
   };
 
   document.addEventListener('click', (e) => {
