@@ -89,9 +89,10 @@ if (konto) {
   async function wyslijKod(): Promise<void> {
     const { api } = await import('../lib/api');
     // Minimalny czas od wczytania formularza (boty wysyłają od razu); człowiek zwykle go nie zauważy.
+    // setTimeout obcina ułamek milisekundy, a backend odrzuca po cichu czas_ms < 3000 – stąd zapas.
     const brakuje = MIN_CZAS_MS - (performance.now() - wczytano);
-    if (brakuje > 0) await new Promise((r) => setTimeout(r, brakuje));
-    await api('kod_wyslij', { email: adres, pulapka: pulapka.value, czas_ms: Math.round(performance.now() - wczytano) });
+    if (brakuje > 0) await new Promise((r) => setTimeout(r, Math.ceil(brakuje) + 50));
+    await api('kod_wyslij', { email: adres, pulapka: pulapka.value, czas_ms: Math.ceil(performance.now() - wczytano) });
   }
 
   const pokazKod = () => {
