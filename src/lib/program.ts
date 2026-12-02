@@ -85,10 +85,10 @@ export const kluczBloku = (b: Pick<Blok, 'dzien' | 'od'>) => `${b.dzien}-${hhmm(
 export const wstaw = (wzor: string, wartosci: Record<string, string | number>) =>
   wzor.replace(/\{(\w+)\}/g, (_, k: string) => String(wartosci[k] ?? ''));
 
-/** „Sala 1”…„Sala 4” → „Sale 1–4”; inne nazwy – po przecinku. */
+/** „Sala 1”…„Sala 4” → „Sale 1–4” (po angielsku „Rooms 1–4”); inne nazwy – po przecinku. */
 function zakresSal(sale: string[], slowo: string): string {
   const rozne = [...new Set(sale)];
-  const numery = rozne.map((s) => Number(/^Sala (\d+)$/.exec(s)?.[1] ?? NaN)).sort((a, b) => a - b);
+  const numery = rozne.map((s) => Number(/^\D+\s(\d+)$/.exec(s)?.[1] ?? NaN)).sort((a, b) => a - b);
   if (rozne.length > 1 && numery.every((n, i) => Number.isInteger(n) && (i === 0 || n === (numery[i - 1] ?? 0) + 1))) {
     return `${slowo} ${numery[0]}–${numery.at(-1)}`;
   }

@@ -4,8 +4,9 @@
  * zdjęciem pierwszego ekranu i banerem działu (one zaczynają się pod paskiem).
  *
  * Od lewej: białe znaki UG, potem PTM (linki do ug.edu.pl i ptm.org.pl; kolejność z księgi znaku UG),
- * kreska, „11. FMP / Gdańsk 2027” (strona główna); menu działów; „Panel uczestnika”; EN (na razie
- * komunikat „wkrótce”); przełącznik trybu ciemnego. Aktywny dział – kreska w jego jasnym kolorze.
+ * kreska, „11. FMP / Gdańsk 2027” (strona główna); menu działów; „Panel uczestnika”; EN/PL – ta sama
+ * strona w drugim języku (strony spoza menu, np. 404 – strona główna); przełącznik trybu ciemnego.
+ * Aktywny dział – kreska w jego jasnym kolorze.
  *
  * Na telefonie (< 900 px) menu i „Panel uczestnika” są w panelu z prawej (hamburger). Bez JavaScriptu
  * panel otwiera się przez :target (#menu), z JavaScriptem (src/scripts/naglowek.ts) – z zasłoną,
@@ -15,7 +16,7 @@ import { Image } from 'astro:assets';
 import Ikona from './Ikona.astro';
 import ugBiale from '../assets/loga/ug-biale.png';
 import ptmBiale from '../assets/loga/ptm-biale.png';
-import { sciezka, t } from '../i18n';
+import { jezykStrony, sciezka, stronaWJezyku, t, type Jezyk } from '../i18n';
 import type { KluczDzialu, KluczStrony } from '../i18n/pl';
 import { dzialStrony, dzialy } from '../nawigacja';
 
@@ -24,12 +25,15 @@ interface Props {
 }
 
 const { strona } = Astro.props;
-const napisy = t();
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const drugi: Jezyk = jezyk === 'pl' ? 'en' : 'pl';
+const adresDrugiej = strona === null ? sciezka('', drugi) : stronaWJezyku(Astro.url.pathname, drugi);
 const biezacy = dzialStrony(strona);
 const obecny = (k: KluczDzialu) => (biezacy === k && (k !== '' || strona === '') ? 'page' : undefined);
 const kolor = (k: KluczDzialu) => (k === '' ? 'glowna' : k);
 // „Panel uczestnika” prowadzi do logowania kodem (bez prawdziwego logowania nie wiemy, kto jest zalogowany).
-const adresPanelu = sciezka('panel/logowanie');
+const adresPanelu = sciezka('panel/logowanie', jezyk);
 const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
 ---
 
@@ -42,7 +46,7 @@ const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
       <Image src={ptmBiale} alt={napisy.pasek.ptm} height={28} densities={[1, 2]} loading="eager" />
     </a>
     <span class="pasek__kreska" aria-hidden="true"></span>
-    <a class="pasek__logo" href={sciezka('')} aria-label={napisy.pasek.stronaGlowna}>
+    <a class="pasek__logo" href={sciezka('', jezyk)} aria-label={napisy.pasek.stronaGlowna}>
       <b>{napisy.meta.nazwaKrotka}</b>
       <span>{napisy.meta.miastoRok}</span>
     </a>
@@ -53,7 +57,7 @@ const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
             .filter((k) => k !== '')
             .map((k) => (
               <li>
-                <a href={sciezka(k)} aria-current={obecny(k)} data-kolor={kolor(k)}>
+                <a href={sciezka(k, jezyk)} aria-current={obecny(k)} data-kolor={kolor(k)}>
                   {napisy.menu[k].nazwa}
                 </a>
               </li>
@@ -62,15 +66,24 @@ const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
       </ul>
     </nav>
     <a class="pasek__panel" href={adresPanelu} aria-current={wPanelu ? 'page' : undefined}>{napisy.pasek.panelUczestnika}</a>
-    <a class="pasek__en" href={sciezka('en')} hreflang="en" lang="en" aria-label={napisy.ogolne.wersjaAngielska} data-komunikat={napisy.ogolne.enWkrotce}>
-      <svg class="pasek__flaga" width="20" height="12" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
-        <rect width="60" height="36" fill="#012169"></rect>
-        <path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="7"></path>
-        <path d="M0 0L60 36M60 0L0 36" stroke="#C8102E" stroke-width="2.5"></path>
-        <path d="M30 0V36M0 18H60" stroke="#fff" stroke-width="11"></path>
-        <path d="M30 0V36M0 18H60" stroke="#C8102E" stroke-width="6"></path>
-      </svg>
-      <span aria-hidden="true">EN</span>
+    <a class="pasek__en" href={adresDrugiej} hreflang={drugi} lang={drugi} aria-label={napisy.ogolne.drugiJezyk}>
+      {
+        drugi === 'en' ? (
+          <svg class="pasek__flaga" width="20" height="12" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
+            <rect width="60" height="36" fill="#012169" />
+            <path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="7" />
+            <path d="M0 0L60 36M60 0L0 36" stroke="#C8102E" stroke-width="2.5" />
+            <path d="M30 0V36M0 18H60" stroke="#fff" stroke-width="11" />
+            <path d="M30 0V36M0 18H60" stroke="#C8102E" stroke-width="6" />
+          </svg>
+        ) : (
+          <svg class="pasek__flaga" width="20" height="12" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
+            <rect width="60" height="18" fill="#fff" />
+            <rect y="18" width="60" height="18" fill="#DC143C" />
+          </svg>
+        )
+      }
+      <span aria-hidden="true">{napisy.ogolne.drugiJezykSkrot}</span>
     </a>
     <button class="pasek__ikona pasek__tryb" type="button" aria-pressed="false" data-tryb>
       <span class="sr-only">{napisy.ogolne.trybCiemny}</span>
@@ -91,7 +104,7 @@ const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
 
 <nav class="menu-boczne" id="menu" aria-label={napisy.ogolne.menuGlowne} data-menu>
   <div class="menu-boczne__gora">
-    <a class="pasek__logo" href={sciezka('')}>
+    <a class="pasek__logo" href={sciezka('', jezyk)}>
       <b>{napisy.meta.nazwaKrotka}</b>
       <span>{napisy.meta.miastoRok}</span>
     </a>
@@ -104,7 +117,7 @@ const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
     {
       dzialy.map((k) => (
         <li>
-          <a href={sciezka(k)} aria-current={obecny(k)} data-kolor={kolor(k)}>
+          <a href={sciezka(k, jezyk)} aria-current={obecny(k)} data-kolor={kolor(k)}>
             {napisy.menu[k].nazwa}
           </a>
         </li>

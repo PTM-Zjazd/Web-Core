@@ -1,15 +1,6 @@
 ---
-/** Zaślepka wersji angielskiej (link EN w nagłówku). Pełna wersja – w kolejnym etapie. */
-import Baza from '../../layouts/Baza.astro';
-import { sciezka, t } from '../../i18n';
-
-const napisy = t();
+/** /en/ – lustro src/pages/index.astro (ten sam widok, język z adresu). */
+import Glowna from '../../widoki/Glowna.astro';
 ---
 
-<Baza tytul={napisy.en.tytul} strona={null}>
-  <div class="kontener strona" lang="en">
-    <h1>{napisy.en.tytul}</h1>
-    <p class="wstep">{napisy.en.tresc}</p>
-    <p lang="pl"><a href={sciezka('')}>{napisy.en.powrot}</a></p>
-  </div>
-</Baza>
+<Glowna />

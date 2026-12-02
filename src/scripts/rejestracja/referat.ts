@@ -5,16 +5,18 @@
  *   użytkownika), Zmień, Usuń. Plik nigdzie nie jest wysyłany;
  * - „Zapisz referat” sprawdza tytuł, sesję i kody MSC i wraca do panelu ze stanem referatu.
  */
-import { formularz as schemat, sprawdzPdf, stronyPdf, waliduj } from '../../lib/walidacja';
+import { formularz as schemat, jezykKomunikatow, sprawdzPdf, stronyPdf, waliduj } from '../../lib/walidacja';
 import { UCZESTNIK_PODGLADU as U } from '../../lib/podglad';
 import { pokazBledy, podepnijPodglad, przejdz, zapiszPodglad } from './wspolne';
 
 const form = document.querySelector<HTMLFormElement>('[data-referat]');
 
+const locale = document.documentElement.lang === 'en' ? 'en-GB' : 'pl-PL';
 const rozmiarTekst = (b: number) =>
-  b >= 1048576 ? `${(b / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+  b >= 1048576 ? `${(b / 1048576).toLocaleString(locale, { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
 
 if (form) {
+  jezykKomunikatow(document.documentElement.lang);
   const pole = form.querySelector<HTMLInputElement>('[data-pdf-pole]');
   const wybor = form.querySelector<HTMLElement>('[data-pdf-wybor]');
   const ok = form.querySelector<HTMLElement>('[data-pdf-ok]');

@@ -13,7 +13,7 @@ import Baza from '../../layouts/Baza.astro';
 import NaglowekStrony from '../../components/NaglowekStrony.astro';
 import '../../styles/dzial-rejestracja.css';
 import { POBYT_WOKOL_FORUM } from '../../config';
-import { jezykStrony, sciezka, t } from '../../i18n';
+import { jezykStrony, locale, sciezka, t } from '../../i18n';
 import { oplaty, terminWg, wazneDaty, zakresPobytu } from '../../lib/tresci';
 import { formularz as formularzSchematu } from '../../lib/walidacja';
 import Bok from './Bok.astro';
@@ -28,7 +28,7 @@ const zakres = zakresPobytu(kalendarz, jezyk, POBYT_WOKOL_FORUM);
 const kategorie = formularzSchematu('uczestnik').pola.find((x) => x.id === 'kategoria')?.opcje ?? [];
 const kwota = (i: number) => {
   const k = o.kategorie[i]?.nizsza;
-  return k === undefined ? r.kwotaXX : `${k.toLocaleString('pl-PL')} zł`;
+  return k === undefined ? r.kwotaXX : r.kwotaWzor.replace('{k}', k.toLocaleString(locale(jezyk)));
 };
 const gwiazdka = r.gwiazdka
   .replace('{abstrakty}', terminWg(kalendarz, 'abstrakty').etykieta)

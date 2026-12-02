@@ -1,9 +1,9 @@
 ---
 /** Pasek „Strona w budowie – dane testowe” nad nagłówkiem. Wyłącza go BANER_TESTOWY w src/config.ts. */
 import { BANER_TESTOWY } from '../config';
-import { t } from '../i18n';
+import { jezykStrony, t } from '../i18n';
 
-const napisy = t().baner;
+const napisy = t(jezykStrony(Astro)).baner;
 ---
 
 {

@@ -1,7 +1,7 @@
 /**
  * Wszystkie napisy interfejsu po polsku.
  *
- * Wersja angielska (en.ts) dostanie typ `Napisy`, więc TypeScript wymusi te same klucze.
+ * Wersja angielska (en.ts) ma typ `Napisy`, więc TypeScript wymusza te same klucze (napisy dowolne).
  * Dłuższe teksty redakcyjne (Pobyt, Dojazd, polityka prywatności…) są w CMS (Web-Tresci/strony).
  * Formy liczebników: [1, 2–4, 5+], np. ['referat', 'referaty', 'referatów'] (src/lib/odmiana.ts).
  * Słownictwo: „wykłady” (nigdy „obrady”), „prelegenci” (nigdy „wykładowcy”).
@@ -25,13 +25,14 @@ export const pl = {
     stronaGlowna: 'Strona główna',
     wymagaJs: 'Ta funkcja działa w przeglądarce z włączonym JavaScriptem.',
     trybCiemny: 'Tryb ciemny',
-    wersjaAngielska: 'English version',
+    /** Przełącznik języka w pasku: nazwa drugiej wersji w jej języku i skrót. */
+    drugiJezyk: 'English version',
+    drugiJezykSkrot: 'EN',
     zarejestrujSie: 'Zarejestruj się',
     zalogujSie: 'Zaloguj się',
     mojPanel: 'Mój panel',
     zalogowanyJako: 'Zalogowano jako',
     nowaKarta: '(otwiera się w nowej karcie)',
-    enWkrotce: 'Wersja angielska strony pojawi się wkrótce.',
     organizatorzyZnaki: 'Organizatorzy',
     szukaj: 'Szukaj',
     doUzupelnienia: 'do uzupełnienia',
@@ -130,6 +131,7 @@ export const pl = {
   },
   stopka: {
     organizuja: 'Organizują',
+    i: 'i',
     ptm: 'PTM',
     ug: 'Uniwersytet Gdański',
     emailZastepczy: '[ADRES E-MAIL]',
@@ -149,11 +151,6 @@ export const pl = {
     tytul: 'Nie znaleziono strony',
     tresc: 'Pod tym adresem nie ma strony.',
     powrot: 'Wróć na stronę główną',
-  },
-  en: {
-    tytul: 'English version',
-    tresc: 'The English version of the 11th Forum of Polish Mathematicians website will be available here.',
-    powrot: 'Polska wersja strony',
   },
   /** Dni Forum (0 = poniedziałek) i daty umowne. */
   dni: {
@@ -326,6 +323,7 @@ export const pl = {
     do: 'do',
     terazKolumna: 'teraz',
     kwotaXX: 'XX zł',
+    kwotaWzor: '{k} zł',
     daneDoPrzelewu: 'Dane do przelewu',
     rachunek: 'Rachunek',
     bank: 'Bank',
@@ -693,6 +691,8 @@ export const pl = {
   },
 } as const;
 
-export type Napisy = typeof pl;
+/** Ten sam kształt co `pl`, ale z dowolnymi napisami (pl ma typy dosłowne przez `as const`). */
+type Poszerz<T> = T extends string ? string : { [K in keyof T]: Poszerz<T[K]> };
+export type Napisy = Poszerz<typeof pl>;
 export type KluczStrony = keyof typeof pl.strony;
 export type KluczDzialu = keyof typeof pl.menu;

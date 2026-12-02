@@ -11,7 +11,7 @@ import Baza from '../layouts/Baza.astro';
 import NaglowekStrony from '../components/NaglowekStrony.astro';
 import Znak from '../components/program/Znak.astro';
 import '../styles/dzial-rejestracja.css';
-import { jezykStrony, sciezka, t } from '../i18n';
+import { jezykStrony, locale, sciezka, t } from '../i18n';
 import { dzisWarszawa, oplaty, terminWg, wazneDaty } from '../lib/tresci';
 
 const jezyk = jezykStrony(Astro);
@@ -33,7 +33,7 @@ const zdania = {
   trwa: r.otwartaDo.replace('{data}', koniec.etykieta),
   po: r.zamknieta.replace('{data}', koniec.etykieta),
 };
-const kwota = (k: number | undefined) => (k === undefined ? r.kwotaXX : `${k.toLocaleString('pl-PL')} zł`);
+const kwota = (k: number | undefined) => (k === undefined ? r.kwotaXX : r.kwotaWzor.replace('{k}', k.toLocaleString(locale(jezyk))));
 const kolumny = [
   { naglowek: `${r.do} ${nizsza.etykieta}`, pole: 'nizsza' as const },
   { naglowek: `${r.do} ${platnosc.etykieta}`, pole: 'wyzsza' as const },

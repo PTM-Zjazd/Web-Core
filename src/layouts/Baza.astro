@@ -17,7 +17,7 @@ import Stopka from '../components/Stopka.astro';
 import { API_TRYB, BASE, INDEKSOWANIE } from '../config';
 import { terminyDlaApi } from '../data/dane-builda';
 import { terminy as wazneDaty } from '../data/tresci';
-import { jezykStrony, t } from '../i18n';
+import { jezykStrony, stronaWJezyku, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
 import { kolorDzialu } from '../nawigacja';
 
@@ -48,6 +48,10 @@ const kanoniczny = przekierowanie
     ? null
     : new URL(Astro.url.pathname, Astro.site);
 const bezIndeksu = !INDEKSOWANIE || prywatna || Boolean(przekierowanie);
+// Wersje językowe tej samej strony (hreflang): każda strona z menu ma lustro pod /en/.
+const wersje = strona === null || prywatna || przekierowanie
+  ? []
+  : (['pl', 'en'] as const).map((j) => ({ j, href: new URL(stronaWJezyku(Astro.url.pathname, j), Astro.site).href }));
 const baza = BASE.endsWith('/') ? BASE : `${BASE}/`;
 
 const CSP = [
@@ -78,6 +82,8 @@ const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await w
     {przekierowanie && <meta http-equiv="refresh" content={`0; url=${przekierowanie}`} />}
     {bezIndeksu && <meta name="robots" content="noindex, nofollow" />}
     {kanoniczny && <link rel="canonical" href={kanoniczny} />}
+    {wersje.map((w) => <link rel="alternate" hreflang={w.j} href={w.href} />)}
+    {wersje[0] && <link rel="alternate" hreflang="x-default" href={wersje[0].href} />}
     <script is:inline src={`${baza}tryb.js`}></script>
   </head>
   <body data-dzial={kolorDzialu(strona)}>

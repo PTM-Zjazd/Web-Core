@@ -1,4 +1,5 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { BASE } from '../config';
 import { pl, type Napisy } from './pl';
 import { en } from './en';
 
@@ -27,6 +28,17 @@ export function jezykStrony(astro: { currentLocale?: string | undefined }): Jezy
  */
 export function sciezka(strona: string, jezyk: Jezyk = 'pl'): string {
   return getRelativeLocaleUrl(jezyk, strona);
+}
+
+/**
+ * Ta sama strona w innym języku (przełącznik w pasku, hreflang): adres z BASE, np.
+ * stronaWJezyku('/Web-Core/program/sesje/', 'en') → '/Web-Core/en/program/sesje/' i z powrotem.
+ */
+export function stronaWJezyku(adres: string, jezyk: Jezyk): string {
+  const baza = BASE.replace(/\/+$/, '');
+  const reszta = adres.startsWith(baza) ? adres.slice(baza.length) : adres;
+  const strona = reszta.replace(/^\/en(?=\/|$)/, '').replace(/^\/+|\/+$/g, '');
+  return sciezka(strona, jezyk);
 }
 
 /** Pole z wariantem angielskim w CMS (`pole_en`): po angielsku `_en`, a gdy puste – polskie, bez dopisku. */

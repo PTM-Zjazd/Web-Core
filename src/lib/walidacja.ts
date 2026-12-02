@@ -72,7 +72,7 @@ export function defPola(formularzId: IdFormularza, id: string): DefPola {
   return d;
 }
 
-export const K = {
+const K_PL = {
   wymagane: 'To pole jest wymagane.',
   zaDlugie: (n: number) => `Najwyżej ${n} znaków.`,
   email: 'Niepoprawny adres e-mail.',
@@ -103,6 +103,51 @@ export const K = {
   pdfStrony: (n: number) => `Plik ma więcej niż jedną stronę (stron: ${n}). Zmieść abstrakt na jednej stronie A4.`,
   pdfPusty: 'Plik jest pusty.',
 };
+
+type Komunikaty = typeof K_PL;
+
+/** Te same komunikaty po angielsku (formularze na /en/). */
+const K_EN: Komunikaty = {
+  wymagane: 'This field is required.',
+  zaDlugie: (n: number) => `At most ${n} characters.`,
+  email: 'Invalid e-mail address.',
+  opcja: 'Choose one of the options.',
+  zgoda: 'This statement is required.',
+  liczba: 'Enter a number.',
+  calkowita: 'Enter a whole number.',
+  min: (n: number) => `At least ${n}.`,
+  maks: (n: number) => `At most ${n}.`,
+  data: 'Enter the date as YYYY-MM-DD.',
+  nip: 'Invalid tax ID (10 digits with a correct checksum).',
+  msc: 'MSC 2020 codes, e.g. 35K57 (at least one full code).',
+  mscPelny: 'Enter at least one full MSC 2020 code, e.g. 35K57.',
+  mscDzial: 'An MSC 2020 section is two digits, e.g. 35.',
+  osobyMin: (n: number) => `Enter at least ${n} ${n === 1 ? 'person' : 'people'}.`,
+  osobyMaks: (n: number) => `At most ${n} ${n === 1 ? 'person' : 'people'}.`,
+  osobaDuplikat: 'This e-mail address is repeated.',
+  sesja: 'Choose a session from the list.',
+  nieznane: 'Unknown field.',
+  tylkoKomitet: 'Only the committee can change this field.',
+  lista: 'A list was expected.',
+  takNie: 'Yes or no was expected.',
+  tekst: 'Text was expected.',
+  dataZakres: (od: string, d: string) => `Choose a day from ${od} to ${d}.`,
+  wyjazdPrzedPrzyjazdem: 'Departure cannot be earlier than arrival.',
+  pdfTyp: 'This is not a PDF file.',
+  pdfRozmiar: (mb: number) => `The file is larger than ${mb} MB.`,
+  pdfStrony: (n: number) => `The file has more than one page (pages: ${n}). Fit the abstract on one A4 page.`,
+  pdfPusty: 'The file is empty.',
+};
+
+/**
+ * Komunikaty błędów w bieżącym języku. Domyślnie po polsku (jak Walidacja.js w backendzie);
+ * skrypt formularza na /en/ przełącza je raz, na starcie: jezykKomunikatow('en').
+ */
+export const K: Komunikaty = { ...K_PL };
+
+export function jezykKomunikatow(jezyk: string | undefined): void {
+  Object.assign(K, jezyk === 'en' ? K_EN : K_PL);
+}
 
 /* ------------------------------------------------ tekst (jak Tekst.js w backendzie) */
 

@@ -1,7 +1,7 @@
 /**
  * Pasek: menu w panelu z prawej (telefon), przełącznik trybu ciemnego i krótkie komunikaty
- * (np. EN – wersja angielska wkrótce, „podgląd” w Rejestracji).
- * Bez JavaScriptu menu otwiera się przez :target (#menu), a EN prowadzi na stronę zastępczą /en/.
+ * (element z data-komunikat pokazuje tekst w dymku na dole ekranu).
+ * Bez JavaScriptu menu otwiera się przez :target (#menu).
  */
 const KLUCZ_MOTYWU = 'fmp11-motyw';
 const root = document.documentElement;

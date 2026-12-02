@@ -43,6 +43,7 @@ function plikiHtml(katalog) {
 
 const PROBKI = {
   'program/sesje/': ['S01', 'S12'],
+  'en/program/sesje/': ['S01'],
 };
 const ZAPASOWO = 3;
 

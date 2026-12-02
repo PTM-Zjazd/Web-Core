@@ -6,12 +6,13 @@
  * - „Wyślij kod potwierdzający” sprawdza pola regułami z schema/pola.json (src/lib/walidacja.ts) i daty
  *   pobytu, a potem przechodzi do „Kod z e-maila”. Nic nie jest wysyłane (backend v3 – później).
  */
-import { formularz as schemat, poprawnyEmail, sprawdzPobyt, waliduj, K, normalizujEmail } from '../../lib/walidacja';
+import { formularz as schemat, jezykKomunikatow, poprawnyEmail, sprawdzPobyt, waliduj, K, normalizujEmail } from '../../lib/walidacja';
 import { czytajSzkic, pokazBledy, przejdz, zapiszPodglad, zapiszSzkic, type Szkic } from './wspolne';
 
 const form = document.querySelector<HTMLFormElement>('[data-formularz-rejestracji]');
 
 if (form) {
+  jezykKomunikatow(form.dataset.jezyk);
   const zakres = JSON.parse(form.dataset.zakres ?? '{}') as { od: string; do: string; etykietaOd: string; etykietaDo: string };
   const fakturaPole = form.querySelector<HTMLInputElement>('[data-faktura]');
   const fakturaPola = form.querySelector<HTMLElement>('[data-faktura-pola]');
