@@ -1,51 +1,40 @@
 ---
-/** Stopka: organizatorzy, adres kontaktowy, O Forum, polityka prywatności, deklaracja dostępności. */
+/**
+ * Stopka w jednym wierszu (makieta v4): „Organizują PTM i Uniwersytet Gdański · adres e-mail” |
+ * Polityka prywatności · Deklaracja dostępności · O stronie · „Strona: Szymon Cygan” (zwykły tekst) · Do góry.
+ * Na wąskim ekranie obie części łamią się pod sobą.
+ */
 import { EMAIL_KONTAKTOWY } from '../config';
 import { sciezka, t } from '../i18n';
 import { linkiStopki } from '../nawigacja';
-import { partnerzy } from '../data/tresci';
-import { zdjeciaWlaczone } from '../zdjecia';
 
 const napisy = t();
-// W stopce tylko organizatorzy z adresem strony (PTM i UG), jako linki w nowej karcie.
-const organizatorzy = (await partnerzy()).organizatorzy.filter((o) => o.rola === 'Organizator');
 ---
 
-<footer class="stopka na-granacie">
-  <div class="kontener stopka__wnetrze">
-    <p class="stopka__etykieta">{napisy.stopka.organizatorzy}</p>
+<footer class="stopka-strony">
+  <div class="kontener stopka-strony__wiersz">
     <p>
+      {napisy.stopka.organizuja}{' '}
+      <a href="https://www.ptm.org.pl/">{napisy.stopka.ptm}</a> i&nbsp;<a href="https://ug.edu.pl/">{napisy.stopka.ug}</a>
+      {' · '}
+      {EMAIL_KONTAKTOWY ? <a class="bez-lamania" href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : <span class="bez-lamania">{napisy.stopka.emailZastepczy}</span>}
+    </p>
+    <ul aria-label={napisy.stopka.informacje}>
       {
-        organizatorzy.map((o, i) => (
-          <>
-            {i > 0 && ' · '}
-            {o.link ? (
-              <a class="bez-lamania" href={o.link} target="_blank" rel="noopener">
-                {o.nazwa}
-                <span class="sr-only">{` ${napisy.ogolne.nowaKarta}`}</span>
-              </a>
-            ) : (
-              o.nazwa
-            )}
-          </>
+        linkiStopki.map((k) => (
+          <li>
+            <a href={sciezka(k)}>{napisy.strony[k]}</a>
+          </li>
         ))
       }
-    </p>
-    <p>
-      {`${napisy.stopka.kontakt}: `}
-      {EMAIL_KONTAKTOWY ? <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : napisy.stopka.emailWkrotce}
-    </p>
-    <nav aria-label={napisy.stopka.informacje}>
-      <ul class="stopka__linki">
-        {
-          linkiStopki.map((k) => (
-            <li>
-              <a href={sciezka(k)}>{napisy.strony[k]}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    {zdjeciaWlaczone && <p class="stopka__uwaga">{napisy.zdjecia.testowe}</p>}
+      <li><span>{napisy.stopka.autor}</span></li>
+      <li>
+        <a href="#" data-do-gory
+          >{napisy.stopka.doGory}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"
+            ><path d="M12 19V5M6 11l6-6 6 6"></path></svg
+          ></a
+        >
+      </li>
+    </ul>
   </div>
 </footer>

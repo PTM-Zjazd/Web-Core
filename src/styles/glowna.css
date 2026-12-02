@@ -249,14 +249,14 @@
   color: var(--tekst);
 }
 
-:root[data-mode='dark'] .pas-granatowy {
+:root[data-motyw='ciemny'] .pas-granatowy {
   --link: #7ed8ce;
   --fokus: #7ed8ce;
   background: #152b4d;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mode='light']) .pas-granatowy {
+  :root:not([data-motyw='jasny']) .pas-granatowy {
     --link: #7ed8ce;
     --fokus: #7ed8ce;
     background: #152b4d;

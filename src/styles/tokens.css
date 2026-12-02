@@ -1,210 +1,262 @@
 /*
- * „Bałtycki granat” – zmienne kolorów, krojów i odstępów.
+ * Zmienne wyglądu (makieta 11fmp, frontend v4): kolory, kroje, wymiary.
  *
- * Tryb jasny domyślnie; ciemny według prefers-color-scheme albo wyboru w nagłówku
- * (html[data-mode=dark|light], zapis w localStorage – public/tryb.js).
- * Kontrasty sprawdzone dla WCAG 2.1 AA w obu trybach.
+ * Tryb jasny domyślnie; ciemny według prefers-color-scheme albo wyboru w pasku
+ * (html[data-motyw=ciemny|jasny], zapis w localStorage – public/tryb.js).
+ * Kontrasty tekstu ≥ 4,5:1 (WCAG 2.1 AA) w obu trybach.
+ *
+ * Styl „mniej AI”: promień ≤ 2 px, bez cieni, bez pigułek; cienkie linie zamiast kart.
  */
 :root {
   color-scheme: light;
 
   /* Stałe kolory marki (te same w obu trybach) */
-  --granat: #0e1d36;
-  --granat-gleboki: #0a1528;
-  --akcent: #5cc9be;
+  --granat: #0b1628;
+  --granat-2: #16294a;
+  --stopka: #060e1b;
   --czerwien: #c62828;
+  --niebo: #9fd8f0;
   --na-granacie: #ffffff;
   --na-granacie-slaby: #c9d4e3;
   --na-granacie-bardzo-slaby: #a7b6cb;
 
   /* Tryb jasny */
   --tlo: #ffffff;
-  --tekst: #12203a;
-  --pomocniczy: #4d5b70;
-  --linia: #d9e0ea;
-  --link: #0a6b66;
   --tlo-1: #f3f6f9;
-  --tlo-2: #e4f2f0;
-  --blok: #0e1d36;
-  --blok-tekst: #ffffff;
-  --blok-tow: #4a5f7e;
-  --naglowek-tlo: rgb(255 255 255 / 0.78);
-  --naglowek-tekst: #12203a;
-  --naglowek-linia: rgb(18 32 58 / 0.1);
-  --stopka: #0a1528;
-  --przycisk-tlo: #0e1d36;
-  --przycisk-tekst: #ffffff;
-  --fokus: #0a6b66;
+  --tlo-2: #f8fafc;
+  --tekst: #12203a;
+  --tekst-mocny: #0f172a;
+  --tekst-2: #2b3a52;
+  --pomocniczy: #475569;
+  --pomocniczy-2: #64748b;
+  --etykieta: #4d5b70;
+  --linia: #e4e9f0;
+  --linia-2: #c9d2de;
+  --linia-mocna: #0b1628;
+  --link: #1f5c8a;
+  --link-hover: #163f5f;
+  --link-podkreslenie: rgb(31 92 138 / 0.4);
+  --fokus: #1f5c8a;
+  --zaznaczenie: #fce9a8;
+  --teraz-tlo: #fdf5f5;
+  --blad-tlo: #fdf2f2;
+  --blad-tekst: #7f1d1d;
+  --info-tlo: #eef6fb;
+  --ok: #2f7d4f;
+  --czeka: #9a6200;
+  --ramka-pusta: #f8fafc;
 
   /* Kroje */
-  --szeryf: 'Brygada 1918', Georgia, 'Times New Roman', serif;
-  --bezszeryf: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --kroj: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --kroj-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+  /* Stare nazwy (strony jeszcze nieprzepisane) */
+  --bezszeryf: var(--kroj);
+  --szeryf: var(--kroj);
 
-  /* Odstępy i wymiary */
-  --margines: 16px;
-  --szerokosc: 1100px;
-  --szerokosc-tekstu: 70ch;
-  --wysokosc-naglowka: 58px;
+  /* Wymiary */
+  --szerokosc: 1240px;
+  --margines: 20px;
+  --wysokosc-paska: 58px;
   --promien: 2px;
+  --akcent: #9fd8f0;
+  --blok: #0b1628;
+  --blok-tekst: #ffffff;
+  --przycisk-tlo: #0b1628;
+  --przycisk-tekst: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode='light']) {
-    color-scheme: dark;
-    --tlo: #0b1628;
-    --tekst: #e6ecf4;
-    --pomocniczy: #a9b6c8;
-    --linia: #26364f;
-    --link: #7ed8ce;
-    --tlo-1: #111f36;
-    --tlo-2: #12303a;
-    --blok: #2b4572;
-    --blok-tow: #3a4d6b;
-    --naglowek-tlo: rgb(11 22 40 / 0.72);
-    --naglowek-tekst: #ffffff;
-    --naglowek-linia: rgb(255 255 255 / 0.1);
-    --stopka: #060e1b;
-    --przycisk-tlo: #5cc9be;
-    --przycisk-tekst: #0e1d36;
-    --fokus: #7ed8ce;
+@media (min-width: 600px) {
+  :root {
+    --margines: 28px;
   }
 }
 
-:root[data-mode='dark'] {
+/* Tryb ciemny – te same wartości dla wyboru z paska i dla ustawienia systemu. */
+:root[data-motyw='ciemny'] {
   color-scheme: dark;
   --tlo: #0b1628;
-  --tekst: #e6ecf4;
-  --pomocniczy: #a9b6c8;
-  --linia: #26364f;
-  --link: #7ed8ce;
   --tlo-1: #111f36;
-  --tlo-2: #12303a;
-  --blok: #2b4572;
-  --blok-tow: #3a4d6b;
-  --naglowek-tlo: rgb(11 22 40 / 0.72);
-  --naglowek-tekst: #ffffff;
-  --naglowek-linia: rgb(255 255 255 / 0.1);
-  --stopka: #060e1b;
-  --przycisk-tlo: #5cc9be;
-  --przycisk-tekst: #0e1d36;
-  --fokus: #7ed8ce;
+  --tlo-2: #0f1d33;
+  --tekst: #e6ecf4;
+  --tekst-mocny: #f1f5f9;
+  --tekst-2: #c9d4e3;
+  --pomocniczy: #a9b6c8;
+  --pomocniczy-2: #94a3b8;
+  --etykieta: #a9b6c8;
+  --linia: #22324a;
+  --linia-2: #3a4d68;
+  --linia-mocna: #c9d4e3;
+  --link: #9fd8f0;
+  --link-hover: #ffffff;
+  --link-podkreslenie: rgb(159 216 240 / 0.45);
+  --fokus: #9fd8f0;
+  --zaznaczenie: #6b5a14;
+  --teraz-tlo: #2a1418;
+  --blad-tlo: #2a1418;
+  --blad-tekst: #fecaca;
+  --info-tlo: #10273b;
+  --ok: #7fd3a1;
+  --czeka: #f2c26b;
+  --ramka-pusta: #0f1d33;
+  --przycisk-tlo: #9fd8f0;
+  --przycisk-tekst: #0b1628;
 }
 
-@media (min-width: 900px) {
-  :root {
-    --margines: 32px;
-    --wysokosc-naglowka: 64px;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) {
+    color-scheme: dark;
+    --tlo: #0b1628;
+    --tlo-1: #111f36;
+    --tlo-2: #0f1d33;
+    --tekst: #e6ecf4;
+    --tekst-mocny: #f1f5f9;
+    --tekst-2: #c9d4e3;
+    --pomocniczy: #a9b6c8;
+    --pomocniczy-2: #94a3b8;
+    --etykieta: #a9b6c8;
+    --linia: #22324a;
+    --linia-2: #3a4d68;
+    --linia-mocna: #c9d4e3;
+    --link: #9fd8f0;
+    --link-hover: #ffffff;
+    --link-podkreslenie: rgb(159 216 240 / 0.45);
+    --fokus: #9fd8f0;
+    --zaznaczenie: #6b5a14;
+    --teraz-tlo: #2a1418;
+    --blad-tlo: #2a1418;
+    --blad-tekst: #fecaca;
+    --info-tlo: #10273b;
+    --ok: #7fd3a1;
+    --czeka: #f2c26b;
+    --ramka-pusta: #0f1d33;
+    --przycisk-tlo: #9fd8f0;
+    --przycisk-tekst: #0b1628;
   }
 }
 
 /*
- * Kolory działów – jedna ciągła skala (OKLCH, odcień co 30° od 205° do 325°, w kolejności menu).
- * Każdy dział: głęboki (tło nagłówka podstrony, cienie zdjęcia, wyróżnienia na jasnym tle),
- * jasny (światła zdjęcia, kreska pod tytułem, znacznik w menu), akcent (detale w trybie jasnym,
- * ≥ 6:1 na białym), akcent ciemny (detale w trybie ciemnym, ≥ 9:1 na tle).
- * Strona główna i strony spoza działów zostają w granacie. <body data-dzial="…"> ustawia Baza.astro.
+ * Kolory działów: głęboki (tło banera, grube linie), jasny (światła, znacznik w menu),
+ * akcent (detale na jasnym tle, ≥ 4,5:1 na białym), akcent ciemny (detale w trybie ciemnym).
+ * Kafelki działów (.pole): jasny gradient --pole-1…3, ramka, opis.
+ * <body data-dzial="…"> ustawia Baza.astro; strona główna i strony spoza działów – granat.
  */
-:root {
-  --dz-program-gleboki: #002e33;
-  --dz-program-jasny: #a3dde4;
-  --dz-program-akcent: #006a75;
-  --dz-program-akcent-c: #71cfd9;
-  --dz-rejestracja-gleboki: #022a3d;
-  --dz-rejestracja-jasny: #abd8f3;
-  --dz-rejestracja-akcent: #00638a;
-  --dz-rejestracja-akcent-c: #82c7f0;
-  --dz-uczestnicy-gleboki: #192541;
-  --dz-uczestnicy-jasny: #bed1f9;
-  --dz-uczestnicy-akcent: #3f5893;
-  --dz-uczestnicy-akcent-c: #a1bdf9;
-  --dz-pobyt-gleboki: #29203e;
-  --dz-pobyt-jasny: #d3caf5;
-  --dz-pobyt-akcent: #5f4e8d;
-  --dz-pobyt-akcent-c: #c1b3f2;
-  --dz-oforum-gleboki: #341c35;
-  --dz-oforum-jasny: #e6c4e7;
-  --dz-oforum-akcent: #774579;
-  --dz-oforum-akcent-c: #dcaade;
-}
-
 [data-dzial] {
-  --dz-gleboki: var(--granat);
-  --dz-jasny: #c9d0de;
-  --dz-akcent: #0a6b66;
-  --dz-akcent-c: #7ed8ce;
+  --dz-gleboki: #0b1628;
+  --dz-jasny: #9fd8f0;
+  --dz-akcent: #1f5c8a;
+  --dz-akcent-c: #9fd8f0;
+  --dz-dol: #0b1628;
+  --pole-1: #cfe2f1;
+  --pole-2: #e8f2f9;
+  --pole-3: #f6fafd;
+  --pole-ramka: #a9cbe3;
+  --pole-opis: #33536b;
 }
 
 [data-dzial='program'] {
-  --dz-gleboki: var(--dz-program-gleboki);
-  --dz-jasny: var(--dz-program-jasny);
-  --dz-akcent: var(--dz-program-akcent);
-  --dz-akcent-c: var(--dz-program-akcent-c);
+  --dz-gleboki: #002e33;
+  --dz-jasny: #a3dde4;
+  --dz-akcent: #006a75;
+  --dz-akcent-c: #a3dde4;
+  --dz-dol: #1f5560;
+  --pole-1: #cfe3e4;
+  --pole-2: #e9f3f3;
+  --pole-3: #f7fbfb;
+  --pole-ramka: #b2d2d4;
+  --pole-opis: #3d5a5e;
 }
 
 [data-dzial='rejestracja'] {
-  --dz-gleboki: var(--dz-rejestracja-gleboki);
-  --dz-jasny: var(--dz-rejestracja-jasny);
-  --dz-akcent: var(--dz-rejestracja-akcent);
-  --dz-akcent-c: var(--dz-rejestracja-akcent-c);
+  --dz-gleboki: #022a3d;
+  --dz-jasny: #abd8f3;
+  --dz-akcent: #1f5c8a;
+  --dz-akcent-c: #abd8f3;
+  --dz-dol: #022a3d;
+  --pole-1: #cfe2f1;
+  --pole-2: #e8f2f9;
+  --pole-3: #f6fafd;
+  --pole-ramka: #a9cbe3;
+  --pole-opis: #33536b;
 }
 
 [data-dzial='uczestnicy'] {
-  --dz-gleboki: var(--dz-uczestnicy-gleboki);
-  --dz-jasny: var(--dz-uczestnicy-jasny);
-  --dz-akcent: var(--dz-uczestnicy-akcent);
-  --dz-akcent-c: var(--dz-uczestnicy-akcent-c);
+  --dz-gleboki: #192541;
+  --dz-jasny: #bed1f9;
+  --dz-akcent: #3f5893;
+  --dz-akcent-c: #bed1f9;
+  --dz-dol: #192541;
+  --pole-1: #d5dff5;
+  --pole-2: #ebf0fa;
+  --pole-3: #f7f9fd;
+  --pole-ramka: #b7c5e6;
+  --pole-opis: #3b4a6b;
 }
 
 [data-dzial='pobyt'] {
-  --dz-gleboki: var(--dz-pobyt-gleboki);
-  --dz-jasny: var(--dz-pobyt-jasny);
-  --dz-akcent: var(--dz-pobyt-akcent);
-  --dz-akcent-c: var(--dz-pobyt-akcent-c);
+  --dz-gleboki: #29203e;
+  --dz-jasny: #d3caf5;
+  --dz-akcent: #5f4e8d;
+  --dz-akcent-c: #d3caf5;
+  --dz-dol: #473a68;
+  --pole-1: #dcd6ec;
+  --pole-2: #eeebf6;
+  --pole-3: #f8f7fc;
+  --pole-ramka: #c6bedd;
+  --pole-opis: #5a5070;
 }
 
 [data-dzial='o-forum'] {
-  --dz-gleboki: var(--dz-oforum-gleboki);
-  --dz-jasny: var(--dz-oforum-jasny);
-  --dz-akcent: var(--dz-oforum-akcent);
-  --dz-akcent-c: var(--dz-oforum-akcent-c);
+  --dz-gleboki: #341c35;
+  --dz-jasny: #e6c4e7;
+  --dz-akcent: #774579;
+  --dz-akcent-c: #e6c4e7;
+  --dz-dol: #58395b;
+  --pole-1: #e8d6e8;
+  --pole-2: #f4ebf4;
+  --pole-3: #fbf7fb;
+  --pole-ramka: #d7bfd8;
+  --pole-opis: #644a65;
 }
 
-/* Detale w kolorze działu: linki, grube linie, przyciski główne (jasny: głęboki z białym tekstem). */
-body[data-dzial] {
-  --link: var(--dz-akcent);
-  --fokus: var(--dz-akcent);
-  --dz-mocny: var(--dz-gleboki);
-  --dz-mocny-tekst: #ffffff;
-  --przycisk-tlo: var(--dz-mocny);
-  --przycisk-tekst: var(--dz-mocny-tekst);
+/*
+ * Pochodne koloru działu w treści: linia (grube kreski nad listami), tekst-akcent (etykiety,
+ * podkreślenia), kafelki. W trybie ciemnym kafelki są ciemne, z jasnym tekstem.
+ */
+[data-dzial] {
+  --dz-linia: var(--dz-gleboki);
+  --dz-tekst: var(--dz-akcent);
+  --dz-podkreslenie: color-mix(in srgb, var(--dz-akcent) 40%, transparent);
+  --pole-tekst: var(--dz-gleboki);
+  --pole-ikona: var(--dz-akcent);
+  --pole-hover: var(--dz-akcent);
 }
 
-/* Tryb ciemny: akcent ciemny w tekście, przyciski w kolorze jasnym z ciemnym tekstem. */
-:root[data-mode='dark'] body[data-dzial] {
-  --link: var(--dz-akcent-c);
-  --fokus: var(--dz-akcent-c);
-  --dz-mocny: var(--dz-jasny);
-  --dz-mocny-tekst: var(--dz-gleboki);
+:root[data-motyw='ciemny'] [data-dzial] {
+  --dz-linia: var(--dz-jasny);
+  --dz-tekst: var(--dz-akcent-c);
+  --dz-podkreslenie: color-mix(in srgb, var(--dz-jasny) 50%, transparent);
+  --pole-1: color-mix(in srgb, var(--dz-gleboki) 70%, var(--dz-akcent) 30%);
+  --pole-2: color-mix(in srgb, var(--dz-gleboki) 82%, var(--dz-akcent) 18%);
+  --pole-3: color-mix(in srgb, var(--dz-gleboki) 90%, var(--dz-akcent) 10%);
+  --pole-ramka: color-mix(in srgb, var(--dz-jasny) 35%, var(--dz-gleboki));
+  --pole-opis: color-mix(in srgb, var(--dz-jasny) 80%, white);
+  --pole-tekst: #ffffff;
+  --pole-ikona: var(--dz-jasny);
+  --pole-hover: var(--dz-jasny);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mode='light']) body[data-dzial] {
-    --link: var(--dz-akcent-c);
-    --fokus: var(--dz-akcent-c);
-    --dz-mocny: var(--dz-jasny);
-    --dz-mocny-tekst: var(--dz-gleboki);
-  }
-}
-
-/* Strona główna w granacie: w trybie ciemnym przyciski jak dotąd w akcencie marki. */
-:root[data-mode='dark'] body[data-dzial='glowna'] {
-  --dz-mocny: var(--akcent);
-  --dz-mocny-tekst: var(--granat);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode='light']) body[data-dzial='glowna'] {
-    --dz-mocny: var(--akcent);
-    --dz-mocny-tekst: var(--granat);
+  :root:not([data-motyw='jasny']) [data-dzial] {
+    --dz-linia: var(--dz-jasny);
+    --dz-tekst: var(--dz-akcent-c);
+    --dz-podkreslenie: color-mix(in srgb, var(--dz-jasny) 50%, transparent);
+    --pole-1: color-mix(in srgb, var(--dz-gleboki) 70%, var(--dz-akcent) 30%);
+    --pole-2: color-mix(in srgb, var(--dz-gleboki) 82%, var(--dz-akcent) 18%);
+    --pole-3: color-mix(in srgb, var(--dz-gleboki) 90%, var(--dz-akcent) 10%);
+    --pole-ramka: color-mix(in srgb, var(--dz-jasny) 35%, var(--dz-gleboki));
+    --pole-opis: color-mix(in srgb, var(--dz-jasny) 80%, white);
+    --pole-tekst: #ffffff;
+    --pole-ikona: var(--dz-jasny);
+    --pole-hover: var(--dz-jasny);
   }
 }

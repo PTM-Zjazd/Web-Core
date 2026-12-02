@@ -262,11 +262,25 @@ export const pl = {
   /** Pozycje menu: nazwa działu i podpis pod nią (co w środku). */
   menu: {
     '': { nazwa: 'Strona główna', opis: 'Gdańsk 2027' },
-    program: { nazwa: 'Program', opis: 'Harmonogram, wykłady, abstrakty' },
-    rejestracja: { nazwa: 'Rejestracja', opis: 'Konto, zgłoszenie, referat, opłata' },
-    uczestnicy: { nazwa: 'Uczestnicy', opis: 'Lista uczestników i prelegenci' },
+    rejestracja: { nazwa: 'Rejestracja', opis: 'Formularz, opłaty, panel uczestnika' },
+    program: { nazwa: 'Program', opis: 'Kalendarz, sesje, abstrakty' },
+    uczestnicy: { nazwa: 'Uczestnicy', opis: 'Kto przyjeżdża' },
     pobyt: { nazwa: 'Pobyt', opis: 'Miejsce, dojazd, noclegi, na miejscu' },
-    'o-forum': { nazwa: 'O Forum', opis: 'Komitety, organizatorzy, poprzednie Fora' },
+    'o-forum': { nazwa: 'O Forum', opis: 'Komitety, organizatorzy, kontakt' },
+  },
+  /** Podtytuły w banerach działów. */
+  banery: {
+    program: 'Pięć dni matematyki nad Motławą',
+    rejestracja: 'Dołącz do 11. Forum Matematyków Polskich',
+    uczestnicy: 'Kto przyjeżdża – osoby i uczelnie',
+    pobyt: 'Gdzie mieszkać, jak dojechać i co zobaczyć po wykładach',
+    'o-forum': 'Pierwsze Forum odbyło się w Gdańsku w 2006 roku. Teraz tu wracamy.',
+  },
+  pasek: {
+    panelUczestnika: 'Panel uczestnika',
+    stronaGlowna: '11. FMP, Gdańsk 2027 – strona główna',
+    ug: 'Uniwersytet Gdański',
+    ptm: 'Polskie Towarzystwo Matematyczne',
   },
   /** Pozycja „Na miejscu” na górze menu – tylko w czasie Forum. */
   menuNaMiejscu: { nazwa: 'Na miejscu', opis: 'Program dnia, sale, Wi-Fi' },
@@ -305,6 +319,7 @@ export const pl = {
     'o-forum/historia': 'Poprzednie Fora',
     'polityka-prywatnosci': 'Polityka prywatności',
     'deklaracja-dostepnosci': 'Deklaracja dostępności',
+    'o-stronie': 'O stronie',
   },
   /** Jedno zdanie wstępu pod tytułem strony. */
   wstepy: {
@@ -334,6 +349,12 @@ export const pl = {
     testowe: 'Zdjęcia testowe z makiety, bez sprawdzonych licencji – tylko do podglądu lokalnego.',
   },
   stopka: {
+    organizuja: 'Organizują',
+    ptm: 'PTM',
+    ug: 'Uniwersytet Gdański',
+    emailZastepczy: '[ADRES E-MAIL]',
+    autor: 'Strona: Szymon Cygan',
+    doGory: 'Do góry',
     organizatorzy: 'Organizatorzy',
     kontakt: 'Kontakt',
     emailWkrotce: 'adres podamy wkrótce',

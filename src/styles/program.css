@@ -332,12 +332,12 @@ a.kal__wpis:hover b {
   color: var(--czerwien);
 }
 
-:root[data-mode='dark'] .na-zywo {
+:root[data-motyw='ciemny'] .na-zywo {
   color: #ff8a80;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mode='light']) .na-zywo {
+  :root:not([data-motyw='jasny']) .na-zywo {
     color: #ff8a80;
   }
 }

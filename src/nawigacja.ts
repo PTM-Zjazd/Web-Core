@@ -1,12 +1,12 @@
 import type { KluczDzialu, KluczStrony } from './i18n/pl';
 
 /**
- * Działy w menu, w tej kolejności (od Programu do O Forum biegnie też skala kolorów działów).
- * Bez rozwijanych grup: każda pozycja prowadzi na stronę działu, a podstrony są linkowane z niej.
- * Nazwy i podpisy są w src/i18n/pl.ts (menu), kolory w src/styles/tokens.css.
- * „Na miejscu” (pobyt/na-miejscu) pojawia się na górze menu tylko w czasie Forum.
+ * Działy w menu, w tej kolejności (makieta v4): Rejestracja, Program, Uczestnicy, Pobyt, O Forum.
+ * Bez rozwijanych grup: każda pozycja prowadzi na stronę działu, a podstrony są w kafelkach pod banerem.
+ * Nazwy są w src/i18n/pl.ts (menu), kolory w src/styles/tokens.css.
+ * Pierwsza pozycja ('') to strona główna – tylko w menu na telefonie.
  */
-export const dzialy: KluczDzialu[] = ['', 'program', 'rejestracja', 'uczestnicy', 'pobyt', 'o-forum'];
+export const dzialy: KluczDzialu[] = ['', 'rejestracja', 'program', 'uczestnicy', 'pobyt', 'o-forum'];
 
 /** Strona „Na miejscu” – w czasie Forum także na górze menu. */
 export const STRONA_NA_MIEJSCU: KluczStrony = 'pobyt/na-miejscu';
@@ -27,4 +27,4 @@ export function kolorDzialu(strona: KluczStrony | null): string {
 }
 
 /** Linki w stopce. */
-export const linkiStopki: KluczStrony[] = ['o-forum', 'polityka-prywatnosci', 'deklaracja-dostepnosci'];
+export const linkiStopki: KluczStrony[] = ['polityka-prywatnosci', 'deklaracja-dostepnosci', 'o-stronie'];

@@ -1,6 +1,6 @@
 ---
 /**
- * Układ każdej strony: baner danych testowych, pasek z menu, treść, stopka.
+ * Układ każdej strony: pasek z menu, treść (zwykle od banera działu), stopka.
  * <body data-dzial> niesie kolor działu (src/styles/tokens.css): linki, grube linie, przyciski
  * i nagłówek podstrony (NaglowekStrony – strony wstawiają go same, przed kontenerem treści).
  * Skrypty tylko z plików (pod CSP script-src 'self'): public/tryb.js w <head> i moduły Astro.
@@ -9,6 +9,7 @@
  */
 import '../styles/fonty.css';
 import '../styles/tokens.css';
+import '../styles/stare.css';
 import '../styles/baza.css';
 import Baner from '../components/Baner.astro';
 import Naglowek from '../components/Naglowek.astro';
@@ -70,7 +71,7 @@ const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await w
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pelnyTytul}</title>
     <meta name="description" content={opis ?? napisy.meta.opisDomyslny} />
-    <meta name="theme-color" content="#0e1d36" />
+    <meta name="theme-color" content="#0b1628" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href={`${baza}favicon.svg`} type="image/svg+xml" />
     {przekierowanie && <meta http-equiv="refresh" content={`0; url=${przekierowanie}`} />}
@@ -81,8 +82,8 @@ const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await w
   <body data-dzial={kolorDzialu(strona)}>
     <a class="pomin" href="#tresc">{napisy.ogolne.przejdzDoTresci}</a>
     <Baner />
-    <Naglowek strona={strona} nadZdjeciem={pierwszyEkran || naglowekDzialu} />
-    <main id="tresc" tabindex="-1" class:list={{ 'bez-paska': !pierwszyEkran && !naglowekDzialu }}>
+    <Naglowek strona={strona} />
+    <main id="tresc" tabindex="-1" class:list={{ 'bez-banera': !pierwszyEkran && !naglowekDzialu }}>
       <slot />
     </main>
     <Stopka />

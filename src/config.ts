@@ -47,7 +47,7 @@ export const TRESCI_DIR = '../Web-Tresci';
 export const INDEKSOWANIE = false;
 
 /** Baner „Strona w budowie – dane testowe” nad nagłówkiem każdej strony. */
-export const BANER_TESTOWY = true;
+export const BANER_TESTOWY = false;
 
 /**
  * Zdjęcia testowe z makiety (bez licencji – tylko lokalnie, nigdy w repozytorium).

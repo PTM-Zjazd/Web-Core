@@ -14,12 +14,12 @@
   padding-block: 20px 56px;
 }
 
-:root[data-mode='dark'] .panel {
+:root[data-motyw='ciemny'] .panel {
   --tlo-gotowe: color-mix(in srgb, var(--dz-gleboki) 80%, var(--tlo));
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mode='light']) .panel {
+  :root:not([data-motyw='jasny']) .panel {
     --tlo-gotowe: color-mix(in srgb, var(--dz-gleboki) 80%, var(--tlo));
   }
 }

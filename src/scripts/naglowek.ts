@@ -1,16 +1,12 @@
 /**
- * Nagłówek: menu w panelu z prawej, przełącznik trybu ciemnego, przezroczystość nad zdjęciem,
- * „Na miejscu” w czasie Forum i krótkie komunikaty (np. EN – wersja angielska wkrótce).
- * Bez JavaScriptu menu otwiera się przez :target (#menu), a nagłówek jest zawsze nieprzezroczysty.
+ * Pasek: menu w panelu z prawej (telefon), przełącznik trybu ciemnego i krótkie komunikaty
+ * (np. EN – wersja angielska wkrótce, „podgląd” w Rejestracji).
+ * Bez JavaScriptu menu otwiera się przez :target (#menu), a EN prowadzi na stronę zastępczą /en/.
  */
-import { dzisWarszawa } from './wspolne';
-// Stan zalogowania w menu i na stronie głównej (plik osobny, żeby było go łatwo znaleźć).
-import './konto';
-
-const KLUCZ_TRYBU = 'fmp11-tryb';
+const KLUCZ_MOTYWU = 'fmp11-motyw';
 const root = document.documentElement;
 
-/* ---------------------------------------------------------------- menu */
+/* ---------------------------------------------------------------- menu (telefon) */
 const menu = document.querySelector<HTMLElement>('[data-menu]');
 const otworz = document.querySelector<HTMLAnchorElement>('[data-menu-otworz]');
 
@@ -18,7 +14,7 @@ if (menu && otworz) {
   const panel: HTMLElement = menu;
   const przycisk: HTMLAnchorElement = otworz;
   const zamykajace = [...document.querySelectorAll<HTMLElement>('[data-menu-zamknij]')];
-  const tlo = () => [...document.body.children].filter((el) => el !== panel && !el.matches('.zaslona, dialog')) as HTMLElement[];
+  const tlo = () => [...document.body.children].filter((el) => el !== panel && !el.matches('.zaslona, dialog, script')) as HTMLElement[];
 
   const ustaw = (otwarte: boolean, fokusNaPrzycisk = true) => {
     panel.classList.toggle('otwarta', otwarte);
@@ -44,7 +40,7 @@ if (menu && otworz) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && panel.classList.contains('otwarta')) ustaw(false);
   });
-  // Po przejściu na szerszy ekran menu w panelu znika – zdejmujemy blokadę reszty strony.
+  // Po przejściu na szerszy ekran panel znika – zdejmujemy blokadę reszty strony.
   matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
     if (e.matches && panel.classList.contains('otwarta')) ustaw(false, false);
   });
@@ -58,17 +54,17 @@ if (menu && otworz) {
 /* ---------------------------------------------------------------- tryb ciemny */
 const przyciskTrybu = document.querySelector<HTMLButtonElement>('[data-tryb]');
 const systemowyCiemny = matchMedia('(prefers-color-scheme: dark)');
-const ciemny = () => (root.dataset.mode ? root.dataset.mode === 'dark' : systemowyCiemny.matches);
+const ciemny = () => (root.dataset.motyw ? root.dataset.motyw === 'ciemny' : systemowyCiemny.matches);
 
 function pokazTryb(): void {
   przyciskTrybu?.setAttribute('aria-pressed', String(ciemny()));
 }
 
 przyciskTrybu?.addEventListener('click', () => {
-  const nowy = ciemny() ? 'light' : 'dark';
-  root.dataset.mode = nowy;
+  const nowy = ciemny() ? 'jasny' : 'ciemny';
+  root.dataset.motyw = nowy;
   try {
-    localStorage.setItem(KLUCZ_TRYBU, nowy);
+    localStorage.setItem(KLUCZ_MOTYWU, nowy);
   } catch {
     // Bez zapisu wybór działa do przeładowania strony.
   }
@@ -77,48 +73,26 @@ przyciskTrybu?.addEventListener('click', () => {
 systemowyCiemny.addEventListener('change', pokazTryb);
 pokazTryb();
 
-/* ---------------------------------------------------------------- nagłówek nad zdjęciem */
-const naglowek = document.querySelector<HTMLElement>('[data-naglowek]');
-const zdjecie = document.querySelector<HTMLElement>('.pierwszy-ekran, .naglowek-dzialu');
-
-if (naglowek?.classList.contains('naglowek--nad-zdjeciem') && zdjecie) {
-  const n: HTMLElement = naglowek;
-  const z: HTMLElement = zdjecie;
-  let klatka = 0;
-  const sprawdz = () => {
-    const granica = z.getBoundingClientRect().bottom - n.offsetHeight;
-    n.classList.toggle('naglowek--przewiniety', granica <= 0);
-  };
-  addEventListener(
-    'scroll',
-    () => {
-      cancelAnimationFrame(klatka);
-      klatka = requestAnimationFrame(sprawdz);
-    },
-    { passive: true },
-  );
-  addEventListener('resize', sprawdz);
-  sprawdz();
-}
-
-/* ---------------------------------------------------------------- „Na miejscu” w czasie Forum */
-const dzis = dzisWarszawa();
-for (const el of document.querySelectorAll<HTMLElement>('[data-w-czasie-forum]')) {
-  const { od = '', do: doDnia = '' } = el.dataset;
-  el.hidden = !(dzis >= od && dzis <= doDnia);
-}
+/* ---------------------------------------------------------------- „Do góry” w stopce */
+document.querySelector<HTMLAnchorElement>('[data-do-gory]')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const plynnie = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: plynnie ? 'smooth' : 'auto' });
+  // Fokus wraca na początek strony (pierwszy element: „Przejdź do treści”).
+  document.querySelector<HTMLElement>('.pomin')?.focus({ preventScroll: true });
+});
 
 /* ---------------------------------------------------------------- komunikaty (dymek na dole) */
 const dymek = document.querySelector<HTMLElement>('[data-dymek]');
 let zegar = 0;
 
-/** Krótki komunikat na dole ekranu (role=status), znika po 2,8 s. */
+/** Krótki komunikat na dole ekranu (role=status), znika po 3 s. */
 export function pokazKomunikat(tekst: string): void {
   if (!dymek) return;
   dymek.textContent = tekst;
   dymek.classList.add('widoczny');
   window.clearTimeout(zegar);
-  zegar = window.setTimeout(() => dymek.classList.remove('widoczny'), 2800);
+  zegar = window.setTimeout(() => dymek.classList.remove('widoczny'), 3000);
 }
 
 document.addEventListener('click', (e) => {
