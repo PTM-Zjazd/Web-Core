@@ -26,5 +26,6 @@ export function kolorDzialu(strona: KluczStrony | null): string {
   return dzial ? dzial : 'glowna';
 }
 
-/** Linki w stopce. */
-export const linkiStopki: KluczStrony[] = ['polityka-prywatnosci', 'deklaracja-dostepnosci', 'o-stronie'];
+/** Linki w stopce. „O stronie” dopiszemy razem ze stroną (strony tekstowe z CMS) – do tego czasu
+ *  link prowadziłby do 404, a test linków w CI zatrzymałby budowę. */
+export const linkiStopki: KluczStrony[] = ['polityka-prywatnosci', 'deklaracja-dostepnosci'];

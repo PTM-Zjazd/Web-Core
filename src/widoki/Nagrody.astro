@@ -1,0 +1,90 @@
+---
+/**
+ * Nagrody (makieta v4): wstęp z CMS, Terminy (wręczenie i wykłady laureatów – z programu ramowego),
+ * Międzynarodowa Nagroda im. Stefana Banacha i Nagrody PTM – laureaci z sylwetkami. Do ogłoszenia
+ * laureatów (Web-Tresci/nagrody: ogloszeni) – tylko terminy.
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Portret from '../components/Portret.astro';
+import '../styles/dzial-program.css';
+import { jezykStrony, przeklad, t } from '../i18n';
+import { minutyZ } from '../lib/dane';
+import { laureaciOgloszeni, wstaw, wydarzenia } from '../lib/program';
+import { etykietaDnia, godziny, osoby, strona, wazneDaty, type Osoba } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialProgram;
+const wstep = przeklad((await strona('nagrody')).data, 'wstep', jezyk);
+const kal = await wazneDaty(jezyk);
+const lista = await wydarzenia(jezyk);
+const ogloszeni = await laureaciOgloszeni();
+const laureaci = ogloszeni ? await osoby(jezyk, 'laureat') : [];
+const wreczenie = lista.find((e) => e.laureaci === 'nagrody');
+const wyklady = lista.find((e) => e.laureaci === 'wyklady');
+const pierwszy = laureaci.find((o) => o.wyklad)?.wyklad;
+const minut = pierwszy ? minutyZ(pierwszy.do) - minutyZ(pierwszy.od) : null;
+const kiedy = (dzien: number, od: string, doG: string) => `${etykietaDnia(kal, dzien, jezyk, napisy.dni.nazwy)}, ${godziny(od, doG)}`;
+
+const terminy: { k: string; v: string; d: string }[] = [];
+if (wreczenie) terminy.push({ k: p.wreczenie, v: kiedy(wreczenie.dzien, wreczenie.od, wreczenie.do), d: `${wreczenie.sala}, ${p.wCzasieOtwarcia}` });
+if (wyklady) terminy.push({ k: p.wykladyLaureatow, v: kiedy(wyklady.dzien, wyklady.od, wyklady.do), d: minut ? `${wyklady.sala}, ${wstaw(p.poMinut, { m: minut })}` : wyklady.sala });
+
+const grupy: { id: string; tytul: string; osoby: Osoba[] }[] = [
+  { id: 'banach', tytul: p.banach, osoby: laureaci.filter((o) => o.grupaNagrody === 'banach') },
+  { id: 'ptm', tytul: p.nagrodyPtm, osoby: laureaci.filter((o) => o.grupaNagrody === 'ptm') },
+].filter((g) => g.osoby.length > 0);
+---
+
+<Baza tytul={napisy.strony['program/nagrody']} strona="program/nagrody">
+  <NaglowekStrony strona="program/nagrody" />
+  <div class="kontener pd">
+    {wstep && <p class="pd-lead">{wstep}</p>}
+    {
+      terminy.length > 0 && (
+        <section class="pd-sek" aria-labelledby="terminy">
+          <h2 id="terminy">{p.terminy}</h2>
+          <ul class="pd-lista">
+            {terminy.map((w) => (
+              <li class="pd-w">
+                <span class="pd-k">{w.k}</span>
+                <span>
+                  <span class="pd-v">{w.v}</span>
+                  <span class="pd-d">{w.d}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {!ogloszeni && <p class="pd-opis pd-cta">{p.laureaciWkrotce}</p>}
+    {
+      grupy.map((g) => (
+        <section class="pd-sek" aria-labelledby={`nagroda-${g.id}`}>
+          <h2 id={`nagroda-${g.id}`}>{g.tytul}</h2>
+          <ul class="pd-lista">
+            {g.osoby.map((o) => (
+              <li class="pd-w pd-wp pd-klik">
+                <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} szerokosc={112} />
+                <span>
+                  <a class="pd-l" href={o.href}>
+                    {o.nazwa}
+                  </a>
+                  <span class="pd-d">{o.nagroda ? `${o.afiliacja} · ${o.nagroda}` : o.afiliacja}</span>
+                  {o.wyklad && <span class="pd-d">{`${o.wyklad.tytul} · ${kiedy(o.wyklad.dzien, o.wyklad.od, o.wyklad.do)}`}</span>}
+                </span>
+                <span class="pd-akcje">
+                  <span class="pd-a" aria-hidden="true">
+                    {p.sylwetka}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Baza>

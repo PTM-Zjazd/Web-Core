@@ -20,7 +20,11 @@ html {
   scroll-padding-top: calc(var(--wysokosc-paska) + 16px);
 }
 
+/* Stopka zawsze na dole okna, także na krótkich stronach (np. pusty „Mój plan”). */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   min-width: 320px;
   background: var(--tlo);
@@ -120,6 +124,7 @@ mark {
 
 main {
   display: block;
+  flex: 1 0 auto;
 }
 
 main:focus {
@@ -567,6 +572,13 @@ main.bez-banera {
   max-width: none;
 }
 
+/* Na wąskim ekranie gwiazdozbiór wchodzi pod tytuł – przygaszony, żeby linie nie przecinały liter. */
+@media (max-width: 700px) {
+  .baner-dzialu__niebo {
+    opacity: 0.4;
+  }
+}
+
 .baner-dzialu__tresc {
   position: relative;
   padding-top: 104px;
@@ -1004,8 +1016,13 @@ main.bez-banera {
   background: none;
   border: 0;
   outline: 0;
-  font-size: 16px;
+  font: 400 16px var(--kroj);
   color: var(--tekst-mocny);
+}
+
+.szukaj input::placeholder {
+  color: var(--pomocniczy-2);
+  opacity: 1;
 }
 
 .szukaj:focus-within {

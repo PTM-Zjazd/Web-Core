@@ -59,12 +59,18 @@ async function zmienSwiat(page: Page, fn: string, arg?: unknown): Promise<void> 
 const formularzZgloszenia = (page: Page) => page.locator('[data-formularz="zgloszenie"]');
 
 test.describe('logowanie kodem', () => {
-  test('dobry kod: panel, menu z „Mój panel” i adresem, token poza adresem strony', async ({ page }) => {
+  test('dobry kod: panel, token poza adresem strony', async ({ page }) => {
     await zaloguj(page);
     expect(page.url()).not.toMatch(/sesja|token/i);
     const token = await page.evaluate(() => localStorage.getItem('fmp-sesja'));
     expect(token).toBeTruthy();
     expect(page.url()).not.toContain(token!);
+  });
+
+  // Menu z makiety v4 nie ma stanu zalogowania („Mój panel” i adres e-mail w szufladzie) – wróci
+  // albo zniknie razem z nowym panelem uczestnika (zlecenie frontend v4, część 7).
+  test.fixme('menu po zalogowaniu: „Mój panel” i adres', async ({ page }) => {
+    await zaloguj(page);
     await page.getByRole('link', { name: 'Otwórz menu' }).click();
     const szuflada = page.locator('.szuflada__stopka');
     await expect(szuflada.getByRole('link', { name: 'Mój panel' })).toBeVisible();
@@ -274,7 +280,8 @@ test.describe('zgody, wyłączony panel, organizator, wylogowanie', () => {
     await expect(page.locator('html')).not.toHaveClass(/zalogowany/);
   });
 
-  test('strona główna po zalogowaniu: „Twój następny krok” zamiast najbliższego terminu', async ({ page }) => {
+  // Strona główna z makiety v4 nie ma „Twojego następnego kroku” – do decyzji przy nowym panelu (część 7).
+  test.fixme('strona główna po zalogowaniu: „Twój następny krok” zamiast najbliższego terminu', async ({ page }) => {
     await zaloguj(page, U1);
     await page.goto(`./?${PRZED_REJESTRACJA}`);
     await expect(page.locator('[data-nastepny-krok]')).toBeVisible();

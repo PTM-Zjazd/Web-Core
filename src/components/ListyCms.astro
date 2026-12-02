@@ -1,0 +1,39 @@
+---
+/**
+ * Listy z CMS (pole `listy` stron w Web-Tresci/strony): nagłówek i wiersze „etykieta – wartość –
+ * dopisek” w układzie podstron v4 (np. Najważniejsze na stronie Edukacja). Pola *_en – po angielsku.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { jezykStrony, przeklad } from '../i18n';
+
+interface Props {
+  listy: CollectionEntry<'strony'>['data']['listy'];
+}
+
+const jezyk = jezykStrony(Astro);
+const { listy } = Astro.props;
+const kotwica = (_: string, i: number) => `lista-${i + 1}`;
+---
+
+{
+  listy.map((l, i) => (
+    <section class="pd-sek" aria-labelledby={kotwica(l.tytul, i)}>
+      <h2 id={kotwica(l.tytul, i)}>{przeklad(l, 'tytul', jezyk)}</h2>
+      <ul class="pd-lista">
+        {l.wiersze.map((w) => {
+          const k = przeklad(w, 'k', jezyk);
+          const d = przeklad(w, 'd', jezyk);
+          return (
+            <li class="pd-w">
+              {k && <span class="pd-k">{k}</span>}
+              <span>
+                <span class="pd-v">{przeklad(w, 'v', jezyk)}</span>
+                {d && <span class="pd-d">{d}</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))
+}

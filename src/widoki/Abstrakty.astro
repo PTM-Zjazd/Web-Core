@@ -1,0 +1,144 @@
+---
+/**
+ * Abstrakty i prelegenci (makieta v4): wyszukiwarka (osoba, tytuł, uczelnia, MSC), filtr typu
+ * wystąpienia, licznik; lista prelegentów z lewej i karta wybranej osoby z prawej – wystąpienia
+ * (typ, termin, sala, tytuł, sesja lub nagroda, „Abstrakt (PDF)”, MSC, „Pokaż w programie”,
+ * „Dodaj do mojego planu”), „Sylwetka” przy prelegentach plenarnych i laureatach.
+ *
+ * Bez JavaScriptu: lista prowadzi kotwicami do kart (:target). Skrypt: src/scripts/program/abstrakty.ts.
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Portret from '../components/Portret.astro';
+import Znak from '../components/program/Znak.astro';
+import PrzyciskPlanu from '../components/program/PrzyciskPlanu.astro';
+import '../styles/dzial-program.css';
+import { jezykStrony, t } from '../i18n';
+import { liczba } from '../lib/odmiana';
+import { IKONA_TYPU, TYPY_WYSTAPIEN, abstrakty, wstaw } from '../lib/program';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialProgram;
+const { prelegenci, domyslny } = await abstrakty(jezyk);
+const wystapien = prelegenci.reduce((n, o) => n + o.wystapienia.length, 0);
+---
+
+<Baza tytul={napisy.strony['program/abstrakty']} strona="program/abstrakty">
+  <NaglowekStrony strona="program/abstrakty" podtytul={p.kafelki.abstrakty.o} />
+  <div class="kontener pd" data-abstrakty data-licznik={p.licznik}>
+    <div class="b-szukaj">
+      <label class="szukaj">
+        <Znak ikona="search" />
+        <span class="sr-only">{p.szukaj}</span>
+        <input type="search" placeholder={p.szukajPodpowiedz} autocomplete="off" data-szukaj />
+      </label>
+      <p class="b-licznik" data-licznik-wynik aria-live="polite">{wstaw(p.licznik, { p: prelegenci.length, w: wystapien })}</p>
+    </div>
+    <div class="b-filtry" role="group" aria-label={p.typWystapienia}>
+      {
+        TYPY_WYSTAPIEN.map((typ) => (
+          <button type="button" class="chip" data-typ={typ} data-filtr-typ={typ} aria-pressed="false">
+            <Znak ikona={IKONA_TYPU[typ]} rozmiar={16} class="znak-typu" />
+            {p.typyWystapien[typ].g}
+          </button>
+        ))
+      }
+      <button type="button" class="chip b-bez" data-filtr-bez>{p.wszystkieTypy}</button>
+    </div>
+
+    <div class="b-uklad">
+      <nav aria-label={p.prelegenci}>
+        <ul class="b-lista">
+          {
+            prelegenci.map((o) => (
+              <li data-os={o.id} data-szukaj={o.szukaj} data-typy={o.wystapienia.map((w) => w.typ).join(' ')}>
+                <a class="b-os" href={`#os-${o.id}`} aria-current={o.id === domyslny ? 'true' : 'false'}>
+                  <Portret nazwa={o.nazwa} szerokosc={88} />
+                  <span class="b-os-t">
+                    <span class="b-os-n">{o.nazwa}</span>
+                    <span class="b-os-a">{o.afiliacja}</span>
+                  </span>
+                  <span class="b-os-typy">
+                    {o.wystapienia.map((w) => (
+                      <span data-typ={w.typ}>
+                        <Znak ikona={IKONA_TYPU[w.typ]} rozmiar={16} class="znak-typu" />
+                      </span>
+                    ))}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="b-pusto" data-pusto hidden>{p.pusto}</p>
+      </nav>
+      <div class="b-karty">
+        {
+          prelegenci.map((o) => (
+            <section class:list={['b-karta', { wybrany: o.id === domyslny }]} id={`os-${o.id}`} data-os={o.id} aria-labelledby={`os-${o.id}-n`}>
+              <div class="b-karta-glowa">
+                <Portret nazwa={o.nazwa} szerokosc={224} />
+                <div>
+                  <h2 id={`os-${o.id}-n`}>{o.nazwa}</h2>
+                  <p class="b-karta-afil">{o.afiliacja}</p>
+                  <p class="b-karta-ile">{liczba(o.wystapienia.length, p.formyWystapien)}</p>
+                  {o.sylwetka && (
+                    <p class="b-karta-syl">
+                      <a class="pd-l" href={o.sylwetka}>
+                        {p.sylwetka}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              </div>
+              {o.wystapienia.map((w) => (
+                <article class="b-wyst" data-typ={w.typ}>
+                  <header>
+                    <Znak ikona={IKONA_TYPU[w.typ]} class="znak-typu" />
+                    <span>{p.typyWystapien[w.typ].n}</span>
+                    <span class="b-wyst-gdzie">
+                      <span>
+                        <Znak ikona="clock" rozmiar={14} />
+                        {w.kiedy}
+                      </span>
+                      <span>
+                        <Znak ikona="pin" rozmiar={14} />
+                        {w.referat.sala}
+                      </span>
+                    </span>
+                  </header>
+                  <div class="b-wyst-cialo">
+                    <h3>{w.referat.tytul}</h3>
+                    {w.kontekst && <p class="b-wyst-k">{w.kontekst}</p>}
+                    {w.pdf && (
+                      <p class="b-wyst-pdf">
+                        <a class="pdf-link" href={w.pdf} target="_blank" rel="noopener">
+                          <Znak ikona="pdf" />
+                          {p.abstrakt}
+                        </a>
+                      </p>
+                    )}
+                    {w.referat.msc && <p class="mono">{`${napisy.sylwetka.msc} ${w.referat.msc}`}</p>}
+                    <div class="b-wyst-akcje">
+                      <a class="lnk" href={w.wProgramie}>
+                        <Znak ikona="cal" rozmiar={15} />
+                        {p.pokazWProgramie}
+                      </a>
+                      <PrzyciskPlanu klucz={w.referat.id} wariant="lnk" />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</Baza>
+
+<script>
+  import '../scripts/program/plan';
+  import '../scripts/program/abstrakty';
+</script>

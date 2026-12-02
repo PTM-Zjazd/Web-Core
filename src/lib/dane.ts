@@ -52,8 +52,8 @@ export interface Referat {
   typ: TypReferatu;
   tytul: string;
   prelegent: string;
-  /** Identyfikator osoby (p1, l1…) – łączy referat z wpisem prelegenta w CMS. */
-  prelegent_id: string;
+  /** Identyfikator osoby (p1, l1…) – łączy referat z wpisem prelegenta w CMS; null – prelegent bez sylwetki. */
+  prelegent_id: string | null;
   afiliacja: string;
   /** Klasyfikacja MSC 2020, np. „35K57”. */
   msc: string;

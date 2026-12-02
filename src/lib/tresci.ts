@@ -195,3 +195,9 @@ export function etykietaDnia(kal: Kalendarz, dzien: number, jezyk: Jezyk, nazwy:
 export function godziny(od: string, doG: string): string {
   return `${od}–${doG}`;
 }
+
+/** Data dnia Forum pod nazwą dnia: „data testowa” albo „6 września” / „6 September”. */
+export function dataDniaKrotko(kal: Kalendarz, dzien: number, jezyk: Jezyk): string {
+  if (kal.datyTestowe) return jezyk === 'en' ? 'test date' : 'data testowa';
+  return new Intl.DateTimeFormat(locale(jezyk), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${dataDnia(kal.poczatekForum, dzien)}T12:00:00Z`));
+}

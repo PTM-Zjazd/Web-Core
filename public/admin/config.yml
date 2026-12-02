@@ -69,6 +69,29 @@ collections:
           - { name: tekst, label: Tekst, widget: string }
       - { name: link, label: Link pod zestawieniem, widget: string, required: false, hint: 'Adres https:// (np. mapa) albo ścieżka podstrony, np. rejestracja. Bez osadzonych map.' }
       - { name: linkTekst, label: Tekst linku, widget: string, required: false, hint: 'Np. Otwórz w mapach, Jak się zgłosić.' }
+      - { name: linkTekst_en, label: Tekst linku (EN), widget: string, required: false }
+      - name: listy
+        label: Listy (wiersze etykieta – wartość – dopisek)
+        label_singular: Lista
+        widget: list
+        required: false
+        hint: 'Np. Najważniejsze (Edukacja). Etykieta po lewej, wartość pogrubiona, dopisek pod nią.'
+        summary: '{{tytul}}'
+        fields:
+          - { name: tytul, label: Nagłówek, widget: string }
+          - { name: tytul_en, label: Nagłówek (EN), widget: string, required: false }
+          - name: wiersze
+            label: Wiersze
+            label_singular: Wiersz
+            widget: list
+            summary: '{{k}} – {{v}}'
+            fields:
+              - { name: k, label: Etykieta, widget: string, required: false, hint: 'Np. Kiedy, Gdzie, Dla kogo.' }
+              - { name: k_en, label: Etykieta (EN), widget: string, required: false }
+              - { name: v, label: Wartość, widget: string }
+              - { name: v_en, label: Wartość (EN), widget: string, required: false }
+              - { name: d, label: Dopisek, widget: string, required: false }
+              - { name: d_en, label: Dopisek (EN), widget: string, required: false }
       - name: sekcje
         label: Listy z nagłówkiem
         label_singular: Lista
@@ -88,6 +111,73 @@ collections:
       - { name: uwaga, label: Dopisek o danych przykładowych, widget: string, required: false }
       - { name: body, label: Treść, widget: markdown, required: false, hint: 'Lista w postaci „**Nazwa** opis” wyświetla się jako wiersze z liniami.' }
       - { name: tresc_en, label: Treść (EN), widget: text, required: false, hint: 'Akapity rozdzielone pustą linią. Puste – wersja angielska pokaże treść polską.' }
+
+  - name: program-ramowy
+    label: Program ramowy
+    files:
+      - name: program
+        label: Program ramowy
+        file: program-ramowy/program.yml
+        fields:
+          - name: wydarzenia
+            label: Wydarzenia
+            label_singular: Wydarzenie
+            widget: list
+            hint: 'Otwarcie i nagrody, panele i warsztaty, wydarzenia towarzyszące, posiłki i przerwy. Wykłady plenarne, wykłady laureatów i bloki sesji tematycznych przychodzą z danych programu (Arkusz) – tu ich nie wpisuj.'
+            summary: '{{dzien}} · {{od}}–{{do}} · {{tytul}}'
+            fields:
+              - name: dzien
+                label: Dzień
+                widget: select
+                options:
+                  - { label: Poniedziałek, value: 0 }
+                  - { label: Wtorek, value: 1 }
+                  - { label: Środa, value: 2 }
+                  - { label: Czwartek, value: 3 }
+                  - { label: Piątek, value: 4 }
+              - { name: od, label: Od (GG:MM), widget: string, pattern: ['^\d{1,2}:\d{2}$', 'Godzina w zapisie GG:MM, np. 9:00'] }
+              - { name: do, label: Do (GG:MM), widget: string, pattern: ['^\d{1,2}:\d{2}$', 'Godzina w zapisie GG:MM, np. 10:30'] }
+              - name: typ
+                label: Typ
+                widget: select
+                options:
+                  - { label: Otwarcie i nagrody, value: nagrody }
+                  - { label: Edukacja i panele, value: edu }
+                  - { label: Wydarzenie towarzyszące, value: tow }
+                  - { label: Posiłek, value: posilek }
+                  - { label: Przerwa kawowa, value: przerwa }
+              - name: laureaci
+                label: Lista laureatów w szczegółach
+                widget: select
+                required: false
+                hint: 'Tylko przy nagrodach: wręczenie (laureaci z nagrodami) albo wykłady laureatów (z godzinami i tytułami).'
+                options:
+                  - { label: Wręczenie nagród, value: nagrody }
+                  - { label: Wykłady laureatów, value: wyklady }
+              - { name: tytul, label: Tytuł, widget: string }
+              - { name: tytul_en, label: Tytuł (EN), widget: string, required: false }
+              - { name: sala, label: Sala lub miejsce, widget: string }
+              - { name: sala_en, label: Sala lub miejsce (EN), widget: string, required: false }
+              - { name: opis, label: Opis, widget: text, required: false }
+              - { name: opis_en, label: Opis (EN), widget: text, required: false }
+
+  - name: opisy-sesji
+    label: Opisy sesji
+    files:
+      - name: opisy
+        label: Opisy sesji tematycznych
+        file: sesje/opisy.yml
+        fields:
+          - name: sesje
+            label: Sesje
+            label_singular: Sesja
+            widget: list
+            hint: 'Opis pod tytułem na stronie sesji. Nazwa, sala, organizator i bloki przychodzą z danych programu (Arkusz).'
+            summary: '{{id}}'
+            fields:
+              - { name: id, label: Identyfikator sesji (z Arkusza), widget: string, hint: 'Np. S01.' }
+              - { name: opis, label: Opis, widget: text }
+              - { name: opis_en, label: Opis (EN), widget: text, required: false }
 
   - name: wazne-daty
     label: Ważne daty

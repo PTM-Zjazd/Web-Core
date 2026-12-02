@@ -58,6 +58,31 @@ const strony = defineCollection({
       .default([]),
     /** Dopisek o danych przykładowych pod treścią. */
     uwaga: opcjonalne(z.string()),
+    linkTekst_en: opcjonalne(z.string()),
+    /**
+     * Listy v4: nagłówek i wiersze „etykieta – wartość – dopisek” (np. Najważniejsze na stronie
+     * Edukacja; Adres i wejście, Sale na stronie Miejsce wykładów).
+     */
+    listy: z
+      .array(
+        z.object({
+          tytul: z.string().min(1),
+          tytul_en: opcjonalne(z.string()),
+          wiersze: z
+            .array(
+              z.object({
+                k: opcjonalne(z.string()),
+                k_en: opcjonalne(z.string()),
+                v: z.string().min(1),
+                v_en: opcjonalne(z.string()),
+                d: opcjonalne(z.string()),
+                d_en: opcjonalne(z.string()),
+              }),
+            )
+            .default([]),
+        }),
+      )
+      .default([]),
   }),
 });
 
@@ -230,7 +255,51 @@ const prelegenci = defineCollection({
     }),
 });
 
+const godzina = z.string().regex(/^\d{1,2}:\d{2}$/, 'Godzina: GG:MM');
+
+/**
+ * Program ramowy: otwarcie i nagrody, edukacja i panele, wydarzenia towarzyszące, posiłki i przerwy.
+ * Wykłady plenarne, wykłady laureatów i bloki sesji tematycznych są w danych programu (Arkusz);
+ * kalendarz w dziale Program składa jedno i drugie (src/lib/program.ts).
+ */
+const programRamowy = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('program-ramowy') }),
+  schema: z.object({
+    wydarzenia: z
+      .array(
+        z.object({
+          /** 0 = poniedziałek … 4 = piątek. */
+          dzien: z.number().int().min(0).max(4),
+          od: godzina,
+          do: godzina,
+          typ: z.enum(['nagrody', 'edu', 'tow', 'posilek', 'przerwa']),
+          /** Wręczenie nagród (lista laureatów z nagrodami) albo wykłady laureatów (z godzinami i tytułami). */
+          laureaci: opcjonalne(z.enum(['nagrody', 'wyklady'])),
+          tytul: z.string().min(1),
+          tytul_en: opcjonalne(z.string()),
+          sala: z.string().min(1),
+          sala_en: opcjonalne(z.string()),
+          opis: opcjonalne(z.string()),
+          opis_en: opcjonalne(z.string()),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+/** Opisy sesji tematycznych (lead na stronie sesji). Nazwa, sala, organizator i bloki – z Arkusza. */
+const opisySesji = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('sesje') }),
+  schema: z.object({
+    sesje: z
+      .array(z.object({ id: z.string().min(1), opis: z.string().min(1), opis_en: opcjonalne(z.string()) }))
+      .default([]),
+  }),
+});
+
 export const collections = {
+  'program-ramowy': programRamowy,
+  'opisy-sesji': opisySesji,
   strony,
   'wazne-daty': wazneDaty,
   oplaty,

@@ -1,0 +1,288 @@
+---
+/**
+ * Strona działu Program (makieta v4): kafelki podstron pod banerem, „Program ramowy” z „Mój plan · N”,
+ * kalendarz pięciu dni (9:00–21:00) z wydarzeniami w kolorach typów, legenda-filtr i panel
+ * szczegółów wydarzenia (wykład plenarny z sylwetką i abstraktem, sesje równoległe z referatem
+ * „teraz”, laureaci). Na telefonie – zakładki dni.
+ *
+ * Bez JavaScriptu: kalendarz przewija się w bok, wydarzenie otwiera panel kotwicą (:target).
+ * Skrypt (src/scripts/program/kalendarz.ts): czerwona linia „teraz”, trwające wydarzenie, „dziś”,
+ * zakładki dni, filtr legendy, panel jako okno dialogowe. Czas: strefa Forum, ?teraz= do podglądu.
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Znak from '../components/program/Znak.astro';
+import PrzyciskPlanu from '../components/program/PrzyciskPlanu.astro';
+import '../styles/dzial-program.css';
+import { jezykStrony, sciezka, t } from '../i18n';
+import { liczba } from '../lib/odmiana';
+import { IKONA_TYPU, TYPY, laureaciOgloszeni, sesjeProgramu, wstaw, wydarzenia, type Ikona } from '../lib/program';
+import { dataDniaKrotko, etykietaDnia, godziny, osoby, wazneDaty } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialProgram;
+const kal = await wazneDaty(jezyk);
+const lista = await wydarzenia(jezyk);
+const sesje = await sesjeProgramu(jezyk);
+const plenarni = await osoby(jezyk, 'plenarny');
+const laureaci = (await laureaciOgloszeni()) ? await osoby(jezyk, 'laureat') : [];
+const laureaciWgWykladu = [...laureaci].sort((a, b) => (a.wyklad?.od ?? '').localeCompare(b.wyklad?.od ?? '', 'pl', { numeric: true }));
+
+const kafelki: { klucz: string; n: string; o: string; ikona: Ikona }[] = [
+  { klucz: 'program/abstrakty', n: p.kafelki.abstrakty.n, o: p.kafelki.abstrakty.o, ikona: 'doc' },
+  { klucz: 'program/sesje', n: p.kafelki.sesje.n, o: liczba(sesje.length, p.formySesji), ikona: 'grid' },
+  { klucz: 'program/plenarne', n: p.kafelki.plenarne.n, o: liczba(plenarni.length, p.formyPrelegentow), ikona: 'mic' },
+  { klucz: 'program/nagrody', n: p.kafelki.nagrody.n, o: p.kafelki.nagrody.o, ikona: 'medal' },
+  { klucz: 'program/edukacja', n: p.kafelki.edukacja.n, o: p.kafelki.edukacja.o, ikona: 'book' },
+  { klucz: 'program/wydarzenia', n: p.kafelki.wydarzenia.n, o: p.kafelki.wydarzenia.o, ikona: 'star' },
+];
+
+const DNI = [0, 1, 2, 3, 4] as const;
+const dni = DNI.map((d) => ({ d, nazwa: napisy.dni.nazwy[d] ?? '', data: dataDniaKrotko(kal, d, jezyk) }));
+const godzinySiatki = Array.from({ length: 13 }, (_, i) => ({ n: `${i + 9}:00`, top: i * 90 - 3 }));
+const PX = 1.5;
+const geometria = (odMin: number, doMin: number) => {
+  const h = (doMin - odMin) * PX - 4;
+  return { top: Math.round((odMin - 540) * PX + 5), h: Math.round(h), maly: h < 60, maSala: h >= 80, maSale: h >= 120, szczegoly: h >= 150 };
+};
+const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
+---
+
+<Baza tytul={napisy.strony.program} strona="program">
+  <NaglowekStrony strona="program" kafelki />
+  <div class="kontener pd pd--pod-kafelkami">
+    <nav class="kafelki-dzialu" aria-label={p.wiecej}>
+      {
+        kafelki.map((k) => (
+          <a class="pole" href={sciezka(k.klucz, jezyk)}>
+            <Znak ikona={k.ikona} rozmiar={24} grubosc={1.5} class="pole__ikona" />
+            <b>{k.n}</b>
+            <span class="pole__opis">{k.o}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="prog-glowa" id="program-ramowy">
+      <div>
+        <h2>{p.ramowy}</h2>
+        <p>{p.lead}</p>
+      </div>
+      <a class="moj-plan" href={sciezka('program/moj-plan', jezyk)}>
+        <Znak ikona="calPlan" />{p.mojPlan}<span data-plan-licznik></span>
+      </a>
+    </div>
+
+    <div class="kal" data-kalendarz data-poczatek={kal.poczatekForum} data-teraz={p.teraz} data-dzis={p.dzis}>
+      <div class="kal-dni" role="tablist" aria-label={p.dzien}>
+        {
+          dni.map((x) => (
+            <button type="button" role="tab" id={`kal-tab-${x.d}`} aria-controls={`kal-dzien-${x.d}`} aria-selected={x.d === 0 ? 'true' : 'false'} tabindex={x.d === 0 ? 0 : -1} data-dzien={x.d}>
+              <span data-nazwa>{x.nazwa}</span>
+              <small>{x.data}</small>
+            </button>
+          ))
+        }
+      </div>
+      <div class="kal-ramka">
+        <div class="kal-min">
+          <div class="kal-glowa" aria-hidden="true">
+            <div></div>
+            {
+              dni.map((x) => (
+                <div data-dzien={x.d}>
+                  <span class="kal-n">
+                    {x.nazwa}
+                    <span class="kal-dzis">{p.dzis}</span>
+                  </span>
+                  <span class="kal-data">{x.data}</span>
+                </div>
+              ))
+            }
+          </div>
+          <div class="kal-siatka">
+            <div class="kal-godz" aria-hidden="true">
+              {godzinySiatki.map((g) => <span style={`top:${g.top}px`}>{g.n}</span>)}
+            </div>
+            {
+              dni.map((x) => (
+                <section class:list={['kal-kol', { on: x.d === 0 }]} id={`kal-dzien-${x.d}`} data-dzien={x.d} role="tabpanel" aria-labelledby={`kal-tab-${x.d}`}>
+                  <h3 class="sr-only">{`${x.nazwa}, ${x.data}`}</h3>
+                  <ul class="sr-lista">
+                    {lista
+                      .filter((e) => e.dzien === x.d)
+                      .map((e) => {
+                        const g = geometria(e.odMin, e.doMin);
+                        const czas = godziny(e.od, e.do);
+                        return (
+                          <li>
+                            <a
+                              class="ev"
+                              href={`#w-${e.id}`}
+                              data-typ={e.typ}
+                              data-dzien={e.dzien}
+                              data-od={e.odMin}
+                              data-do={e.doMin}
+                              data-panel={`w-${e.id}`}
+                              style={`top:${g.top}px;height:${g.h}px`}
+                              aria-label={`${czas}, ${p.typy[e.typ]}, ${e.tytul}, ${e.sala}`}
+                            >
+                              <span class="ev-g">
+                                <Znak ikona={IKONA_TYPU[e.typ]} rozmiar={14} class="znak-typu" />
+                                <span class="ev-czas">{czas}</span>
+                                {g.maly && <span class="ev-mt">{e.tytul}</span>}
+                              </span>
+                              {!g.maly && (
+                                <>
+                                  <span class="ev-t">{e.tytul}</span>
+                                  {e.podtytul && <span class="ev-p">{e.podtytul}</span>}
+                                  {g.maSale && e.bloki.length > 0 && (
+                                    <span class="ev-sale">
+                                      {e.bloki.map((b) => (
+                                        <span>{b.sesja.sala}</span>
+                                      ))}
+                                    </span>
+                                  )}
+                                  {g.maSala && (
+                                    <span class="ev-sala">
+                                      <Znak ikona="pin" rozmiar={11} grubosc={2} />
+                                      {e.sala}
+                                    </span>
+                                  )}
+                                  {g.szczegoly && (
+                                    <span class="ev-szcz">
+                                      <Znak ikona="doc" rozmiar={11} grubosc={2} />
+                                      {p.szczegoly}
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </a>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </section>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <h2 class="kal-leg-h">{p.legenda}</h2>
+      <div class="kal-leg" role="group" aria-label={p.legendaGrupa}>
+        {
+          TYPY.map((typ) => (
+            <button type="button" class="chip" data-typ={typ} data-filtr-typ={typ} aria-pressed="false">
+              <Znak ikona={IKONA_TYPU[typ]} rozmiar={16} class="znak-typu" />
+              {p.typy[typ]}
+            </button>
+          ))
+        }
+        <button type="button" class="chip kal-bez" data-filtr-bez>{p.pokazWszystkie}</button>
+      </div>
+      <p class="kal-uwaga">{p.uwaga}</p>
+    </div>
+
+    {
+      lista.map((e) => (
+        <aside class="kp" id={`w-${e.id}`} data-typ={e.typ} role="dialog" aria-modal="true" aria-labelledby={`w-${e.id}-t`} tabindex="-1" data-dzien={e.dzien} data-od={e.odMin} data-do={e.doMin}>
+          <div class="kp-glowa">
+            <a class="kp-zamknij" href="#program-ramowy" data-zamknij aria-label={p.zamknij}>
+              <Znak ikona="x" rozmiar={20} />
+            </a>
+            <p class="kp-typ">
+              <Znak ikona={IKONA_TYPU[e.typ]} class="znak-typu" />
+              {p.typy[e.typ]}
+            </p>
+            <h2 class="kp-t" id={`w-${e.id}-t`}>
+              {e.osoba ? <a href={e.osoba.href}>{e.tytul}</a> : e.tytul}
+            </h2>
+            {e.typ === 'plen' && e.podtytul && <p class="kp-p">{e.podtytul}</p>}
+            {e.afiliacja && <p class="kp-a">{e.afiliacja}</p>}
+          </div>
+          <div class="kp-cialo">
+            <p class="kp-w">
+              <Znak ikona="clock" />
+              {`${etykietaDnia(kal, e.dzien, jezyk, napisy.dni.nazwy)} · ${godziny(e.od, e.do)}`}
+            </p>
+            <p class="kp-w">
+              <Znak ikona="pin" />
+              {e.sala}
+            </p>
+            {e.opis && <p class="kp-opis">{e.opis}</p>}
+            {e.bloki.length > 0 && (
+              <>
+                <h3 class="kp-h">{p.sesjeRownolegle}</h3>
+                <ul class="kp-rown">
+                  {e.bloki.map((b) => (
+                    <li>
+                      <a class="k-rw" href={`${sciezka(`program/sesje/${b.sesja.id}`, jezyk)}?blok=${b.klucz}`}>
+                        <span class="k-rw-sala">{b.sesja.sala}</span>
+                        <span>
+                          <span class="k-rw-n">{b.sesja.nazwa}</span>
+                          <span class="k-rw-o">{b.sesja.organizator}</span>
+                          {b.referaty[0] && (
+                            <span class="k-rw-t" data-pierwszy>
+                              {wstaw(p.pierwszyReferat, { t: b.referaty[0].tytul })}
+                            </span>
+                          )}
+                          {b.referaty.map((r) => (
+                            <span class="k-rw-t" data-ref-od={r.od} data-ref-do={r.do} hidden>
+                              <span class="k-kr" aria-hidden="true" />
+                              {wstaw(p.terazRef, { t: r.tytul })}
+                            </span>
+                          ))}
+                        </span>
+                        <Znak ikona="dalej" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {e.laureaci && laureaci.length > 0 && (
+              <>
+                <h3 class="kp-h kp-h--laur">{p.laureaci}</h3>
+                <ul class="kp-laur">
+                  {(e.laureaci === 'wyklady' ? laureaciWgWykladu : laureaci).map((o) => (
+                    <li>
+                      <a class="k-laur" href={o.href}>
+                        <span class="k-laur-n">{o.nazwa}</span>
+                        <span class="k-laur-d">{e.laureaci === 'wyklady' && o.wyklad ? `${o.wyklad.od} · ${o.wyklad.tytul}` : o.nagroda}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {(e.plan || e.pdf || e.typ === 'edu') && (
+              <div class="kp-akcje">
+                {e.plan && <PrzyciskPlanu klucz={e.plan} wariant="panel" />}
+                {e.pdf && (
+                  <a class="kp-przyc kp-przyc--obrys" href={e.pdf} target="_blank" rel="noopener">
+                    <Znak ikona="doc" rozmiar={16} />
+                    {p.abstrakt}
+                  </a>
+                )}
+                {e.typ === 'edu' && (
+                  <a class="kp-przyc kp-przyc--obrys" href={abstraktyEdu}>
+                    <Znak ikona="doc" rozmiar={16} />
+                    {p.abstrakty}
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </aside>
+      ))
+    }
+    <a class="kp-zaslona" href="#program-ramowy" data-zamknij tabindex="-1" aria-hidden="true"></a>
+  </div>
+</Baza>
+
+<script>
+  import '../scripts/program/plan';
+  import '../scripts/program/kalendarz';
+</script>

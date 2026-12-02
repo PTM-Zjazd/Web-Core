@@ -8,6 +8,9 @@
  * Ścieżki względem /Web-Core/. Uruchamia własny `astro preview` (port 4329) i zamyka go na końcu.
  * Używa Chrome zainstalowanego w systemie (channel 'chrome'), więc nie pobiera przeglądarki.
  * Dopisek „#ciemny” na końcu ścieżki robi zrzut w trybie ciemnym (?motyw=ciemny).
+ * „~kotwica” dodaje kotwicę do adresu (np. otwarty panel: program?teraz=…~w-sesje-2-1030) – wtedy
+ * zrzut obejmuje tylko widok okna. „@nazwa” na końcu ustala nazwę pliku. „$klucz,klucz” wypełnia
+ * „Mój plan” (localStorage fmp11-plan) przed wejściem na stronę, np. 'program/moj-plan$W2,R018@plan'.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -41,7 +44,10 @@ const SZEROKOSCI = [
 
 try {
   for (const wpis of sciezki) {
-    const [sciezka, motyw] = wpis.split('#');
+    const [bezNazwy = '', wlasnaNazwa] = wpis.split('@');
+    const [bezPlanu = '', plan] = bezNazwy.split('$');
+    const [zKotwica = '', motyw] = bezPlanu.split('#');
+    const [sciezka = '', kotwica] = zKotwica.split('~');
     for (const s of SZEROKOSCI) {
       const kontekst = await przegladarka.newContext({
         viewport: s.viewport,
@@ -53,12 +59,14 @@ try {
         colorScheme: motyw === 'ciemny' ? 'dark' : 'light',
         reducedMotion: 'reduce',
       });
+      if (plan) await kontekst.addInitScript((klucze) => localStorage.setItem('fmp11-plan', JSON.stringify(klucze)), plan.split(','));
       const strona = await kontekst.newPage();
       // trailingSlash: 'always' – „program” i „program?x” dostają ukośnik przed zapytaniem.
       const [droga, zapytanie] = sciezka.split('?');
       const zUkosnikiem = droga === '' || droga.endsWith('/') ? droga : `${droga}/`;
       const adres = new URL(`http://127.0.0.1:${PORT}/Web-Core/${zUkosnikiem}${zapytanie ? `?${zapytanie}` : ''}`);
       if (motyw) adres.searchParams.set('motyw', motyw);
+      if (kotwica) adres.hash = kotwica;
       await strona.goto(adres.href, { waitUntil: 'networkidle' });
       await strona.evaluate(() => document.fonts.ready);
       // Obrazy z loading="lazy" ładują się dopiero przy przewinięciu – przewijamy całą stronę.
@@ -70,9 +78,9 @@ try {
         window.scrollTo(0, 0);
       });
       await strona.waitForLoadState('networkidle');
-      const slug = (sciezka.replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/\//g, '-') || 'glowna') + (motyw ? `-${motyw}` : '');
+      const slug = wlasnaNazwa ?? (sciezka.replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/\//g, '-') || 'glowna') + (motyw ? `-${motyw}` : '');
       const plik = join(katalog, `${slug}__${s.nazwa}.png`);
-      await strona.screenshot({ path: plik, fullPage: true });
+      await strona.screenshot({ path: plik, fullPage: !kotwica });
       console.log(plik);
       await kontekst.close();
     }
