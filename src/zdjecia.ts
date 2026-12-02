@@ -50,8 +50,6 @@ export const paski: Partial<Record<KluczStrony, Kadr>> = {
   'program/wystapienia': { plik: 'niebo', pozycja: 'center 60%' },
   rejestracja: { plik: 'brama', pozycja: 'center 40%' },
   uczestnicy: { plik: 'neptun', pozycja: 'center 72%' },
-  'uczestnicy/lista': { plik: 'neptun', pozycja: '20% 85%' },
-  'uczestnicy/prelegenci': { plik: 'neptun', pozycja: 'center 12%' },
   pobyt: { plik: 'panorama', pozycja: 'center 62%' },
   'pobyt/miejsce': { plik: 'artus', pozycja: 'center 28%' },
   'pobyt/dojazd': { plik: 'panorama', pozycja: 'center 25%' },
@@ -82,12 +80,6 @@ export const kafelkiPobytu = {
   gdansk: { plik: 'dluga', pozycja: 'center 35%' },
   'na-miejscu': { plik: 'neptun', pozycja: 'center 35%' },
 } satisfies Record<string, Kadr>;
-
-/** Kafelki Uczestników: dwa kadry jednego zdjęcia (jak kafelki O Forum). */
-export const kafelkiUczestnikow = {
-  lista: { plik: 'neptun', x: '-2%', y: '-104%' },
-  prelegenci: { plik: 'neptun', x: '-56%', y: '-4%' },
-} satisfies Record<string, { plik: Plik; x: string; y: string }>;
 
 /**
  * Kafelki O Forum: cztery kadry jednego zdjęcia. Zdjęcie ma 220% szerokości i wysokości kafelka,

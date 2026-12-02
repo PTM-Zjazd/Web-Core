@@ -72,7 +72,6 @@ const CIEMNE = [
   'program/nagrody/',
   'rejestracja/',
   'uczestnicy/',
-  'uczestnicy/prelegenci/',
   'pobyt/',
   'pobyt/miejsce/',
   'pobyt/na-miejscu/',

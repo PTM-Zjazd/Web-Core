@@ -157,7 +157,8 @@ export function gwiazdozbior(klucz: KluczGwiazdozbioru): Gwiazdozbior {
     gwiazdy: punkty,
     linia: punkty.map((p) => `${p.x},${p.y}`).join(' '),
     tlo,
-    lx: f1(Math.min(...punkty.map((p) => Number(p.x))) - 10),
+    // Podpis pod lewym skrajem figury, ale tak, żeby zmieścił się przed prawą krawędzią (17 px kursywą ≈ 8,5 px na znak).
+    lx: f1(Math.min(Math.min(...punkty.map((p) => Number(p.x))) - 10, 1425 - nazwa.length * 8.5)),
     ly: f1(Math.max(...punkty.map((p) => Number(p.y))) + 34),
   };
 }

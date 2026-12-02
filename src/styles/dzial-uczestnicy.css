@@ -1,0 +1,171 @@
+/*
+ * Dział Uczestnicy (makieta v4): pasek narzędzi (wyszukiwarka, przełącznik kolejności, licznik)
+ * i siatka kafelków z inicjałami.
+ */
+.uc-narzedzia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+/* Wyszukiwarka i przełącznik działają tylko ze skryptem. */
+.uc-tylko-js {
+  display: none !important;
+}
+
+.js .szukaj.uc-tylko-js {
+  display: flex !important;
+}
+
+.js .k-tryb.uc-tylko-js {
+  display: inline-flex !important;
+}
+
+.uc-licznik {
+  margin: 0 0 0 auto;
+  font-size: 15px;
+  color: var(--pomocniczy);
+}
+
+/* Przełącznik dwóch stanów (jak w makiecie): wciśnięty – jasny gradient działu. */
+.k-tryb {
+  display: inline-flex;
+  border: 1px solid var(--pole-ramka);
+  border-radius: var(--promien);
+  overflow: hidden;
+}
+
+.k-tryb button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  background: var(--tlo);
+  border: 0;
+  font: 500 15px var(--kroj);
+  color: var(--pomocniczy);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.k-tryb button + button {
+  border-left: 1px solid var(--pole-ramka);
+}
+
+.k-tryb button svg {
+  flex: none;
+  color: var(--dz-tekst);
+}
+
+.k-tryb button[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--pole-1) 0%, var(--pole-2) 55%, var(--pole-3) 100%);
+  font-weight: 600;
+  color: var(--tekst-mocny);
+}
+
+.k-tryb button[aria-pressed='false']:hover {
+  background: var(--pole-3);
+  color: var(--tekst-mocny);
+}
+
+.k-tryb button:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: -2px;
+}
+
+/* Telefon: przełącznik na całą szerokość, napisy w jednej linii. */
+@media (max-width: 520px) {
+  .js .k-tryb.uc-tylko-js {
+    display: flex !important;
+    width: 100%;
+  }
+
+  .k-tryb button {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+.k-siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-kafel {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--tlo);
+  border: 1px solid var(--linia);
+  border-radius: var(--promien);
+}
+
+.k-kafel[hidden] {
+  display: none;
+}
+
+.inic {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: var(--dz-gleboki);
+  border-radius: var(--promien);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--dz-jasny);
+}
+
+.k-tekst {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.k-n {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--tekst-mocny);
+}
+
+.k-a {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--pomocniczy);
+}
+
+.k-a svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dz-tekst);
+}
+
+/* „bez afiliacji”: jaśniej i kursywą (makieta #94A3B8 nie ma kontrastu 4,5:1). */
+.k-a--brak {
+  font-style: italic;
+  color: var(--pomocniczy-2);
+}
+
+.uc-pusto {
+  margin: 28px 0 0;
+  font-size: 16px;
+  color: var(--pomocniczy);
+}
