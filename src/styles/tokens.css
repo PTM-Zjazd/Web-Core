@@ -67,6 +67,8 @@
   --margines: 20px;
   --wysokosc-paska: 58px;
   --promien: 2px;
+  /* Krzywa ruchu: przejścia między stronami, okładka, mapa nieba (frontend v5). */
+  --rytm: cubic-bezier(0.22, 0.8, 0.2, 1);
   --akcent: #9fd8f0;
   --blok: #0b1628;
   --blok-tekst: #ffffff;

@@ -238,8 +238,15 @@ main.bez-banera {
   border-bottom-color: rgb(255 255 255 / 0.35);
 }
 
-.pasek__menu a[aria-current='page'] {
+.pasek__menu a[aria-current='page'],
+.pasek__menu a.wyroz {
   border-bottom-color: var(--kolor-menu, var(--niebo));
+}
+
+/* Strona główna: najechany gwiazdozbiór działu na mapie podkreśla też „Panel uczestnika”. */
+.pasek__panel.wyroz {
+  text-decoration-color: var(--kolor-menu, var(--niebo));
+  text-decoration-thickness: 2px;
 }
 
 /* Tryb ciemny: bieżący dział w menu w akcencie działu (napis i kreska). */
@@ -369,6 +376,21 @@ main.bez-banera {
   }
 }
 
+/* Od v5 menu ma o pozycję więcej („Strona główna”), więc tuż nad przełomem na hamburger ciaśniej. */
+@media (max-width: 999px) {
+  .pasek__menu ul {
+    gap: 2px;
+  }
+
+  .pasek__menu a {
+    padding-inline: 5px;
+  }
+
+  .pasek__panel {
+    margin-left: 4px;
+  }
+}
+
 @media (max-width: 899px) {
   .pasek__menu,
   .pasek__panel {
@@ -403,6 +425,64 @@ main.bez-banera {
 @media (max-width: 379px) {
   .pasek__en span {
     display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ przejścia między stronami */
+/*
+ * Bez JavaScriptu (jak przejscia.css strony IM UWr): View Transitions między dokumentami
+ * (Chrome/Edge 126+, Safari 18.2+). Pasek ma własną nazwę, więc stoi; reszta strony gaśnie (150 ms)
+ * i pojawia się (250 ms). Tekst banera (ścieżka, tytuł, opis) i tekst okładki strony głównej
+ * wjeżdżają o 12 px z rozjaśnieniem (350 ms), a treść pod banerem 60 ms później. Zdjęcie banera,
+ * jego gwiazdozbiór i mapa nieba stoją (animują się dzieci .baner-dzialu__tresc, nie cały baner).
+ * fill-mode: backwards – po końcu nie zostaje translate ani opacity, więc sticky i fixed w treści
+ * działają jak dotąd. Firefox przechodzi zwyczajnie, przy „ogranicz ruch” nic się nie animuje.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .pasek {
+    view-transition-name: pasek;
+  }
+
+  ::view-transition-old(root) {
+    animation: 150ms var(--rytm) both vt-znika;
+  }
+
+  ::view-transition-new(root) {
+    animation: 250ms var(--rytm) both vt-pojawia;
+  }
+
+  .baner-dzialu__tresc > *,
+  .hero__tekst > *,
+  #tresc > :not(.baner-dzialu, .hero, script) {
+    animation: wejscie 350ms var(--rytm) backwards;
+  }
+
+  #tresc > :not(.baner-dzialu, .hero, script) {
+    animation-delay: 60ms;
+  }
+
+  @keyframes vt-znika {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-pojawia {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* .01 zamiast 0: przy starcie od zera Chrome liczy LCP dopiero po końcu animacji. */
+  @keyframes wejscie {
+    from {
+      opacity: 0.01;
+      translate: 0 12px;
+    }
   }
 }
 

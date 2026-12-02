@@ -4,7 +4,8 @@ import type { KluczDzialu, KluczStrony } from './i18n/pl';
  * Działy w menu, w tej kolejności (makieta v4): Rejestracja, Program, Uczestnicy, Pobyt, O Forum.
  * Bez rozwijanych grup: każda pozycja prowadzi na stronę działu, a podstrony są w kafelkach pod banerem.
  * Nazwy są w src/i18n/pl.ts (menu), kolory w src/styles/tokens.css.
- * Pierwsza pozycja ('') to strona główna – tylko w menu na telefonie.
+ * Pierwsza pozycja ('') to strona główna: w menu na telefonie zawsze, na komputerze (frontend v5)
+ * na każdej stronie poza samą stroną główną.
  */
 export const dzialy: KluczDzialu[] = ['', 'rejestracja', 'program', 'uczestnicy', 'pobyt', 'o-forum'];
 

@@ -11,6 +11,11 @@
  * Na telefonie (< 900 px) menu i „Panel uczestnika” są w panelu z prawej (hamburger). Bez JavaScriptu
  * panel otwiera się przez :target (#menu), z JavaScriptem (src/scripts/naglowek.ts) – z zasłoną,
  * Esc i fokusem w panelu.
+ *
+ * Frontend v5: na komputerze pierwsza pozycja menu to „Strona główna” (na stronie głównej jej nie ma).
+ * Pozycje działów i „Panel uczestnika” mają data-dzial-niebo z kluczem działu – na stronie głównej
+ * najechanie na nie wyróżnia gwiazdozbiór działu na mapie nieba (src/scripts/niebo.ts).
+ * Pasek ma view-transition-name (baza.css), więc przy przejściu między stronami stoi.
  */
 import { Image } from 'astro:assets';
 import Ikona from './Ikona.astro';
@@ -54,10 +59,10 @@ const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
       <ul>
         {
           dzialy
-            .filter((k) => k !== '')
+            .filter((k) => k !== '' || strona !== '')
             .map((k) => (
               <li>
-                <a href={sciezka(k, jezyk)} aria-current={obecny(k)} data-kolor={kolor(k)}>
+                <a href={sciezka(k, jezyk)} aria-current={obecny(k)} data-kolor={kolor(k)} data-dzial-niebo={k || undefined}>
                   {napisy.menu[k].nazwa}
                 </a>
               </li>
@@ -65,7 +70,9 @@ const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
         }
       </ul>
     </nav>
-    <a class="pasek__panel" href={adresPanelu} aria-current={wPanelu ? 'page' : undefined}>{napisy.pasek.panelUczestnika}</a>
+    <a class="pasek__panel" href={adresPanelu} aria-current={wPanelu ? 'page' : undefined} data-kolor="rejestracja" data-dzial-niebo="panel"
+      >{napisy.pasek.panelUczestnika}</a
+    >
     <a class="pasek__en" href={adresDrugiej} hreflang={drugi} lang={drugi} aria-label={napisy.ogolne.drugiJezyk}>
       {
         drugi === 'en' ? (
