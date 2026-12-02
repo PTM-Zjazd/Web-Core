@@ -94,11 +94,6 @@ export function zDatami(tekst: string, lista: Termin[]): string {
   return tekst.replace(/\{([a-z0-9-]+)\}/g, (calosc, id: string) => lista.find((t) => t.id === id)?.etykieta ?? calosc);
 }
 
-export async function oplaty() {
-  const [plik] = await getCollection('oplaty');
-  return plik?.data ?? null;
-}
-
 const porownajOsoby = (a: { imie: string; nazwisko: string }, b: { imie: string; nazwisko: string }) =>
   a.nazwisko.localeCompare(b.nazwisko, 'pl', { numeric: true }) || a.imie.localeCompare(b.imie, 'pl');
 

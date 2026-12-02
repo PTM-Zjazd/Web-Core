@@ -4,7 +4,8 @@
  * Bez DOM – testowana w Node (scripts/test-walidacja.mjs porównuje wyniki z backendem).
  *
  * Typy: tekst, tekst-dlugi, email, wybor, wybor-wiele, zgoda, tak-nie, liczba, data, nip, msc,
- *       msc-dzial, latex, osoby, sesja. Nieznany typ = tekst.
+ *       msc-dzial, osoby, sesja. Nieznany typ = tekst. Wersja 3 schematu: bez LaTeX-a – abstrakt to PDF
+ *       (sprawdzPdf, limity w pola.json → abstrakt).
  * warunek: {pole, rowne} | {pole, jedenZ: [...]} | {pole, niepuste: true} – pole obowiązuje tylko,
  *          gdy warunek jest spełniony.
  */
@@ -46,21 +47,30 @@ export interface DefPola {
   kolejnosc?: boolean;
   podpowiedz?: string;
   autouzupelnianie?: string;
+  /** Pole ustawia strona, nie uczestnik (np. jezyk) – bez kontrolki w formularzu. */
+  ukryte?: boolean;
 }
 export interface Formularz {
   etykieta: string;
   arkusz: string;
   pola: DefPola[];
 }
-export type IdFormularza = 'uczestnik' | 'faktura' | 'dodatki' | 'wystapienie' | 'propozycja';
+export type IdFormularza = 'uczestnik' | 'wystapienie' | 'propozycja';
 
 export const SCHEMAT = schemat as unknown as {
   wersja: number;
-  latex: { komendy: string[]; srodowiska: string[] };
+  abstrakt: { typ: string; maksBajtow: number; strony: number };
   formularze: Record<IdFormularza, Formularz>;
 };
 export const WERSJA = SCHEMAT.wersja;
 export const formularz = (id: IdFormularza): Formularz => SCHEMAT.formularze[id];
+
+/** Definicja jednego pola (np. do maxlength i required w formularzu). Brak pola = błąd budowy. */
+export function defPola(formularzId: IdFormularza, id: string): DefPola {
+  const d = formularz(formularzId).pola.find((x) => x.id === id);
+  if (!d) throw new Error(`Brak pola „${id}” w schema/pola.json (${formularzId}).`);
+  return d;
+}
 
 export const K = {
   wymagane: 'To pole jest wymagane.',
@@ -86,6 +96,12 @@ export const K = {
   lista: 'Oczekiwano listy.',
   takNie: 'Oczekiwano tak albo nie.',
   tekst: 'Oczekiwano tekstu.',
+  dataZakres: (od: string, d: string) => `Wybierz dzień od ${od} do ${d}.`,
+  wyjazdPrzedPrzyjazdem: 'Wyjazd nie może być wcześniej niż przyjazd.',
+  pdfTyp: 'To nie jest plik PDF.',
+  pdfRozmiar: (mb: number) => `Plik jest większy niż ${mb} MB.`,
+  pdfStrony: (n: number) => `Plik ma więcej niż jedną stronę (stron: ${n}). Zmieść abstrakt na jednej stronie A4.`,
+  pdfPusty: 'Plik jest pusty.',
 };
 
 /* ------------------------------------------------ tekst (jak Tekst.js w backendzie) */
@@ -106,38 +122,6 @@ export function oczysc(v: unknown, wieleLinii = false): string {
 
 /** Długość w znakach (punktach kodowych), nie w jednostkach UTF-16. */
 export const dlugosc = (s: string): number => Array.from(s).length;
-
-/* ------------------------------------------------ LaTeX (jak Latex.js w backendzie) */
-const JEDNOZNAKOWE = ' ,;:!{}$%&#_|\\\'`"^~=.<>-/';
-const KOMENDY = new Set(SCHEMAT.latex.komendy);
-const SRODOWISKA = new Set(SCHEMAT.latex.srodowiska);
-
-/** Lista problemów w abstrakcie: niedozwolone komendy i środowiska, zapis ^^. Pusta = dobrze. */
-export function sprawdzLatex(tekst: string): string[] {
-  const bledy: string[] = [];
-  const widziane = new Set<string>();
-  const s = String(tekst ?? '');
-  if (s.includes('^^')) bledy.push('Zapis ^^ jest niedozwolony.');
-  const wzor = /\\([A-Za-z]+|.)/g;
-  let m: RegExpExecArray | null;
-  while ((m = wzor.exec(s)) !== null) {
-    const nazwa = m[1]!;
-    const dozwolona = nazwa.length === 1 && !/[A-Za-z]/.test(nazwa) ? JEDNOZNAKOWE.includes(nazwa) : KOMENDY.has(nazwa);
-    if (!dozwolona && !widziane.has(nazwa)) {
-      widziane.add(nazwa);
-      bledy.push(`Niedozwolona komenda \\${nazwa}.`);
-    }
-    if (nazwa === 'begin' || nazwa === 'end') {
-      const sr = /^\s*\{([^}]*)\}/.exec(s.slice(wzor.lastIndex));
-      const nazwaSr = sr ? sr[1]!.trim() : '';
-      if (!SRODOWISKA.has(nazwaSr) && !widziane.has(`@${nazwaSr}`)) {
-        widziane.add(`@${nazwaSr}`);
-        bledy.push(`Niedozwolone środowisko ${nazwaSr || '(bez nazwy)'}.`);
-      }
-    }
-  }
-  return bledy;
-}
 
 /* ------------------------------------------------ pojedyncze pola */
 const MSC_PELNY = /^\d{2}[A-Z]\d{2}$/;
@@ -240,12 +224,6 @@ export function walidujPole(def: DefPola, v: unknown, kontekst?: Kontekst): Wyni
   switch (def.typ) {
     case 'tekst-dlugi':
       return sprawdzTekst(def, v, true);
-    case 'latex': {
-      const t = sprawdzTekst(def, v, true);
-      if (!('wartosc' in t)) return t;
-      const bledy = sprawdzLatex(String(t.wartosc));
-      return bledy.length ? { blad: bledy.slice(0, 3).join(' ') } : t;
-    }
     case 'email': {
       const e = normalizujEmail(v);
       if (def.maksDlugosc && e.length > def.maksDlugosc) return { blad: K.zaDlugie(def.maksDlugosc) };
@@ -355,4 +333,45 @@ export function waliduj(
   }
 
   return { ok: Object.keys(pola).length === 0, pola, wartosci };
+}
+
+/* ------------------------------------------------ pobyt i abstrakt (kontrakt v3) */
+
+/**
+ * Daty pobytu: obie w zakresie od…do (Ustawienia.pobyt_od, pobyt_do), wyjazd nie przed przyjazdem.
+ * Daty RRRR-MM-DD porównują się jak tekst. Zwraca błędy po id pól (puste = dobrze).
+ */
+export function sprawdzPobyt(
+  przyjazd: string,
+  wyjazd: string,
+  zakres: { od: string; do: string; etykietaOd: string; etykietaDo: string },
+): Record<string, string> {
+  const bledy: Record<string, string> = {};
+  const poza = (d: string) => d !== '' && (d < zakres.od || d > zakres.do);
+  if (poza(przyjazd)) bledy.przyjazd = K.dataZakres(zakres.etykietaOd, zakres.etykietaDo);
+  if (poza(wyjazd)) bledy.wyjazd = K.dataZakres(zakres.etykietaOd, zakres.etykietaDo);
+  if (!bledy.wyjazd && przyjazd && wyjazd && wyjazd < przyjazd) bledy.wyjazd = K.wyjazdPrzedPrzyjazdem;
+  return bledy;
+}
+
+/**
+ * Liczba stron PDF-u: wystąpienia „/Type /Page” (bez „/Pages”) – tak samo liczy serwer. 0 = nie wiadomo
+ * (np. strony w strumieniach obiektów); wtedy plik przechodzi, a liczbę sprawdzi komitet.
+ */
+export function stronyPdf(tekst: string): number {
+  return (tekst.match(/\/Type\s*\/Page(?![a-zA-Z])/g) ?? []).length;
+}
+
+/**
+ * Abstrakt w PDF (tylko podpowiedź w przeglądarce; wiąże sprawdzenie na serwerze). `poczatek` – pierwsze
+ * bajty pliku jako tekst (nagłówek %PDF-), `tekst` – cały plik jako tekst latin1 (do liczenia stron).
+ */
+export function sprawdzPdf(plik: { rozmiar: number; poczatek: string; tekst: string }): string | null {
+  const { maksBajtow, strony } = SCHEMAT.abstrakt;
+  if (plik.rozmiar === 0) return K.pdfPusty;
+  if (!plik.poczatek.startsWith('%PDF-')) return K.pdfTyp;
+  if (plik.rozmiar > maksBajtow) return K.pdfRozmiar(Math.round(maksBajtow / 1048576));
+  const n = stronyPdf(plik.tekst);
+  if (n > strony) return K.pdfStrony(n);
+  return null;
 }

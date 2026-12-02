@@ -1,0 +1,213 @@
+---
+/**
+ * Strona działu Rejestracja (makieta v4): zdanie o terminach, jasny kafel „Formularz rejestracyjny”,
+ * „Jak się zarejestrować”, tabela opłat (bieżąca kolumna wyróżniona) i ciemna karta „Dane do
+ * przelewu” z „Kopiuj”, uwaga o fakturze i „Wsparcie finansowe”.
+ *
+ * Terminy z Ważnych dat (rejestracja, koniec, stawki z Web-Tresci/oplaty). Stan na dziś liczy się przy
+ * budowie, a skrypt (src/scripts/rejestracja/dzial.ts) przelicza go w przeglądarce (?teraz= do podglądu).
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Znak from '../components/program/Znak.astro';
+import '../styles/dzial-rejestracja.css';
+import { jezykStrony, sciezka, t } from '../i18n';
+import { dzisWarszawa, oplaty, terminWg, wazneDaty } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const r = napisy.dzialRejestracja;
+const kalendarz = await wazneDaty(jezyk);
+const o = await oplaty(jezyk);
+const otwarcie = terminWg(kalendarz, 'rejestracja');
+const koniec = terminWg(kalendarz, 'koniec');
+const nizsza = terminWg(kalendarz, o.nizszaDo);
+const platnosc = terminWg(kalendarz, o.terminPlatnosci);
+
+// Stan z budowy; skrypt przelicza go na dziś (te same reguły).
+const dzis = dzisWarszawa();
+const stan = !otwarcie.minal && otwarcie.data > dzis ? 'przed' : koniec.minal ? 'po' : 'trwa';
+const kolumna = stan !== 'trwa' ? -1 : !nizsza.minal ? 0 : !platnosc.minal ? 1 : -1;
+const zdania = {
+  przed: r.otworzymy.replace('{od}', otwarcie.etykieta).replace('{do}', koniec.etykieta),
+  trwa: r.otwartaDo.replace('{data}', koniec.etykieta),
+  po: r.zamknieta.replace('{data}', koniec.etykieta),
+};
+const kwota = (k: number | undefined) => (k === undefined ? r.kwotaXX : `${k.toLocaleString('pl-PL')} zł`);
+const kolumny = [
+  { naglowek: `${r.do} ${nizsza.etykieta}`, pole: 'nizsza' as const },
+  { naglowek: `${r.do} ${platnosc.etykieta}`, pole: 'wyzsza' as const },
+];
+---
+
+<Baza tytul={napisy.strony.rejestracja} strona="rejestracja">
+  <NaglowekStrony strona="rejestracja" />
+  <div
+    class="kontener pd"
+    data-rejestracja
+    data-otwarcie={otwarcie.data}
+    data-koniec={koniec.data}
+    data-nizsza={nizsza.data}
+    data-platnosc={platnosc.data}
+  >
+    <div class="rj-siatka">
+      <div>
+        <p class="rj-wstep" data-zdania={JSON.stringify(zdania)} data-wstep>{zdania[stan]}</p>
+        <a class="pole rj-cta" href={sciezka('rejestracja/formularz', jezyk)}>
+          <Znak ikona="formularz" rozmiar={28} grubosc={1.5} class="pole__ikona" />
+          <span class="rj-cta__tekst">
+            <b>{r.kafel.n}</b>
+            <span class="pole__opis">{r.kafel.o}</span>
+          </span>
+          <Znak ikona="strzalka" rozmiar={22} class="pole__ikona" />
+        </a>
+        <p class="rj-masz">
+          {r.maszZgloszenie} <a href={sciezka('panel/logowanie', jezyk)}>{r.doPanelu}</a>
+        </p>
+
+        <h2 class="rj-h">{r.jak}</h2>
+        <ol class="rj-kroki">
+          {
+            r.kroki.map((k) => (
+              <li>
+                <strong>{k.b}</strong> – {k.s}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <section aria-labelledby="oplaty" id="oplaty-sekcja">
+        <h2 class="rj-h rj-h--0" id="oplaty">{r.oplaty}</h2>
+        <table class="rj-tab" data-tabela-oplat>
+          <thead>
+            <tr>
+              <th scope="col">{r.kategoria}</th>
+              {
+                kolumny.map((k, i) => (
+                  <th scope="col" class:list={{ 'rj-biezaca': i === kolumna }} data-kolumna={i}>
+                    {k.naglowek}
+                    <span class="rj-teraz" data-teraz hidden={i !== kolumna}>
+                      {' '}
+                      · {r.terazKolumna}
+                    </span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              o.kategorie.map((k) => (
+                <tr>
+                  <th scope="row">{k.nazwa}</th>
+                  {kolumny.map((c, i) => (
+                    <td class:list={{ 'rj-biezaca': i === kolumna }} data-kolumna={i}>
+                      {kwota(k[c.pole])}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        {o.obejmuje && <p class="rj-obejmuje">{o.obejmuje}</p>}
+      </section>
+    </div>
+
+    <section class="rj-przelew-sek" aria-labelledby="dane-przelewu" id="przelew">
+      <div class="rj-przelew">
+        <Znak ikona="gmach" rozmiar={280} grubosc={0.6} class="rj-przelew__tlo" />
+        <h2 id="dane-przelewu"><Znak ikona="karta" rozmiar={26} grubosc={1.6} />{r.daneDoPrzelewu}</h2>
+        <div class="rj-przelew__siatka">
+          <div class="rj-przelew__kol">
+            <p>{r.rachunek}</p>
+            <dl class="rj-dl">
+            <div>
+              <dt>{r.bank}</dt>
+              <dd>
+                {o.przelew.bank}
+                {o.przelew.bank_adres && <span>{o.przelew.bank_adres}</span>}
+              </dd>
+            </div>
+            <div>
+              <dt>{r.numerRachunku}</dt>
+              <dd class="rj-nr">
+                <span class="rj-mono" id="rj-rachunek">{o.przelew.rachunek}</span>
+                <button type="button" class="rj-kop" data-kopiuj="rj-rachunek" aria-label={r.kopiujRachunek}>{r.kopiuj}</button>
+              </dd>
+            </div>
+            {
+              o.przelew.iban && (
+                <div>
+                  <dt>{r.iban}</dt>
+                  <dd>
+                    <span class="rj-mono">{o.przelew.iban}</span>
+                  </dd>
+                </div>
+              )
+            }
+            {
+              o.przelew.swift && (
+                <div>
+                  <dt>{r.swift}</dt>
+                  <dd class="rj-swift">{o.przelew.swift}</dd>
+                </div>
+              )
+            }
+            </dl>
+          </div>
+          <div class="rj-przelew__kol">
+            <p>{r.odbiorcaITytul}</p>
+            <dl class="rj-dl">
+            <div>
+              <dt>{r.odbiorca}</dt>
+              <dd>
+                {o.przelew.odbiorca}
+                {o.przelew.odbiorca_adres && <span>{o.przelew.odbiorca_adres}</span>}
+              </dd>
+            </div>
+            <div class="rj-tytul">
+              <dt>{r.tytulPrzelewu}</dt>
+              <dd>
+                <div class="rj-tytul__w">
+                  <p class="rj-tytul__t" id="rj-tytul">{o.przelew.tytul}</p>
+                  <button type="button" class="rj-kop" data-kopiuj="rj-tytul" aria-label={r.kopiujTytul}>{r.kopiuj}</button>
+                </div>
+                <p class="rj-uwaga">{r.tytulUwaga}</p>
+              </dd>
+            </div>
+            </dl>
+            <dl class="rj-kwota">
+              <div>
+                <dt>{r.kwota}</dt>
+                <dd>{r.wedlugKategorii}</dd>
+              </div>
+              <div>
+                <dt>{r.termin}</dt>
+                <dd>{platnosc.etykieta}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      {o.faktura && <p class="rj-faktura">{o.faktura}</p>}
+      {
+        o.wsparcie && (
+          <div class="rj-wsparcie">
+            <Znak ikona="info" rozmiar={22} grubosc={1.6} />
+            <div>
+              <h3>{o.wsparcie.tytul}</h3>
+              <p>{o.wsparcie.tekst}</p>
+            </div>
+          </div>
+        )
+      }
+      <p class="sr-only" role="status" data-kopiuj-status data-skopiowano={r.skopiowano} data-blad={r.nieSkopiowano}></p>
+    </section>
+  </div>
+</Baza>
+
+<script>
+  import '../scripts/rejestracja/dzial';
+</script>

@@ -164,22 +164,37 @@ const oplaty = defineCollection({
       .array(
         z.object({
           nazwa: z.string().min(1),
+          nazwa_en: opcjonalne(z.string()),
           nizsza: opcjonalne(z.number().nonnegative()),
           wyzsza: opcjonalne(z.number().nonnegative()),
         }),
       )
       .default([]),
     obejmuje: opcjonalne(z.string()),
-    uwagi: opcjonalne(z.string()),
+    obejmuje_en: opcjonalne(z.string()),
+    /** Karta „Dane do przelewu” (Rejestracja) i „Opłata” (panel). */
     przelew: z.object({
+      bank: z.string().min(1),
+      bank_adres: opcjonalne(z.string()),
+      rachunek: z.string().min(1),
+      iban: opcjonalne(z.string()),
+      swift: opcjonalne(z.string()),
       odbiorca: z.string().min(1),
+      odbiorca_en: opcjonalne(z.string()),
+      odbiorca_adres: opcjonalne(z.string()),
       tytul: z.string().min(1),
-      faktura: opcjonalne(z.string()),
+      tytul_en: opcjonalne(z.string()),
     }),
-    /** Schodki zwrotu przy rezygnacji, od najkorzystniejszego. do: id terminu; puste – „później”. */
-    zwrot: z
-      .array(z.object({ do: opcjonalne(id), procent: z.number().min(0).max(100), etykieta: z.string().min(1) }))
-      .default([]),
+    faktura: opcjonalne(z.string()),
+    faktura_en: opcjonalne(z.string()),
+    wsparcie: opcjonalne(
+      z.object({
+        tytul: z.string().min(1),
+        tytul_en: opcjonalne(z.string()),
+        tekst: z.string().min(1),
+        tekst_en: opcjonalne(z.string()),
+      }),
+    ),
   }),
 });
 

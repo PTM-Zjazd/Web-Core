@@ -28,7 +28,9 @@ const napisy = t();
 const biezacy = dzialStrony(strona);
 const obecny = (k: KluczDzialu) => (biezacy === k && (k !== '' || strona === '') ? 'page' : undefined);
 const kolor = (k: KluczDzialu) => (k === '' ? 'glowna' : k);
-const adresPanelu = sciezka('panel');
+// „Panel uczestnika” prowadzi do logowania kodem (bez prawdziwego logowania nie wiemy, kto jest zalogowany).
+const adresPanelu = sciezka('panel/logowanie');
+const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
 ---
 
 <header class="pasek" data-pasek>
@@ -59,7 +61,7 @@ const adresPanelu = sciezka('panel');
         }
       </ul>
     </nav>
-    <a class="pasek__panel" href={adresPanelu} aria-current={strona === 'panel' ? 'page' : undefined}>{napisy.pasek.panelUczestnika}</a>
+    <a class="pasek__panel" href={adresPanelu} aria-current={wPanelu ? 'page' : undefined}>{napisy.pasek.panelUczestnika}</a>
     <a class="pasek__en" href={sciezka('en')} hreflang="en" lang="en" aria-label={napisy.ogolne.wersjaAngielska} data-komunikat={napisy.ogolne.enWkrotce}>
       <svg class="pasek__flaga" width="20" height="12" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
         <rect width="60" height="36" fill="#012169"></rect>

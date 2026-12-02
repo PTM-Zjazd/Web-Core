@@ -1,0 +1,124 @@
+---
+/**
+ * „Mój referat” (makieta v4, kontrakt API v3 pkt 3): tytuł, sesja tematyczna, kody MSC, autorzy
+ * i abstrakt jako PDF (jedna strona A4, do 2 MB, szablon LaTeX/Word; po wybraniu nazwa, Podgląd,
+ * Zmień, Usuń). Sam interfejs (src/scripts/rejestracja/referat.ts): plik sprawdza przeglądarka i nigdzie
+ * go nie wysyła; „Zapisz referat” wraca do panelu ze stanem referatu.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Znak from '../../components/program/Znak.astro';
+import '../../styles/dzial-rejestracja.css';
+import { BASE } from '../../config';
+import { jezykStrony, sciezka, t } from '../../i18n';
+import { dane } from '../../lib/dane';
+import { UCZESTNIK_PODGLADU as U } from '../../lib/podglad';
+import { terminWg, wazneDaty } from '../../lib/tresci';
+import Bok from './Bok.astro';
+import Pole from './Pole.astro';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const r = napisy.dzialRejestracja;
+const kalendarz = await wazneDaty(jezyk);
+const doAbstraktow = terminWg(kalendarz, 'abstrakty').etykieta;
+const { sesje } = await dane();
+const opcjeSesji = [
+  { wartosc: '', etykieta: r.wybierzSesje },
+  ...[...sesje].sort((a, b) => a.id.localeCompare(b.id, 'pl', { numeric: true })).map((s) => ({ wartosc: s.id, etykieta: s.nazwa })),
+];
+const szablon = (rozszerzenie: string) => `${BASE}/szablony/abstrakt-11fmp.${rozszerzenie}`;
+const strona = 'panel/referat';
+---
+
+<Baza tytul={napisy.strony[strona]} strona={strona}>
+  <NaglowekStrony strona={strona} podtytul={r.podtytuly[strona]} sciezka={[{ nazwa: napisy.strony.panel, href: sciezka('panel', jezyk) }]} />
+  <div class="kontener pd rf">
+    <div>
+      <p class="rf-lead">{r.referatLead}</p>
+      <p class="rf-blad rf-bez-js">{r.bezJs}</p>
+      <form
+        class="rf-js"
+        novalidate
+        data-referat
+        data-cel={sciezka('panel', jezyk)}
+        data-bledy={r.bledy}
+        data-wybrany={r.plikWybrany}
+        data-usuniety={r.plikUsuniety}
+        data-jedna-strona={r.jednaStrona}
+        data-teraz={r.wybranoTeraz}
+      >
+        <p class="rf-blad" role="alert" data-podsumowanie hidden></p>
+        <section class="rf-sek" aria-labelledby="rf-s-referat">
+          <h2 id="rf-s-referat">{r.referat}</h2>
+          <div class="rf-linia">
+            <Pole formularz="wystapienie" pole="tytul" id="rf-rt" etykieta={r.tytul} placeholder={r.tytulP} />
+            <div class="rf-dwie">
+              <Pole formularz="wystapienie" pole="sesja_id" id="rf-rs" etykieta={r.sesja} rodzaj="select" opcje={opcjeSesji} />
+              <Pole formularz="wystapienie" pole="msc" id="rf-rm" etykieta={r.msc} placeholder={r.mscP} podpowiedz={r.mscPom} />
+            </div>
+            <p class="rf-etyk" id="rf-autorzy">{r.autorzy}<span aria-hidden="true"> *</span></p>
+            <ul class="rf-autorzy" aria-labelledby="rf-autorzy">
+              <li class="rf-autor">
+                <span><b>{U.nazwa}</b> · {U.afiliacja}</span>
+                <span class="rf-szary">{r.ty}</span>
+              </li>
+            </ul>
+            <p class="rf-dodaj">
+              <button type="button" class="rf-lnk" data-podglad={r.podglad.replace('{n}', r.dodajWspolautora.replace('+ ', ''))}>
+                {r.dodajWspolautora}
+              </button>
+            </p>
+            <p class="rf-pom" role="status" data-podglad-status></p>
+          </div>
+        </section>
+
+        <section class="rf-sek" aria-labelledby="rf-s-pdf">
+          <h2 id="rf-s-pdf">{r.abstraktPdf}</h2>
+          <div class="rf-linia">
+            <p class="rf-pom" id="rf-pdf-pom">
+              {r.pdfPom} <a href={szablon('tex')} download>{r.szablonTex}</a> · <a href={szablon('docx')} download>{r.szablonDocx}</a>.
+            </p>
+            <div class="rf-pole" data-pdf>
+              <input
+                id="rf-pdf"
+                class="rf-plik-in"
+                type="file"
+                name="abstrakt"
+                accept="application/pdf,.pdf"
+                aria-describedby="rf-pdf-pom rf-pdf-blad"
+                data-pdf-pole
+              />
+              <label class="rf-plik" for="rf-pdf" data-pdf-wybor>
+                <Znak ikona="wgraj" rozmiar={28} grubosc={1.6} />
+                <span><b>{r.wybierzPlik}</b><span>{r.przeciagnij}</span></span>
+              </label>
+              <div class="rf-plik-ok" data-pdf-ok hidden>
+                <Znak ikona="pdf" rozmiar={28} grubosc={1.6} />
+                <span><b data-pdf-nazwa></b><span data-pdf-opis></span></span>
+                <span class="rf-plik-a">
+                  <a data-pdf-podglad target="_blank" rel="noopener">{r.podgladPliku}</a>
+                  <button type="button" class="rf-lnk" data-pdf-zmien>{r.zmien}</button>
+                  <button type="button" class="rf-lnk" data-pdf-usun>{r.usun}</button>
+                </span>
+              </div>
+              <p class="rf-pole-blad" id="rf-pdf-blad" data-blad="abstrakt"></p>
+              <p class="sr-only" role="status" data-pdf-status></p>
+            </div>
+            <p class="rf-pom">{r.nowaWersja.replace('{data}', doAbstraktow)}</p>
+          </div>
+        </section>
+
+        <div class="rf-wyslij">
+          <button type="submit" class="rf-btn">{r.zapiszReferat}</button>
+          <a class="rf-lnk" href={sciezka('panel', jezyk)}>{r.wrocDoPanelu}</a>
+        </div>
+      </form>
+    </div>
+    <Bok jezyk={jezyk} tytul={r.coDalejZReferatem} pozycje={r.bokReferat} />
+  </div>
+</Baza>
+
+<script>
+  import '../../scripts/rejestracja/referat';
+</script>

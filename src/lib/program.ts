@@ -53,6 +53,13 @@ export const IKONY = {
   gmach: 'M3 9.5L12 4l9 5.5M4.5 10h15M6 10v8M10 10v8M14 10v8M18 10v8M3.5 18.5h17M2.5 21h19',
   koperta: 'M3 5h18v14H3zM3 6l9 7 9-7',
   wstecz: 'M15 6l-6 6 6 6',
+  formularz: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h5',
+  strzalka: 'M5 12h14M13 6l6 6-6 6',
+  karta: 'M4 5h16a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 4 5zM2.5 9.5h19M6 15h4',
+  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',
+  gotowe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM8 12.5l2.8 2.8L16.5 9.5',
+  kolko: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z',
+  wgraj: 'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',
 } as const;
 export type Ikona = keyof typeof IKONY;
 

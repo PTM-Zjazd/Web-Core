@@ -1,0 +1,145 @@
+---
+/**
+ * Formularz rejestracyjny (makieta v4, pola według kontraktu API v3 / schema/pola.json, grupa
+ * „uczestnik”): dane uczestnika, kategoria opłaty i faktura (pola nabywcy po zaznaczeniu), daty
+ * przyjazdu i wyjazdu (zakres wokół Forum), wymogi żywieniowe, uwagi, zdanie o danych osobowych.
+ * Bez zgód, regulaminu, oświadczeń, „kto płaci”, dni udziału i wydarzeń.
+ *
+ * Sam interfejs: skrypt (src/scripts/rejestracja/formularz.ts) sprawdza pola, trzyma szkic w tej
+ * przeglądarce i przechodzi do „Kod z e-maila”. Nic nie jest wysyłane. Bez JavaScriptu formularz jest
+ * ukryty (dane nie mogą trafić do adresu strony).
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import '../../styles/dzial-rejestracja.css';
+import { POBYT_WOKOL_FORUM } from '../../config';
+import { jezykStrony, sciezka, t } from '../../i18n';
+import { oplaty, terminWg, wazneDaty, zakresPobytu } from '../../lib/tresci';
+import { formularz as formularzSchematu } from '../../lib/walidacja';
+import Bok from './Bok.astro';
+import Pole from './Pole.astro';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const r = napisy.dzialRejestracja;
+const kalendarz = await wazneDaty(jezyk);
+const o = await oplaty(jezyk);
+const zakres = zakresPobytu(kalendarz, jezyk, POBYT_WOKOL_FORUM);
+const kategorie = formularzSchematu('uczestnik').pola.find((x) => x.id === 'kategoria')?.opcje ?? [];
+const kwota = (i: number) => {
+  const k = o.kategorie[i]?.nizsza;
+  return k === undefined ? r.kwotaXX : `${k.toLocaleString('pl-PL')} zł`;
+};
+const gwiazdka = r.gwiazdka
+  .replace('{abstrakty}', terminWg(kalendarz, 'abstrakty').etykieta)
+  .replace('{sesje}', terminWg(kalendarz, 'sesje').etykieta);
+const datyPom = kalendarz.datyTestowe ? r.datyPomTestowe : r.datyPom.replace('{od}', zakres.etykietaOd).replace('{do}', zakres.etykietaDo);
+const strona = 'rejestracja/formularz';
+---
+
+<Baza tytul={napisy.strony[strona]} strona={strona}>
+  <NaglowekStrony strona={strona} podtytul={r.podtytuly[strona]} />
+  <div class="kontener pd rf">
+    <div>
+      <p class="rf-lead">{r.formularzLead}</p>
+      <p class="rf-pom rf-pom--odstep">
+        {r.maszZgloszenie} <a class="rf-lnk" href={sciezka('panel/logowanie', jezyk)}>{r.doPanelu}</a>
+      </p>
+      <p class="rf-pom">{gwiazdka}</p>
+      <p class="rf-blad rf-bez-js">{r.bezJs}</p>
+
+      <form
+        class="rf-js"
+        novalidate
+        data-formularz-rejestracji
+        data-cel={sciezka('rejestracja/kod', jezyk)}
+        data-jezyk={jezyk}
+        data-zakres={JSON.stringify(zakres)}
+        data-bledy={r.bledy}
+      >
+        <p class="rf-blad" role="alert" data-podsumowanie hidden></p>
+
+        <section class="rf-sek" aria-labelledby="rf-s-dane">
+          <h2 id="rf-s-dane">{r.daneUczestnika}</h2>
+          <div class="rf-linia">
+            <div class="rf-dwie">
+              <Pole formularz="uczestnik" pole="imie" id="rf-im" etykieta={r.imie} placeholder={r.imieP} />
+              <Pole formularz="uczestnik" pole="nazwisko" id="rf-nz" etykieta={r.nazwisko} placeholder={r.nazwiskoP} />
+            </div>
+            <Pole formularz="uczestnik" pole="afiliacja" id="rf-af" etykieta={r.afiliacja} placeholder={r.afiliacjaP} podpowiedz={r.afiliacjaPom} />
+            <div class="rf-dwie">
+              <Pole formularz="uczestnik" pole="stopien" id="rf-st" etykieta={r.stopien} placeholder={r.stopienP} podpowiedz={r.stopienPom} />
+              <Pole formularz="uczestnik" pole="email" id="rf-em" etykieta={r.email} placeholder={r.emailP} podpowiedz={r.emailPom} />
+            </div>
+          </div>
+        </section>
+
+        <section class="rf-sek" aria-labelledby="rf-s-oplata">
+          <h2 id="rf-s-oplata">{r.oplata}</h2>
+          <div class="rf-linia">
+            <fieldset class="rf-grupa" aria-describedby="rf-kat-pom rf-kat-blad" data-grupa="kategoria">
+              <legend class="rf-etyk">{r.kategoriaOplaty}<span aria-hidden="true"> *</span></legend>
+              <p class="rf-pom" id="rf-kat-pom">
+                {r.kategoriaPom} <a class="rf-lnk" href={`${sciezka('rejestracja', jezyk)}#oplaty`}>{r.oplaty}</a>
+              </p>
+              {
+                kategorie.map((k, i) => (
+                  <label class="rf-opcja">
+                    <input type="radio" name="kategoria" value={k.wartosc} required id={i === 0 ? 'rf-kat' : undefined} />
+                    <span>{o.kategorie[i]?.nazwa ?? k.etykieta}</span>
+                    <span class="rf-kw">{kwota(i)}</span>
+                  </label>
+                ))
+              }
+              <p class="rf-pole-blad" id="rf-kat-blad" data-blad="kategoria"></p>
+            </fieldset>
+            <label class="rf-check">
+              <input type="checkbox" name="faktura" id="rf-fa" aria-controls="rf-faktura-pola" aria-expanded="false" data-faktura />
+              <span>{r.faktura}<small>{r.fakturaPom}</small></span>
+            </label>
+            <div class="rf-faktura" id="rf-faktura-pola" data-faktura-pola hidden>
+              <Pole formularz="uczestnik" pole="faktura_nabywca" id="rf-fn" etykieta={r.nabywca} podpowiedz={r.nabywcaPom} />
+              <Pole formularz="uczestnik" pole="faktura_nip" id="rf-fnip" etykieta={r.nip} podpowiedz={r.nipPom} />
+              <Pole formularz="uczestnik" pole="faktura_adres" id="rf-fadr" etykieta={r.adresNabywcy} />
+            </div>
+          </div>
+        </section>
+
+        <section class="rf-sek" aria-labelledby="rf-s-udzial">
+          <h2 id="rf-s-udzial">{r.udzial}</h2>
+          <div class="rf-linia">
+            <div class="rf-dwie">
+              <Pole
+                formularz="uczestnik"
+                pole="przyjazd"
+                id="rf-przy"
+                etykieta={r.przyjazd}
+                min={zakres.od}
+                max={zakres.do}
+                wartosc={zakres.przyjazd}
+              />
+              <Pole formularz="uczestnik" pole="wyjazd" id="rf-wyj" etykieta={r.wyjazd} min={zakres.od} max={zakres.do} wartosc={zakres.wyjazd} />
+            </div>
+            <p class="rf-pom">{datyPom}</p>
+            <Pole formularz="uczestnik" pole="wymogi_zywieniowe" id="rf-diet" etykieta={r.wymogi} placeholder={r.wymogiP} podpowiedz={r.wymogiPom} />
+            <Pole formularz="uczestnik" pole="uwagi" id="rf-uw" etykieta={r.uwagi} placeholder={r.uwagiP} podpowiedz={r.nieobowiazkowe} />
+            <p class="rf-pom rf-pom--odstep">{r.zmienisz.replace('{data}', terminWg(kalendarz, 'koniec').etykieta)}</p>
+          </div>
+        </section>
+
+        <p class="rf-pom rf-rodo">
+          {r.rodo} <a href={sciezka('polityka-prywatnosci', jezyk)}>{r.politykaPrywatnosci}</a>.
+        </p>
+        <div class="rf-wyslij rf-wyslij--16">
+          <button type="submit" class="rf-btn">{r.wyslijKod}</button>
+          <p class="rf-pom">{r.wyslijKodPom}</p>
+        </div>
+      </form>
+    </div>
+    <Bok jezyk={jezyk} tytul={r.jakToDziala} pozycje={r.krokiBok} biezacy={0} />
+  </div>
+</Baza>
+
+<script>
+  import '../../scripts/rejestracja/formularz';
+</script>

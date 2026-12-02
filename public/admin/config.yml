@@ -231,28 +231,37 @@ collections:
             summary: '{{nazwa}}: {{nizsza}} / {{wyzsza}} zł'
             fields:
               - { name: nazwa, label: Kategoria, widget: string }
+              - { name: nazwa_en, label: Kategoria (EN), widget: string, required: false }
               - { name: nizsza, label: Stawka niższa (zł), widget: number, value_type: int, required: false, hint: 'Puste – strona napisze XX zł.' }
               - { name: wyzsza, label: Stawka wyższa (zł), widget: number, value_type: int, required: false, hint: 'Puste – strona napisze XX zł.' }
           - { name: obejmuje, label: Co obejmuje opłata, widget: text, required: false }
-          - { name: uwagi, label: 'Uwagi: brutto, opłaty bankowe, kontakt', widget: text, required: false }
+          - { name: obejmuje_en, label: Co obejmuje opłata (EN), widget: text, required: false }
           - name: przelew
-            label: Blankiet przelewu (wzór)
+            label: Dane do przelewu
             widget: object
-            hint: 'Numer rachunku nie jest publiczny: uczestnik zobaczy go w panelu, po wysłaniu zgłoszenia.'
+            hint: 'Karta „Dane do przelewu” w Rejestracji i karta „Opłata” w panelu uczestnika.'
             fields:
+              - { name: bank, label: Bank, widget: string }
+              - { name: bank_adres, label: Adres banku, widget: string, required: false }
+              - { name: rachunek, label: Numer rachunku (PLN), widget: string }
+              - { name: iban, label: IBAN (EUR) – przelewy z zagranicy, widget: string, required: false }
+              - { name: swift, label: SWIFT / BIC, widget: string, required: false }
               - { name: odbiorca, label: Odbiorca, widget: string }
-              - { name: tytul, label: Tytuł przelewu, widget: string }
-              - { name: faktura, label: Faktura, widget: text, required: false }
-          - name: zwrot
-            label: Zwrot przy rezygnacji (schodki)
-            label_singular: Stopień
-            widget: list
-            hint: 'Od najkorzystniejszego. Do terminu – identyfikator z Ważnych dat; ostatni stopień bez terminu („później”).'
-            summary: '{{do}}: {{procent}}%'
+              - { name: odbiorca_en, label: Odbiorca (EN), widget: string, required: false }
+              - { name: odbiorca_adres, label: Adres odbiorcy, widget: string, required: false }
+              - { name: tytul, label: Tytuł przelewu (wzór), widget: string, hint: 'W panelu uczestnik kopiuje gotowy tytuł ze swoim imieniem i numerem zgłoszenia.' }
+              - { name: tytul_en, label: 'Tytuł przelewu (wzór, EN)', widget: string, required: false }
+          - { name: faktura, label: 'Faktura, kwoty brutto, opłaty bankowe', widget: text, required: false }
+          - { name: faktura_en, label: 'Faktura… (EN)', widget: text, required: false }
+          - name: wsparcie
+            label: Wsparcie finansowe
+            widget: object
+            required: false
             fields:
-              - { name: do, label: Do terminu (identyfikator), widget: string, required: false }
-              - { name: procent, label: Zwrot (% opłaty), widget: number, value_type: int, min: 0, max: 100 }
-              - { name: etykieta, label: Napis, widget: string, hint: 'Np. całość, połowa, bez zwrotu.' }
+              - { name: tytul, label: Nagłówek, widget: string }
+              - { name: tytul_en, label: Nagłówek (EN), widget: string, required: false }
+              - { name: tekst, label: Zasady, widget: text }
+              - { name: tekst_en, label: Zasady (EN), widget: text, required: false }
 
   - name: komitety
     label: Komitety

@@ -74,6 +74,60 @@ export async function wazneDaty(jezyk: Jezyk, dzis = dzisWarszawa()): Promise<Ka
   return { datyTestowe: plik.data.datyTestowe, terminy, poczatekForum: forum.data };
 }
 
+/** Termin z Ważnych dat po id; brak = błąd budowy (strony odwołują się do terminów po id). */
+export function terminWg(kalendarz: Kalendarz, id: string): WaznaData {
+  const t = kalendarz.terminy.find((x) => x.id === id);
+  if (!t) throw new Error(`Brak terminu „${id}” w Web-Tresci/wazne-daty.`);
+  return t;
+}
+
+const przesunDzien = (data: string, dni: number) => {
+  const d = new Date(`${data}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dni);
+  return naDzien(d);
+};
+
+/**
+ * Daty pobytu w formularzu rejestracji: zakres wokół Forum (POBYT_WOKOL_FORUM w src/config.ts)
+ * i podpowiedź – dzień przed Forum do ostatniego dnia Forum.
+ */
+export function zakresPobytu(kalendarz: Kalendarz, jezyk: Jezyk, wokol: { przed: number; po: number }) {
+  const forum = terminWg(kalendarz, 'forum');
+  const koniec = forum.dataDo ?? forum.data;
+  const od = przesunDzien(forum.data, -wokol.przed);
+  const doDnia = przesunDzien(koniec, wokol.po);
+  return {
+    od,
+    do: doDnia,
+    etykietaOd: dataSlownie(od, jezyk),
+    etykietaDo: dataSlownie(doDnia, jezyk),
+    przyjazd: przesunDzien(forum.data, -1),
+    wyjazd: koniec,
+  };
+}
+
+/** Opłaty i dane do przelewu (Web-Tresci/oplaty) w wybranym języku. */
+export async function oplaty(jezyk: Jezyk) {
+  const [plik] = await getCollection('oplaty');
+  if (!plik) throw new Error('Brak pliku w Web-Tresci/oplaty/.');
+  const o = plik.data;
+  return {
+    nizszaDo: o.nizszaDo,
+    terminPlatnosci: o.terminPlatnosci,
+    kategorie: o.kategorie.map((k) => ({ nazwa: przeklad(k, 'nazwa', jezyk), nizsza: k.nizsza, wyzsza: k.wyzsza })),
+    obejmuje: przeklad(o, 'obejmuje', jezyk),
+    przelew: {
+      ...o.przelew,
+      odbiorca: przeklad(o.przelew, 'odbiorca', jezyk),
+      tytul: przeklad(o.przelew, 'tytul', jezyk),
+    },
+    faktura: przeklad(o, 'faktura', jezyk),
+    wsparcie: o.wsparcie
+      ? { tytul: przeklad(o.wsparcie, 'tytul', jezyk), tekst: przeklad(o.wsparcie, 'tekst', jezyk) }
+      : null,
+  };
+}
+
 /** Data dnia Forum (0 = poniedziałek) – RRRR-MM-DD. */
 export function dataDnia(poczatek: string, dzien: number): string {
   const d = new Date(`${poczatek}T12:00:00Z`);

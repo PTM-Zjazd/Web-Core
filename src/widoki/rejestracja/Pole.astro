@@ -1,0 +1,85 @@
+---
+/**
+ * Pole formularza Rejestracji (makieta v4). Wymagalność, limit znaków i autouzupełnianie bierze ze
+ * schema/pola.json (jedno źródło z backendem), napisy – z i18n. Gwiazdka przy wymaganym polu jest
+ * ozdobna; czytnikom „wymagane” mówi atrybut required (formularz ma novalidate – błędy pokazuje skrypt
+ * pod polem, powiązane przez aria-describedby).
+ */
+import { defPola, type IdFormularza } from '../../lib/walidacja';
+
+interface Props {
+  formularz: IdFormularza;
+  /** id pola w pola.json (np. imie, faktura_nip). */
+  pole: string;
+  /** id elementu w HTML (unikalne na stronie). */
+  id: string;
+  etykieta: string;
+  podpowiedz?: string;
+  placeholder?: string;
+  rodzaj?: 'input' | 'textarea' | 'select';
+  typ?: 'text' | 'email' | 'date';
+  min?: string;
+  max?: string;
+  wartosc?: string;
+  /** Wymagalność inna niż w pola.json (np. e-mail w formularzu rejestracji). */
+  wymagane?: boolean;
+  opcje?: { wartosc: string; etykieta: string }[];
+  klasa?: string;
+}
+
+const p = Astro.props;
+const def = defPola(p.formularz, p.pole);
+const wymagane = p.wymagane ?? !!def.wymagane;
+const idPom = p.podpowiedz ? `${p.id}-pom` : null;
+const idBlad = `${p.id}-blad`;
+const opis = [idPom, idBlad].filter(Boolean).join(' ');
+const typ = p.typ ?? (def.typ === 'email' ? 'email' : def.typ === 'data' ? 'date' : 'text');
+const rodzaj = p.rodzaj ?? (def.typ === 'tekst-dlugi' ? 'textarea' : 'input');
+const wspolne = {
+  id: p.id,
+  name: p.pole,
+  required: wymagane,
+  'aria-describedby': opis,
+  'data-pole': p.pole,
+};
+---
+
+<div class="rf-pole">
+  <label for={p.id}>
+    {p.etykieta}
+    {wymagane && <span aria-hidden="true"> *</span>}
+  </label>
+  {
+    rodzaj === 'textarea' ? (
+      <textarea {...wspolne} class:list={['rf-in', 'rf-ta', p.klasa]} rows="3" maxlength={def.maksDlugosc} placeholder={p.placeholder} autocomplete={def.autouzupelnianie} />
+    ) : rodzaj === 'select' ? (
+      <select {...wspolne} class:list={['rf-in', p.klasa]}>
+        {(p.opcje ?? []).map((o) => (
+          <option value={o.wartosc}>{o.etykieta}</option>
+        ))}
+      </select>
+    ) : (
+      <input
+        {...wspolne}
+        class:list={['rf-in', { 'rf-data': typ === 'date' }, p.klasa]}
+        type={typ}
+        maxlength={def.maksDlugosc}
+        min={p.min}
+        max={p.max}
+        value={p.wartosc}
+        placeholder={p.placeholder}
+        autocomplete={def.autouzupelnianie ?? 'off'}
+        autocapitalize={typ === 'email' ? 'off' : undefined}
+        spellcheck={typ === 'email' ? 'false' : undefined}
+      />
+    )
+  }
+  {
+    idPom && (
+      <p class="rf-pom" id={idPom}>
+        {p.podpowiedz}
+      </p>
+    )
+  }
+  <p class="rf-pole-blad" id={idBlad} data-blad={p.pole}></p>
+</div>

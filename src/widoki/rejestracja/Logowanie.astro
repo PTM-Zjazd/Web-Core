@@ -1,0 +1,94 @@
+---
+/**
+ * „Panel uczestnika” – wejście kodem z e-maila (makieta v4). Krok 1: adres → „Wyślij kod”; krok 2:
+ * kod → „Otwórz panel”. Sam interfejs (src/scripts/rejestracja/logowanie.ts): adres zaczynający się
+ * od „nowy” pokazuje komunikat o braku zgłoszenia, każdy inny przechodzi dalej. Nic nie jest wysyłane.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Znak from '../../components/program/Znak.astro';
+import '../../styles/dzial-rejestracja.css';
+import { jezykStrony, sciezka, t } from '../../i18n';
+import Bok from './Bok.astro';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const r = napisy.dzialRejestracja;
+const strona = 'panel/logowanie';
+const formularz = sciezka('rejestracja/formularz', jezyk);
+---
+
+<Baza tytul={napisy.strony[strona]} strona={strona}>
+  <NaglowekStrony strona={strona} podtytul={r.podtytuly[strona]} />
+  <div class="kontener pd rf">
+    <div class="rf-waski" data-logowanie data-cel={sciezka('panel', jezyk)}>
+      <p class="rf-lead">{r.logowanieLead}</p>
+      <p class="rf-blad rf-bez-js">{r.logowanieBezJs}</p>
+
+      <div class="rf-js" data-krok="1">
+        <form novalidate data-logowanie-email data-wymagany={r.emailWymagany} data-zly={r.emailZly}>
+          <div class="rf-pole">
+            <label for="rf-lm">{r.email}</label>
+            <input
+              id="rf-lm"
+              name="email"
+              type="email"
+              class="rf-in"
+              placeholder="uczestnik1@example.org"
+              autocomplete="email"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="254"
+              required
+              aria-describedby="rf-lm-blad"
+            />
+            <p class="rf-pole-blad" id="rf-lm-blad"></p>
+          </div>
+          <p class="rf-blad" role="alert" data-brak hidden>
+            {r.brakZgloszenia} <a class="rf-lnk" href={formularz}>{r.zarejestrujSieMala}</a>.
+          </p>
+          <div class="rf-wyslij">
+            <button type="submit" class="rf-btn">{r.wyslijKodKrotko}</button>
+          </div>
+        </form>
+        <div class="rf-lista">
+          <p>{r.nieMasz} <a class="rf-lnk" href={formularz}>{r.zarejestrujSie}</a></p>
+        </div>
+        <p class="rf-pom">{r.podgladNowy}</p>
+      </div>
+
+      <div data-krok="2" hidden>
+        <p class="rf-info" role="status">
+          <Znak ikona="ok" rozmiar={18} grubosc={2} />
+          <span data-wyslano data-wzor={r.kodWyslanyNa}></span>
+        </p>
+        <form novalidate data-logowanie-kod data-format={r.kodFormat}>
+          <div class="rf-pole">
+            <label for="rf-lk">{r.kod}</label>
+            <input
+              id="rf-lk"
+              name="kod"
+              class="rf-in rf-kod"
+              inputmode="numeric"
+              maxlength="7"
+              placeholder="••••••"
+              autocomplete="one-time-code"
+              required
+              aria-describedby="rf-lk-blad"
+            />
+            <p class="rf-pole-blad" id="rf-lk-blad"></p>
+          </div>
+          <div class="rf-wyslij">
+            <button type="submit" class="rf-btn">{r.otworzPanel}</button>
+            <button type="button" class="rf-lnk" data-inny-adres>{r.innyAdres}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <Bok jezyk={jezyk} tytul={r.wPaneluUczestnika} pozycje={r.bokLogowanie} />
+  </div>
+</Baza>
+
+<script>
+  import '../../scripts/rejestracja/logowanie';
+</script>

@@ -1,10 +1,11 @@
 {
   "$comment": "Jedno źródło prawdy o polach formularzy. Opis i zasady: schema/README.md. Backend dostaje kopię skryptem Web-Backend/scripts/sync-pola.mjs.",
-  "wersja": 2,
-  "latex": {
-    "$comment": "Dozwolone komendy i środowiska LaTeX w abstraktach – ta sama lista dla podglądu KaTeX we froncie i dla sprawdzenia w Apps Script. Lista wyjściowa z Web-Backend/src/czyste/Latex.js.",
-    "komendy": ["alpha", "beta", "gamma", "delta", "epsilon", "varepsilon", "zeta", "eta", "theta", "vartheta", "iota", "kappa", "varkappa", "lambda", "mu", "nu", "xi", "pi", "varpi", "rho", "varrho", "sigma", "varsigma", "tau", "upsilon", "phi", "varphi", "chi", "psi", "omega", "Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "Upsilon", "Phi", "Psi", "Omega", "digamma", "aleph", "beth", "gimel", "daleth", "frac", "dfrac", "tfrac", "cfrac", "binom", "dbinom", "tbinom", "sqrt", "root", "of", "overline", "underline", "overbrace", "underbrace", "widehat", "widetilde", "hat", "tilde", "bar", "vec", "dot", "ddot", "acute", "grave", "breve", "check", "mathring", "overrightarrow", "overleftarrow", "overleftrightarrow", "stackrel", "overset", "underset", "xrightarrow", "xleftarrow", "substack", "sideset", "sum", "prod", "coprod", "int", "iint", "iiint", "oint", "bigcup", "bigcap", "bigoplus", "bigotimes", "bigodot", "biguplus", "bigsqcup", "bigvee", "bigwedge", "lim", "liminf", "limsup", "sup", "inf", "max", "min", "arg", "det", "dim", "exp", "gcd", "hom", "ker", "lg", "ln", "log", "Pr", "deg", "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "coth", "operatorname", "limits", "nolimits", "displaystyle", "textstyle", "scriptstyle", "scriptscriptstyle", "leq", "le", "geq", "ge", "neq", "ne", "equiv", "approx", "cong", "simeq", "sim", "propto", "prec", "succ", "preceq", "succeq", "ll", "gg", "subset", "supset", "subseteq", "supseteq", "subsetneq", "supsetneq", "sqsubseteq", "sqsupseteq", "in", "ni", "notin", "mid", "nmid", "parallel", "nparallel", "perp", "models", "vdash", "dashv", "vDash", "Vdash", "asymp", "doteq", "leqslant", "geqslant", "lesssim", "gtrsim", "ncong", "nsim", "not", "triangleleft", "triangleright", "trianglelefteq", "trianglerighteq", "lhd", "rhd", "unlhd", "unrhd", "smile", "frown", "coloneqq", "eqqcolon", "pm", "mp", "times", "div", "cdot", "ast", "star", "circ", "bullet", "oplus", "ominus", "otimes", "oslash", "odot", "cup", "cap", "sqcup", "sqcap", "vee", "wedge", "lor", "land", "setminus", "smallsetminus", "wr", "amalg", "dagger", "ddagger", "lnot", "neg", "uplus", "boxplus", "boxtimes", "boxminus", "boxdot", "ltimes", "rtimes", "to", "gets", "leftarrow", "rightarrow", "leftrightarrow", "Leftarrow", "Rightarrow", "Leftrightarrow", "longleftarrow", "longrightarrow", "longleftrightarrow", "Longleftarrow", "Longrightarrow", "Longleftrightarrow", "mapsto", "longmapsto", "hookleftarrow", "hookrightarrow", "uparrow", "downarrow", "updownarrow", "Uparrow", "Downarrow", "Updownarrow", "nearrow", "searrow", "swarrow", "nwarrow", "implies", "impliedby", "iff", "rightharpoonup", "rightharpoondown", "leftharpoonup", "leftharpoondown", "rightleftharpoons", "twoheadrightarrow", "rightarrowtail", "circlearrowleft", "circlearrowright", "curvearrowleft", "curvearrowright", "leadsto", "infty", "partial", "nabla", "forall", "exists", "nexists", "emptyset", "varnothing", "ell", "hbar", "imath", "jmath", "wp", "Re", "Im", "angle", "triangle", "square", "blacksquare", "Box", "Diamond", "top", "bot", "flat", "natural", "sharp", "clubsuit", "diamondsuit", "heartsuit", "spadesuit", "prime", "backprime", "ldots", "cdots", "vdots", "ddots", "dots", "dotsc", "dotsb", "dotsm", "dotsi", "colon", "therefore", "because", "complement", "mho", "eth", "left", "right", "middle", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "Biggl", "Biggr", "langle", "rangle", "lfloor", "rfloor", "lceil", "rceil", "lvert", "rvert", "lVert", "rVert", "vert", "Vert", "backslash", "lbrace", "rbrace", "lbrack", "rbrack", "mathbb", "mathcal", "mathfrak", "mathscr", "mathrm", "mathbf", "mathit", "mathsf", "mathtt", "boldsymbol", "bm", "text", "textrm", "textbf", "textit", "textsf", "texttt", "emph", "mbox", "rm", "bf", "it", "cal", "quad", "qquad", "hspace", "vspace", "hfill", "phantom", "hphantom", "vphantom", "mathstrut", "smash", "enspace", "thinspace", "medspace", "thickspace", "negthinspace", "newline", "begin", "end", "hline", "cline", "tag", "nonumber", "notag", "pmod", "bmod", "mod", "pod", "H", "c", "k", "v", "u", "r", "l", "L", "o", "O", "ss", "ae", "AE", "aa", "AA", "oe", "OE", "i", "j", "LaTeX", "TeX", "today"],
-    "srodowiska": ["matrix", "pmatrix", "bmatrix", "Bmatrix", "vmatrix", "Vmatrix", "smallmatrix", "cases", "dcases", "rcases", "array", "aligned", "alignedat", "gathered", "split", "align", "align*", "equation", "equation*", "gather", "gather*", "subarray"]
+  "wersja": 3,
+  "abstrakt": {
+    "$comment": "Abstrakt referatu jako PDF (kontrakt v3 pkt 3): osobne akcje wgraj_abstrakt, moj_abstrakt, usun_abstrakt. Przeglądarka sprawdza to samo co serwer, tylko dla wygody.",
+    "typ": "application/pdf",
+    "maksBajtow": 2097152,
+    "strony": 1
   },
   "formularze": {
     "uczestnik": {
@@ -16,7 +17,7 @@
           "etykieta": "Imię",
           "typ": "tekst",
           "wymagane": true,
-          "maksDlugosc": 100,
+          "maksDlugosc": 80,
           "autouzupelnianie": "given-name",
           "kolumna": "Imię",
           "publiczne": true,
@@ -27,7 +28,7 @@
           "etykieta": "Nazwisko",
           "typ": "tekst",
           "wymagane": true,
-          "maksDlugosc": 100,
+          "maksDlugosc": 80,
           "autouzupelnianie": "family-name",
           "kolumna": "Nazwisko",
           "publiczne": true,
@@ -37,13 +38,25 @@
           "id": "afiliacja",
           "etykieta": "Afiliacja",
           "typ": "tekst",
-          "wymagane": true,
+          "wymagane": false,
           "maksDlugosc": 200,
           "autouzupelnianie": "organization",
           "kolumna": "Afiliacja",
-          "podpowiedz": "Uczelnia lub instytucja. Bez afiliacji (np. nauczyciele, emeryci) wpisz „brak”.",
+          "podpowiedz": "Uczelnia lub instytucja. Puste pole = bez afiliacji.",
           "publiczne": true,
           "eksporty": ["lista-uczestnikow", "identyfikatory"]
+        },
+        {
+          "id": "stopien",
+          "etykieta": "Stopień lub tytuł naukowy",
+          "typ": "tekst",
+          "wymagane": false,
+          "maksDlugosc": 40,
+          "autouzupelnianie": "honorific-prefix",
+          "kolumna": "Stopień",
+          "podpowiedz": "Tylko na identyfikator. Można pominąć.",
+          "publiczne": false,
+          "eksporty": ["identyfikatory"]
         },
         {
           "id": "email",
@@ -51,455 +64,152 @@
           "typ": "email",
           "wymagane": true,
           "maksDlugosc": 254,
+          "autouzupelnianie": "email",
           "edytuje": "komitet",
           "kolumna": "E-mail",
-          "podpowiedz": "Adres konta. Zmienia go tylko komitet.",
+          "podpowiedz": "Adres konta i login do panelu. Po rejestracji zmienia go tylko komitet.",
           "publiczne": false,
           "eksporty": []
         },
         {
-          "id": "stopien",
-          "etykieta": "Stopień lub tytuł naukowy",
-          "typ": "tekst",
-          "maksDlugosc": 60,
-          "kolumna": "Stopień",
-          "podpowiedz": "Tylko na identyfikator, np. dr, prof. Można pominąć.",
-          "eksporty": [
-            "identyfikatory"
-          ],
-          "wymagane": false,
-          "publiczne": false
-        },
-        {
-          "id": "kategoria_oplaty",
+          "id": "kategoria",
           "etykieta": "Kategoria opłaty",
           "typ": "wybor",
           "wymagane": true,
-          "kolumna": "Kategoria opłaty",
           "opcje": [
             {
-              "wartosc": "Kategoria I",
+              "wartosc": "I",
               "etykieta": "Kategoria I"
             },
             {
-              "wartosc": "Kategoria II",
+              "wartosc": "II",
               "etykieta": "Kategoria II"
             },
             {
-              "wartosc": "Kategoria III",
+              "wartosc": "III",
               "etykieta": "Kategoria III"
             }
           ],
-          "podpowiedz": "Nazwy kategorii i kwoty ustali komitet. Nie zbieramy skanów legitymacji.",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "oswiadczenie_kategoria",
-          "etykieta": "Oświadczam, że spełniam warunek wybranej kategorii opłaty.",
-          "typ": "zgoda",
-          "wymagane": true,
-          "kolumna": "Oświadczenie o kategorii",
+          "kolumna": "Kategoria",
+          "podpowiedz": "Kwoty i opis kategorii: Rejestracja → Opłaty.",
           "publiczne": false,
-          "eksporty": []
+          "eksporty": ["faktury"]
         },
-        {
-          "id": "platnik",
-          "etykieta": "Kto płaci",
-          "typ": "wybor",
-          "wymagane": true,
-          "kolumna": "Płatnik",
-          "opcje": [
-            {
-              "wartosc": "ja",
-              "etykieta": "Ja"
-            },
-            {
-              "wartosc": "instytucja",
-              "etykieta": "Instytucja (uczelnia, projekt)"
-            }
-          ],
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "kontakt_dostepnosc",
-          "etykieta": "Proszę o kontakt w sprawie dostępności",
-          "typ": "tak-nie",
-          "kolumna": "Kontakt: dostępność",
-          "podpowiedz": "Szczegóły ustalimy e-mailem – nie zapisujemy ich w formularzu.",
-          "wymagane": false,
-          "publiczne": false,
-          "eksporty": []
-        },
-        {
-          "id": "regulamin",
-          "etykieta": "Akceptuję regulamin Forum (udział, opłata, rezygnacja).",
-          "typ": "zgoda",
-          "wymagane": true,
-          "kolumna": "Regulamin",
-          "publiczne": false,
-          "eksporty": []
-        }
-      ]
-    },
-    "faktura": {
-      "etykieta": "Dane do faktury",
-      "arkusz": "Uczestnicy",
-      "pola": [
         {
           "id": "faktura",
-          "etykieta": "Faktura",
-          "typ": "wybor",
-          "wymagane": true,
+          "etykieta": "Potrzebuję faktury",
+          "typ": "tak-nie",
+          "wymagane": false,
           "kolumna": "Faktura",
-          "opcje": [
-            {
-              "wartosc": "nie",
-              "etykieta": "Nie potrzebuję faktury"
-            },
-            {
-              "wartosc": "osoba-prywatna",
-              "etykieta": "Tak – osoba prywatna"
-            },
-            {
-              "wartosc": "instytucja-polska",
-              "etykieta": "Tak – instytucja z Polski"
-            },
-            {
-              "wartosc": "instytucja-zagraniczna",
-              "etykieta": "Tak – instytucja zagraniczna"
-            }
-          ],
-          "podpowiedz": "Rodzaj nabywcy ustala wymagane pola i sposób doręczenia faktury.",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
+          "podpowiedz": "Zawsze tak albo nie. Gdy tak – wymagane dane nabywcy.",
+          "publiczne": false,
+          "eksporty": ["faktury"]
         },
         {
-          "id": "nabywca_nazwa",
-          "etykieta": "Nazwa nabywcy albo imię i nazwisko",
-          "typ": "tekst",
-          "wymagane": true,
-          "maksDlugosc": 300,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "podpowiedz": "Pełna nazwa, jak w rejestrze.",
-          "kolumna": "Nabywca",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "nabywca_ulica",
-          "etykieta": "Ulica i numer",
+          "id": "faktura_nabywca",
+          "etykieta": "Nabywca",
           "typ": "tekst",
           "wymagane": true,
           "maksDlugosc": 200,
+          "autouzupelnianie": "organization",
           "warunek": {
             "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "autouzupelnianie": "address-line1",
-          "kolumna": "Nabywca: ulica",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "nabywca_kod",
-          "etykieta": "Kod pocztowy",
-          "typ": "tekst",
-          "wymagane": true,
-          "maksDlugosc": 20,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "autouzupelnianie": "postal-code",
-          "kolumna": "Nabywca: kod",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "nabywca_miasto",
-          "etykieta": "Miejscowość",
-          "typ": "tekst",
-          "wymagane": true,
-          "maksDlugosc": 100,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "autouzupelnianie": "address-level2",
-          "kolumna": "Nabywca: miejscowość",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "nabywca_kraj",
-          "etykieta": "Kraj",
-          "typ": "tekst",
-          "wymagane": true,
-          "maksDlugosc": 100,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "autouzupelnianie": "country-name",
-          "kolumna": "Nabywca: kraj",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "nip",
-          "etykieta": "NIP",
-          "typ": "nip",
-          "wymagane": true,
-          "warunek": {
-            "pole": "faktura",
-            "rowne": "instytucja-polska"
-          },
-          "podpowiedz": "10 cyfr. KSeF doręcza fakturę nabywcy po NIP.",
-          "kolumna": "NIP",
-          "eksporty": [
-            "faktury"
-          ],
-          "publiczne": false
-        },
-        {
-          "id": "vat_ue",
-          "etykieta": "Numer VAT UE",
-          "typ": "tekst",
-          "maksDlugosc": 20,
-          "warunek": {
-            "pole": "faktura",
-            "rowne": "instytucja-zagraniczna"
-          },
-          "podpowiedz": "Jeśli instytucja go ma.",
-          "kolumna": "VAT UE",
-          "eksporty": [
-            "faktury"
-          ],
-          "wymagane": false,
-          "publiczne": false
-        },
-        {
-          "id": "jednostka",
-          "etykieta": "Jednostka odbiorcy (wydział, instytut)",
-          "typ": "tekst",
-          "maksDlugosc": 200,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "kolumna": "Jednostka",
-          "eksporty": [
-            "faktury"
-          ],
-          "wymagane": false,
-          "publiczne": false
-        },
-        {
-          "id": "nr_zamowienia",
-          "etykieta": "Nr zamówienia, umowy lub projektu",
-          "typ": "tekst",
-          "maksDlugosc": 100,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "podpowiedz": "Jeśli instytucja go wymaga.",
-          "kolumna": "Nr zamówienia",
-          "eksporty": [
-            "faktury"
-          ],
-          "wymagane": false,
-          "publiczne": false
-        },
-        {
-          "id": "email_faktura",
-          "etykieta": "E-mail do wysyłki faktury (PDF)",
-          "typ": "email",
-          "maksDlugosc": 254,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "podpowiedz": "Puste – wyślemy na adres konta.",
-          "kolumna": "E-mail do faktury",
-          "eksporty": [
-            "faktury"
-          ],
-          "wymagane": false,
-          "publiczne": false
-        },
-        {
-          "id": "faktura_zatwierdzam",
-          "etykieta": "Dane do faktury są poprawne. Wiem, że faktury w KSeF nie da się poprawić ani anulować.",
-          "typ": "zgoda",
-          "wymagane": true,
-          "warunek": {
-            "pole": "faktura",
-            "jedenZ": ["osoba-prywatna", "instytucja-polska", "instytucja-zagraniczna"]
-          },
-          "kolumna": "Faktura: dane zatwierdzone",
-          "publiczne": false,
-          "eksporty": []
-        }
-      ]
-    },
-    "dodatki": {
-      "etykieta": "Dodatki",
-      "arkusz": "Uczestnicy",
-      "pola": [
-        {
-          "id": "dni",
-          "etykieta": "Dni obecności",
-          "typ": "wybor-wiele",
-          "kolumna": "Dni obecności",
-          "opcje": [
-            {
-              "wartosc": "2027-09-06",
-              "etykieta": "poniedziałek, 6 września"
-            },
-            {
-              "wartosc": "2027-09-07",
-              "etykieta": "wtorek, 7 września"
-            },
-            {
-              "wartosc": "2027-09-08",
-              "etykieta": "środa, 8 września"
-            },
-            {
-              "wartosc": "2027-09-09",
-              "etykieta": "czwartek, 9 września"
-            },
-            {
-              "wartosc": "2027-09-10",
-              "etykieta": "piątek, 10 września"
-            }
-          ],
-          "podpowiedz": "Do policzenia obiadów i przerw kawowych.",
-          "wymagane": false,
-          "publiczne": false,
-          "eksporty": []
-        },
-        {
-          "id": "menu",
-          "etykieta": "Menu",
-          "typ": "wybor",
-          "wymagane": true,
-          "warunek": {
-            "pole": "dni",
-            "niepuste": true
-          },
-          "kolumna": "Menu",
-          "opcje": [
-            {
-              "wartosc": "standardowe",
-              "etykieta": "standardowe"
-            },
-            {
-              "wartosc": "wegetarianskie",
-              "etykieta": "wegetariańskie"
-            }
-          ],
-          "podpowiedz": "Lista zależy od cateringu. Bez podawania powodu.",
-          "publiczne": false,
-          "eksporty": []
-        },
-        {
-          "id": "inne_potrzeby",
-          "etykieta": "Mam inne potrzeby żywieniowe – proszę o kontakt",
-          "typ": "tak-nie",
-          "kolumna": "Kontakt: żywienie",
-          "podpowiedz": "Szczegóły ustalimy e-mailem i usuniemy po Forum.",
-          "wymagane": false,
-          "publiczne": false,
-          "eksporty": []
-        },
-        {
-          "id": "kolacja",
-          "etykieta": "Kolacja Forum",
-          "typ": "tak-nie",
-          "kolumna": "Kolacja",
-          "wymagane": false,
-          "publiczne": false,
-          "eksporty": []
-        },
-        {
-          "id": "towarzyszace_kolacja",
-          "etykieta": "Osoby towarzyszące na kolacji",
-          "typ": "liczba",
-          "min": 0,
-          "maks": 3,
-          "warunek": {
-            "pole": "kolacja",
             "rowne": true
           },
-          "podpowiedz": "Dopłata. Bez nazwisk.",
-          "kolumna": "Towarzyszące: kolacja",
+          "kolumna": "Nabywca",
+          "podpowiedz": "Nazwa instytucji albo imię i nazwisko.",
+          "publiczne": false,
+          "eksporty": ["faktury"]
+        },
+        {
+          "id": "faktura_nip",
+          "etykieta": "NIP",
+          "typ": "tekst",
+          "wymagane": true,
+          "maksDlugosc": 20,
+          "warunek": {
+            "pole": "faktura",
+            "rowne": true
+          },
+          "kolumna": "NIP",
+          "podpowiedz": "Albo numer VAT UE nabywcy z zagranicy.",
+          "publiczne": false,
+          "eksporty": ["faktury"]
+        },
+        {
+          "id": "faktura_adres",
+          "etykieta": "Adres nabywcy",
+          "typ": "tekst-dlugi",
+          "wymagane": true,
+          "maksDlugosc": 300,
+          "autouzupelnianie": "street-address",
+          "warunek": {
+            "pole": "faktura",
+            "rowne": true
+          },
+          "kolumna": "Adres nabywcy",
+          "publiczne": false,
+          "eksporty": ["faktury"]
+        },
+        {
+          "id": "przyjazd",
+          "etykieta": "Data przyjazdu",
+          "typ": "data",
+          "wymagane": true,
+          "kolumna": "Przyjazd",
+          "podpowiedz": "W zakresie Ustawienia.pobyt_od…pobyt_do.",
+          "publiczne": false,
+          "eksporty": ["wyzywienie"]
+        },
+        {
+          "id": "wyjazd",
+          "etykieta": "Data wyjazdu",
+          "typ": "data",
+          "wymagane": true,
+          "kolumna": "Wyjazd",
+          "podpowiedz": "W zakresie Ustawienia.pobyt_od…pobyt_do, nie wcześniej niż przyjazd.",
+          "publiczne": false,
+          "eksporty": ["wyzywienie"]
+        },
+        {
+          "id": "wymogi_zywieniowe",
+          "etykieta": "Wymogi żywieniowe",
+          "typ": "tekst",
           "wymagane": false,
+          "maksDlugosc": 300,
+          "kolumna": "Wymogi żywieniowe",
+          "podpowiedz": "Dane o zdrowiu – tylko do organizacji Forum, usuwane po Forum (kontrakt v3 pkt 6).",
+          "publiczne": false,
+          "eksporty": ["wyzywienie"]
+        },
+        {
+          "id": "uwagi",
+          "etykieta": "Uwagi",
+          "typ": "tekst-dlugi",
+          "wymagane": false,
+          "maksDlugosc": 1000,
+          "kolumna": "Uwagi",
           "publiczne": false,
           "eksporty": []
         },
         {
-          "id": "wycieczka",
-          "etykieta": "Wycieczka",
+          "id": "jezyk",
+          "etykieta": "Język",
           "typ": "wybor",
-          "kolumna": "Wycieczka",
+          "wymagane": true,
           "opcje": [
             {
-              "wartosc": "brak",
-              "etykieta": "Bez wycieczki"
+              "wartosc": "pl",
+              "etykieta": "polski"
             },
             {
-              "wartosc": "wycieczka-testowa-1",
-              "etykieta": "Wycieczka testowa 1"
-            },
-            {
-              "wartosc": "wycieczka-testowa-2",
-              "etykieta": "Wycieczka testowa 2"
-            },
-            {
-              "wartosc": "wycieczka-testowa-3",
-              "etykieta": "Wycieczka testowa 3"
+              "wartosc": "en",
+              "etykieta": "angielski"
             }
           ],
-          "podpowiedz": "Jedna z listy. Limity miejsc.",
-          "wymagane": false,
-          "publiczne": false,
-          "eksporty": []
-        },
-        {
-          "id": "towarzyszace_wycieczka",
-          "etykieta": "Osoby towarzyszące na wycieczce",
-          "typ": "liczba",
-          "min": 0,
-          "maks": 3,
-          "warunek": {
-            "pole": "wycieczka",
-            "jedenZ": ["wycieczka-testowa-1", "wycieczka-testowa-2", "wycieczka-testowa-3"]
-          },
-          "podpowiedz": "Dopłata. Bez nazwisk.",
-          "kolumna": "Towarzyszące: wycieczka",
-          "wymagane": false,
+          "ukryte": true,
+          "kolumna": "Język",
+          "podpowiedz": "Ustawia strona (wersja językowa formularza); język e-maili.",
           "publiczne": false,
           "eksporty": []
         }
@@ -550,36 +260,6 @@
           "kolumna": "MSC",
           "publiczne": true,
           "podpowiedz": "Co najmniej jeden pełny kod, np. 35K57. Kilka kodów oddziel przecinkami.",
-          "eksporty": []
-        },
-        {
-          "id": "abstrakt_tex",
-          "etykieta": "Abstrakt (LaTeX)",
-          "typ": "latex",
-          "wymagane": true,
-          "maksDlugosc": 3000,
-          "kolumna": "Abstrakt",
-          "publiczne": true,
-          "podpowiedz": "Tekst z wzorami w $…$ i $$…$$, bez Markdownu i HTML. Dozwolone są typowe komendy matematyczne.",
-          "eksporty": []
-        },
-        {
-          "id": "email_w_abstrakcie",
-          "etykieta": "Pokaż mój e-mail w abstrakcie",
-          "typ": "tak-nie",
-          "kolumna": "E-mail w abstrakcie",
-          "podpowiedz": "Domyślnie nie. Bez zaznaczenia adresu nie publikujemy.",
-          "wymagane": false,
-          "publiczne": false,
-          "eksporty": []
-        },
-        {
-          "id": "oswiadczenie_wspolautorzy",
-          "etykieta": "Współautorzy wiedzą o zgłoszeniu i o tym, że podaję ich dane.",
-          "typ": "zgoda",
-          "wymagane": true,
-          "kolumna": "Oświadczenie: współautorzy",
-          "publiczne": false,
           "eksporty": []
         }
       ]

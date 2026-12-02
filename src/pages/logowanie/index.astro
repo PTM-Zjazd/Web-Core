@@ -1,19 +1,19 @@
 ---
 /**
- * Stary adres logowania: logowanie kodem jest w Rejestracji (#konto). Przekierowanie bez skryptu
- * (meta refresh), noindex; link na wypadek, gdyby przeglądarka go nie wykonała.
+ * Stary adres logowania: logowanie kodem jest teraz w panelu uczestnika (/panel/logowanie/).
+ * Przekierowanie bez skryptu (meta refresh), noindex; link na wypadek, gdyby przeglądarka go nie wykonała.
  */
 import Baza from '../../layouts/Baza.astro';
-import { sciezka } from '../../i18n';
-import { logowanieNapisy as l } from '../../i18n/pl';
+import { sciezka, t } from '../../i18n';
 
-const cel = `${sciezka('rejestracja')}#konto`;
+const r = t().dzialRejestracja;
+const cel = sciezka('panel/logowanie');
 ---
 
-<Baza tytul={l.staryAdres} strona={null} przekierowanie={cel}>
+<Baza tytul={r.staryAdres} strona={null} przekierowanie={cel}>
   <div class="kontener strona">
-    <h1>{l.staryAdres}</h1>
-    <p class="wstep">{l.staryAdresTresc}</p>
-    <p><a class="link-mocny" href={cel}>{l.staryAdresLink}</a></p>
+    <h1>{r.staryAdres}</h1>
+    <p class="wstep">{r.staryAdresTresc}</p>
+    <p><a class="link-mocny" href={cel}>{r.staryAdresLink}</a></p>
   </div>
 </Baza>

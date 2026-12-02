@@ -21,9 +21,8 @@ import { BASE } from '../src/config.ts';
 const DIST = 'dist';
 const HOST = '127.0.0.1';
 const PORT = 4329;
-// admin – gotowa aplikacja Sveltia; logowanie – samo przekierowanie (meta refresh) do Rejestracji;
-// panel – bez sesji odsyła do logowania, więc sprawdzamy go niżej po zalogowaniu (atrapa API).
-const POMIJANE = ['admin', 'logowanie', 'panel'];
+// admin – gotowa aplikacja Sveltia; logowanie – samo przekierowanie (meta refresh) do panelu uczestnika.
+const POMIJANE = ['admin', 'logowanie'];
 
 if (!existsSync(DIST)) {
   console.error('Brak katalogu dist/. Najpierw uruchom: npm run build');
@@ -71,6 +70,8 @@ const CIEMNE = [
   'program/abstrakty/',
   'program/nagrody/',
   'rejestracja/',
+  'rejestracja/formularz/',
+  'panel/',
   'uczestnicy/',
   'pobyt/',
   'pobyt/miejsce/',
@@ -91,57 +92,27 @@ const wpis = (s, dopisek = '', viewport = undefined) =>
     ? { url: adres(s) + dopisek, ...(KARUZELE(s) && { levelCapWhenNeedsReview: 'warning' }), ...(viewport && { viewport }) }
     : adres(s) + dopisek;
 const jest = (s) => sciezki.includes(s);
-// Panel uczestnika i logowanie kodem – tylko przy atrapie API (tryb 'mock'; kod zawsze 123456).
-// pa11y loguje się akcjami w formularzu Rejestracji i sprawdza stronę, na której skończy (panel).
-// ?teraz= ustala dzień (przed otwarciem rejestracji), ?tryb=dark przechodzi z logowania do panelu.
-const atrapa = readFileSync(join(DIST, 'rejestracja', 'index.html'), 'utf8').includes('data-atrapa-terminy');
-const panel = `${baza}/panel/`;
-const wyslijKod = (email) => [
-  `set field #email to ${email}`,
-  'click element form[data-krok="email"] button[type="submit"]',
-  'wait for element #kod to be visible',
+// Rejestracja i panel (frontend v4 – sam interfejs): stany, które pokazuje dopiero skrypt –
+// błędy pod polami, krok z kodem, brak zgłoszenia, pola faktury.
+const PANEL = [
+  {
+    url: `${adres('rejestracja/formularz/')}?stan=bledy`,
+    actions: ['click element #rf-fa', 'click element form[data-formularz-rejestracji] button[type="submit"]', 'wait for element #rf-im[aria-invalid="true"] to be visible'],
+  },
+  {
+    url: `${adres('panel/logowanie/')}?stan=kod`,
+    actions: ['set field #rf-lm to uczestnik1@example.org', 'click element form[data-logowanie-email] button[type="submit"]', 'wait for element #rf-lk to be visible'],
+  },
+  {
+    url: `${adres('panel/logowanie/')}?stan=brak`,
+    actions: ['set field #rf-lm to nowy@example.org', 'click element form[data-logowanie-email] button[type="submit"]', 'wait for element [data-brak] to be visible'],
+  },
+  {
+    url: `${adres('panel/referat/')}?stan=bledy`,
+    actions: ['click element form[data-referat] button[type="submit"]', 'wait for element #rf-rt[aria-invalid="true"] to be visible'],
+    viewport: TELEFON,
+  },
 ];
-const zaloguj = (email) => [
-  ...wyslijKod(email),
-  'set field #kod to 123456',
-  'click element form[data-krok="kod"] button[type="submit"]',
-  `wait for path to be ${panel}`,
-  'wait for element [data-tresc] to be visible',
-];
-// `opis` przechodzi z logowania do adresu panelu (?opis=…), żeby wyniki dało się odróżnić.
-const logowanie = (opis, email, dalej = [], { tryb = '', viewport } = {}) => ({
-  url: `${adres('rejestracja/')}?teraz=2026-12-15&opis=${opis}${tryb ? `&tryb=${tryb}` : ''}`,
-  actions: [...zaloguj(email), ...dalej],
-  ...(viewport && { viewport }),
-});
-const PANEL = atrapa
-  ? [
-      // Rejestracja: kod wysłany i zły kod (błąd przy polu).
-      {
-        url: `${adres('rejestracja/')}?teraz=2026-12-15#kod`,
-        actions: [
-          ...wyslijKod('uczestnik.testowy.1@example.org'),
-          'set field #kod to 111111',
-          'click element form[data-krok="kod"] button[type="submit"]',
-          'wait for element #kod[aria-invalid="true"] to be visible',
-        ],
-      },
-      logowanie('panel', 'uczestnik.testowy.1@example.org'),
-      logowanie('panel-ciemny', 'uczestnik.testowy.1@example.org', [], { tryb: 'dark' }),
-      logowanie('panel-nowe-konto', 'uczestnik.testowy.40@example.org', [], { viewport: TELEFON }),
-      // Organizator: Moja sesja i otwarty formularz referatu z podglądem LaTeX-a.
-      logowanie('panel-organizator', 'organizator.testowy.1@example.org', [
-        'wait for element #moja-sesja .sesja-wystapienie to be visible',
-        'click element [data-dodaj-referat]',
-        'set field #w-abstrakt_tex to Niech $f(x)=x^2$. $$\int_0^1 f = \tfrac13$$',
-        'wait for element [data-podglad-tresc] .katex to be visible',
-      ]),
-      logowanie('panel-organizator-ciemny', 'organizator.testowy.1@example.org', ['wait for element #moja-sesja .sesja-wystapienie to be visible'], {
-        tryb: 'dark',
-        viewport: TELEFON,
-      }),
-    ]
-  : [];
 
 // A11Y_TYLKO=panel npm run test:a11y – tylko adresy pasujące do wyrażenia (szybkie sprawdzenie).
 const filtr = process.env.A11Y_TYLKO ? new RegExp(process.env.A11Y_TYLKO) : null;
@@ -163,14 +134,9 @@ const konfiguracja = {
     // Naruszenia, które axe stwierdził, nadal są błędami.
     levelCapWhenNeedsReview: 'warning',
     timeout: 60000,
-    // Pomijamy zgłoszenia z elementów ukrytych przed czytnikami ekranu i czysto wizualnych:
-    // - .katex-html: wzór złożony z pojedynczych znaków (axe nie umie ocenić kontrastu tak krótkich
-    //   tekstów); czytniki dostają wersję MathML (.katex-mathml), którą testujemy. Kolor wzoru = kolor tekstu.
-    // - svg[aria-hidden]: rysunki-motywy (dekoracja, WCAG 1.4.3 jej nie obejmuje).
-    // - akapit abstraktu z SVG KaTeX-a (np. \sqrt): kreska pierwiastka to ścieżka szeroka na 400em,
-    //   przycięta przez .hide-tail; siatka axe bierze jej nieprzycięty prostokąt i uznaje, że zasłania
-    //   tekst za wzorem („bgOverlap”, do sprawdzenia). Kolory akapitu są te same co w innych akapitach.
-    hideElements: '.katex-html, svg[aria-hidden="true"], .abstrakt p:has(.katex svg)',
+    // Pomijamy zgłoszenia z elementów czysto wizualnych: svg[aria-hidden] to rysunki-motywy
+    // (dekoracja, WCAG 1.4.3 jej nie obejmuje).
+    hideElements: 'svg[aria-hidden="true"]',
     // Na runnerach Ubuntu 24.04 sandbox Chrome blokuje AppArmor. Testujemy tylko własne strony z localhost.
     // Animacje wyłączone (prefers-reduced-motion): pa11y mierzy zaraz po załadowaniu, więc pojawiający się
     // tekst na pierwszym ekranie łapałby w połowie przejścia. Stan końcowy jest ten sam co bez animacji.
@@ -189,7 +155,7 @@ const bin = join(dirname(pakiet), JSON.parse(readFileSync(pakiet, 'utf8')).bin['
 
 console.log(
   `pa11y-ci: ${adresy.length} adresów (z ${sciezki.length} stron; sesje na próbce, wybrane także w trybie ciemnym` +
-    `${PANEL.length ? `; panel po zalogowaniu na atrapie: ${PANEL.length}` : ''})`,
+    `; stany formularzy rejestracji i panelu: ${PANEL.length})`,
 );
 // Serwer działa w tym procesie, więc pa11y-ci uruchamiamy asynchronicznie
 // (spawnSync zablokowałby serwer i test by się zawiesił).

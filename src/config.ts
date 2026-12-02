@@ -12,7 +12,10 @@ export const SITE_URL = 'https://ptm-zjazd.github.io';
 export const BASE = '/Web-Core';
 
 /**
- * API panelu uczestnika (kontrakt: schema/api.md).
+ * API panelu uczestnika (kontrakt: schema/api.md + schema/kontrakt-api-v3.md).
+ *
+ * Frontend v4: rejestracja i panel to na razie sam interfejs (podgląd na danych testowych, bez wywołań
+ * API). Klienta API dopiszemy przy podłączaniu backendu v3; ustawienia poniżej zostają na ten moment.
  *
  * API_TRYB – 'mock': atrapa w przeglądarce (src/lib/api-mock.ts, dane testowe, bez backendu);
  *            'live': wdrożenie Apps Script pod API_URL. Przełączenie jednym ustawieniem: zmienna
@@ -66,6 +69,12 @@ export const ZDJECIA_TESTOWE: boolean = false;
  * `testowy: true` – zmyślony tydzień danych testowych.
  */
 export const TERMIN_FORUM = { od: '2027-09-06', do: '2027-09-10', testowy: true } as const;
+
+/**
+ * Zakres dat przyjazdu i wyjazdu w formularzu rejestracji: tyle dni przed pierwszym i po ostatnim dniu
+ * Forum (termin „forum” w Ważnych datach). W Arkuszu to samo ustawiają Ustawienia.pobyt_od i pobyt_do.
+ */
+export const POBYT_WOKOL_FORUM = { przed: 7, po: 7 } as const;
 
 /** Miejsce wykładów (budynek i adres). Puste – strona pisze, że adres podamy wkrótce. */
 export const MIEJSCE_OBRAD = '';
