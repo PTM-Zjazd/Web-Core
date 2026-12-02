@@ -18,10 +18,9 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
 
-  // Na razie tylko polski, bez prefiksu w adresach. Angielski dojdzie pod /en/
-  // po dopisaniu 'en' do locales; polskie adresy się nie zmienią.
+  // Polski bez prefiksu w adresach, angielski pod /en/ (lustro polskich adresów).
   i18n: {
-    locales: ['pl'],
+    locales: ['pl', 'en'],
     defaultLocale: 'pl',
     routing: { prefixDefaultLocale: false },
   },

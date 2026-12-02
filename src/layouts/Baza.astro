@@ -17,7 +17,7 @@ import Stopka from '../components/Stopka.astro';
 import { API_TRYB, BASE, INDEKSOWANIE } from '../config';
 import { terminyDlaApi } from '../data/dane-builda';
 import { terminy as wazneDaty } from '../data/tresci';
-import { t } from '../i18n';
+import { jezykStrony, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
 import { kolorDzialu } from '../nawigacja';
 
@@ -38,7 +38,8 @@ interface Props {
 
 const { tytul, strona, opis, pierwszyEkran = false, prywatna = false, przekierowanie } = Astro.props;
 const naglowekDzialu = Astro.props.naglowekDzialu ?? (strona !== null && strona !== '');
-const napisy = t();
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
 const pelnyTytul = strona === '' ? napisy.meta.nazwaForum : `${tytul} · ${napisy.meta.nazwaKrotka}`;
 // Strona spoza menu (np. 404) nie ma adresu kanonicznego.
 const kanoniczny = przekierowanie
@@ -64,7 +65,7 @@ const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await w
 ---
 
 <!doctype html>
-<html lang="pl" data-atrapa-terminy={terminyAtrapy}>
+<html lang={jezyk} data-atrapa-terminy={terminyAtrapy}>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content={CSP} />

@@ -61,6 +61,15 @@ try {
       if (motyw) adres.searchParams.set('motyw', motyw);
       await strona.goto(adres.href, { waitUntil: 'networkidle' });
       await strona.evaluate(() => document.fonts.ready);
+      // Obrazy z loading="lazy" ładują się dopiero przy przewinięciu – przewijamy całą stronę.
+      await strona.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 500) {
+          window.scrollTo(0, y);
+          await new Promise((ok) => setTimeout(ok, 60));
+        }
+        window.scrollTo(0, 0);
+      });
+      await strona.waitForLoadState('networkidle');
       const slug = (sciezka.replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/\//g, '-') || 'glowna') + (motyw ? `-${motyw}` : '');
       const plik = join(katalog, `${slug}__${s.nazwa}.png`);
       await strona.screenshot({ path: plik, fullPage: true });

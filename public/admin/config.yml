@@ -53,8 +53,11 @@ collections:
     public_folder: ./obrazy
     fields:
       - { name: tytul, label: Tytuł, widget: string }
+      - { name: tytul_en, label: Tytuł (EN), widget: string, required: false }
       - { name: wstep, label: Wstęp (jedno zdanie pod tytułem), widget: text, required: false }
+      - { name: wstep_en, label: Wstęp (EN), widget: text, required: false }
       - { name: opis, label: Opis dla wyszukiwarek, widget: text, required: false }
+      - { name: opis_en, label: Opis dla wyszukiwarek (EN), widget: text, required: false }
       - name: zestawienie
         label: Zestawienie pod wstępem
         label_singular: Wiersz
@@ -84,6 +87,7 @@ collections:
               - { name: opis, label: Opis, widget: string, required: false }
       - { name: uwaga, label: Dopisek o danych przykładowych, widget: string, required: false }
       - { name: body, label: Treść, widget: markdown, required: false, hint: 'Lista w postaci „**Nazwa** opis” wyświetla się jako wiersze z liniami.' }
+      - { name: tresc_en, label: Treść (EN), widget: text, required: false, hint: 'Akapity rozdzielone pustą linią. Puste – wersja angielska pokaże treść polską.' }
 
   - name: wazne-daty
     label: Ważne daty
@@ -92,22 +96,23 @@ collections:
         label: Ważne daty
         file: wazne-daty/terminy.yml
         fields:
+          - { name: datyTestowe, label: Daty jeszcze umowne, widget: boolean, default: false, required: false, hint: 'Włączone – kalendarz programu pisze „data testowa” zamiast dat dni Forum.' }
           - name: terminy
             label: Terminy
             label_singular: Termin
             widget: list
-            hint: 'Jedno źródło dla osi czasu na stronie głównej, „Najbliższego terminu”, zgłaszania sesji i Rejestracji (terminy, tabela opłat, blankiet, schodki zwrotu). Terminy zamykają się o 23:59 czasu polskiego.'
+            hint: 'Jedno źródło dla „Ważnych dat” i „Najbliższego terminu” na stronie głównej, Rejestracji (terminy, tabela opłat, zakres dat przyjazdu) i dni Forum w programie. Terminy zamykają się o 23:59 czasu polskiego.'
             summary: '{{data}} – {{opis}}'
             fields:
               - { name: id, label: Identyfikator, widget: string, hint: 'Krótka nazwa bez spacji, np. oplata. Opłaty odwołują się do terminu po tej nazwie.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
               - { name: data, label: Data, widget: datetime, type: date, format: YYYY-MM-DD }
               - { name: dataDo, label: Ostatni dzień (termin wielodniowy), widget: datetime, type: date, format: YYYY-MM-DD, required: false }
-              - { name: etykieta, label: Data słownie, widget: string, required: false, hint: 'Puste – strona napisze sama, np. 31 stycznia 2027.' }
-              - { name: krotka, label: Krótka data na osi, widget: string, required: false, hint: 'Puste – 31.01.' }
+              - { name: etykieta, label: Data słownie, widget: string, required: false, hint: 'Np. Data testowa 1. Puste – strona napisze sama, np. 31 stycznia 2027.' }
+              - { name: etykieta_en, label: Data słownie (EN), widget: string, required: false }
               - { name: opis, label: Co się dzieje, widget: string }
-              - { name: rejestracja, label: Pokazuj w Rejestracji, widget: boolean, default: false, required: false }
+              - { name: opis_en, label: Co się dzieje (EN), widget: string, required: false, hint: 'Puste – wersja angielska pokaże tekst polski.' }
+              - { name: glowna, label: Pokazuj w „Ważnych datach” na stronie głównej, widget: boolean, default: false, required: false }
               - { name: link, label: Link do strony z opisem, widget: string, required: false, hint: 'Ścieżka podstrony, także z kotwicą (rejestracja#oplaty), albo adres https://.' }
-              - { name: etykieta_linku, label: Tekst linku na osi czasu, widget: string, required: false, hint: 'Np. Jak zgłosić sesję.' }
 
   - name: oplaty
     label: Opłaty
@@ -172,23 +177,32 @@ collections:
         fields: *osobyKomitetu
 
   - name: partnerzy
-    label: Partnerzy
+    label: Patroni i sponsorzy
     files:
-      - name: partnerzy
-        label: Organizatorzy, patroni i sponsorzy
-        file: partnerzy/partnerzy.yml
+      - name: patroni
+        label: Patronat honorowy
+        file: patroni/patroni.yml
         fields:
-          - name: organizatorzy
-            label: Organizatorzy
-            label_singular: Organizator
+          - name: patroni
+            label: Patroni
+            label_singular: Patron
             widget: list
+            summary: '{{nazwa}}'
             fields: &partner
               - { name: nazwa, label: Nazwa, widget: string }
-              - { name: rola, label: Rola, widget: string, required: false }
-              - { name: opis, label: Opis, widget: string, required: false }
+              - { name: nazwa_en, label: Nazwa (EN), widget: string, required: false }
               - { name: link, label: Strona (adres https://), widget: string, required: false }
-          - { name: patroni, label: Patroni, label_singular: Patron, widget: list, fields: *partner }
-          - { name: sponsorzy, label: Sponsorzy, label_singular: Sponsor, widget: list, fields: *partner }
+              - { name: logo, label: Logo, widget: image, required: false, hint: 'Bez logo strona pokaże miejsce z nazwą.' }
+      - name: sponsorzy
+        label: Sponsorzy
+        file: sponsorzy/sponsorzy.yml
+        fields:
+          - { name: sponsorzy, label: Sponsorzy, label_singular: Sponsor, widget: list, summary: '{{nazwa}}', fields: *partner }
+      - name: wspolorganizatorzy
+        label: Współorganizatorzy
+        file: wspolorganizatorzy/wspolorganizatorzy.yml
+        fields:
+          - { name: wspolorganizatorzy, label: Współorganizatorzy, label_singular: Współorganizator, widget: list, summary: '{{nazwa}}', fields: *partner }
 
   - name: poprzednie-fora
     label: Poprzednie Fora
@@ -239,8 +253,11 @@ collections:
         options:
           - { label: Wykład plenarny, value: plenarny }
           - { label: Laureat nagrody, value: laureat }
+      - { name: prelegent_id, label: Identyfikator w programie, widget: string, hint: 'Np. p1 (wykład plenarny) albo l1 (wykład laureata) – ten sam co w danych programu. Strona połączy osobę z wykładem, terminem, salą i abstraktem.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - { name: nagroda, label: Nagroda, widget: string, required: false }
+      - { name: nagroda_en, label: Nagroda (EN), widget: string, required: false }
       - { name: nagrodaKrotka, label: Krótka nazwa nagrody (na kartach), widget: string, required: false, hint: 'Np. Nagroda im. Banacha. Puste – pełna nazwa.' }
+      - { name: nagrodaKrotka_en, label: Krótka nazwa nagrody (EN), widget: string, required: false }
       - name: grupaNagrody
         label: Grupa na stronie Nagrody
         widget: select
@@ -249,10 +266,11 @@ collections:
         options:
           - { label: Międzynarodowa Nagroda im. Stefana Banacha, value: banach }
           - { label: Nagrody PTM, value: ptm }
-      - { name: tytulWykladu, label: Tytuł wykładu, widget: string, required: false }
+      - { name: uzasadnienie, label: Uzasadnienie nagrody, widget: text, required: false }
+      - { name: uzasadnienie_en, label: Uzasadnienie nagrody (EN), widget: text, required: false }
       - { name: stronaDomowa, label: Strona domowa (adres https://), widget: string, required: false }
       - { name: zdjecie, label: Zdjęcie, widget: image, required: false }
       - { name: zdjecieAutor, label: Autor zdjęcia, widget: string, required: false, hint: 'Imię i nazwisko fotografa.' }
-      - { name: wystapienie, label: Identyfikator wystąpienia w programie, widget: string, required: false, hint: 'Np. p1 (wykład plenarny) albo l1 (wykład laureata). Strona połączy osobę z wykładem.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - { name: kolejnosc, label: Kolejność, widget: number, value_type: int, default: 0, required: false }
       - { name: body, label: Biogram, widget: markdown, required: false }
+      - { name: bio_en, label: Biogram (EN), widget: text, required: false, hint: 'Akapity rozdzielone pustą linią. Puste – wersja angielska pokaże biogram polski.' }

@@ -7,11 +7,11 @@ import { t } from '../../i18n';
 import { partnerzy } from '../../data/tresci';
 
 const napisy = t();
-const { organizatorzy, patroni, sponsorzy } = await partnerzy();
+const { wspolorganizatorzy, patroni, sponsorzy } = await partnerzy();
 const lista = [
-  ...organizatorzy.map((x) => ({ ...x, rola: x.rola ?? napisy.oForum.organizator })),
-  ...patroni.map((x) => ({ ...x, rola: x.rola ?? napisy.oForum.patronat })),
-  ...sponsorzy.map((x) => ({ ...x, rola: x.rola ?? napisy.oForum.sponsor })),
+  ...wspolorganizatorzy.map((x) => ({ ...x, rola: napisy.oForum.organizator, opis: undefined })),
+  ...patroni.map((x) => ({ ...x, rola: napisy.oForum.patronat, opis: undefined })),
+  ...sponsorzy.map((x) => ({ ...x, rola: napisy.oForum.sponsor, opis: undefined })),
 ];
 ---
 

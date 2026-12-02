@@ -1,398 +1,375 @@
-/* Strona główna: pierwszy ekran, O wydarzeniu, prelegenci, patroni i sponsorzy. */
+/*
+ * Strona główna (makieta v4): pierwszy ekran z Żurawiem nocą i mapą nieba, O wydarzeniu i Ważne
+ * daty, Zaproszeni prelegenci (granatowy pas), Organizatorzy, patroni i sponsorzy.
+ */
 
-/* ---------------------------------------------------------------- pierwszy ekran */
-.pierwszy-ekran {
+/* ------------------------------------------------------------------ pierwszy ekran */
+.hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100svh;
-  min-height: 560px;
-  margin-top: calc(-1 * var(--wysokosc-naglowka) - 1px);
+  margin-top: calc(-1 * var(--wysokosc-paska) - 1px);
   overflow: hidden;
-  background: var(--granat);
+  background: radial-gradient(circle at 72% 45%, #16294a 0%, #0b1628 60%);
   color: #fff;
 }
 
-/* Zdjęcie zajmuje górę ekranu i u dołu wtapia się w granat. Tekst leży już na samym granacie
-   (nie na zdjęciu), więc jego kontrast nie zależy od zdjęcia. */
-.pierwszy-ekran__zdjecie {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.pierwszy-ekran__zdjecie img,
-.pierwszy-ekran__zaslepka {
+/* Zdjęcie zaczyna się pod paskiem, więc szczyt Żurawia jest widoczny pod nim. */
+.hero__foto {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 70px;
+  right: 0;
+  bottom: 0;
+  width: 64%;
+  height: calc(100% - 70px);
+  max-width: none;
   object-fit: cover;
-  object-position: center 30%;
+  object-position: 18% 0%;
+  filter: saturate(0.9) brightness(0.82);
 }
 
-.pierwszy-ekran__zdjecie img {
-  animation: przyblizenie 18s ease-out both;
-}
-
-.pierwszy-ekran__zaslepka {
-  padding: 0 0 12px var(--margines);
-}
-
-.pierwszy-ekran__zdjecie:not(.pierwszy-ekran__zdjecie--brak)::after {
-  content: '';
+.hero__nakladka {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgb(14 29 54 / 0.5) 0%,
-    rgb(14 29 54 / 0) 22%,
-    rgb(14 29 54 / 0) 50%,
-    rgb(14 29 54 / 0.75) 80%,
-    #0e1d36 100%
-  );
+  background:
+    linear-gradient(90deg, #0b1628 0%, rgb(11 22 40 / 0.97) 34%, rgb(11 22 40 / 0.62) 56%, rgb(11 22 40 / 0.32) 100%),
+    linear-gradient(180deg, #0b1628 0px, #0b1628 70px, rgb(11 22 40 / 0) 190px, rgb(11 22 40 / 0) 70%, rgb(11 22 40 / 0.55) 100%);
 }
 
-@keyframes przyblizenie {
-  from {
-    transform: scale(1.12);
-  }
-
-  to {
-    transform: scale(1);
-  }
-}
-
-/* Gwiazdozbiór Kasjopei (Heweliusz) rysuje się linią */
-.gwiazdozbior {
-  position: absolute;
-  top: calc(var(--wysokosc-naglowka) + 7%);
-  right: 6%;
-  z-index: 1;
-  width: 54%;
-  overflow: visible;
-}
-
-.gwiazdozbior path {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.8);
-  stroke-width: 0.9;
-  stroke-dasharray: 260;
-  stroke-dashoffset: 260;
-  animation: rysuj 2.6s 1s ease-in-out forwards;
-}
-
-.gwiazdozbior__blask circle {
-  fill: #fff;
-  opacity: 0.22;
-}
-
-.gwiazda {
-  fill: #fff;
-  animation: migotanie 2.8s ease-in-out 6 alternate;
-}
-
-.gwiazda--2 {
-  animation-delay: 0.6s;
-}
-
-.gwiazda--3 {
-  animation-delay: 1.2s;
-}
-
-.gwiazda--4 {
-  animation-delay: 0.3s;
-}
-
-.gwiazda--5 {
-  animation-delay: 0.9s;
-}
-
-.gwiazdozbior text {
-  fill: rgb(255 255 255 / 0.7);
-  font: italic 600 9px var(--szeryf);
-  opacity: 0;
-  animation: pojaw 1s 3.4s forwards;
-}
-
-@keyframes rysuj {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes migotanie {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0.45;
-  }
-}
-
-@keyframes pojaw {
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gwiazdozbior path {
-    stroke-dashoffset: 0;
-  }
-
-  .gwiazdozbior text {
-    opacity: 1;
-  }
-}
-
-.pierwszy-ekran__tekst {
+.hero__wnetrze {
   position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 4px;
-  padding-bottom: calc(24px + env(safe-area-inset-bottom));
-  animation: pojaw-tekst 1.2s 0.3s both;
-}
-
-@keyframes pojaw-tekst {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.pierwszy-ekran__org {
-  font: italic 400 17px/1.3 var(--szeryf);
-  color: rgb(255 255 255 / 0.9);
-}
-
-.pierwszy-ekran h1 {
-  font-size: clamp(40px, 11.5vw, 52px);
-  line-height: 1.02;
-}
-
-.pierwszy-ekran__miasto {
-  font: italic 400 22px/1.3 var(--szeryf);
-}
-
-.pierwszy-ekran__termin {
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / 0.22);
-  font: italic 400 16px/1.4 var(--szeryf);
-  color: rgb(255 255 255 / 0.9);
-}
-
-.pierwszy-ekran__termin a,
-.pierwszy-ekran__termin strong {
-  color: #fff;
-  font: 600 16px/1.4 var(--szeryf);
-}
-
-@media (min-width: 900px) {
-  .pierwszy-ekran__zdjecie img,
-  .pierwszy-ekran__zaslepka {
-    object-position: center 45%;
-  }
-
-  .gwiazdozbior {
-    top: calc(var(--wysokosc-naglowka) + 6%);
-    right: max(var(--margines), calc((100vw - var(--szerokosc)) / 2));
-    width: min(34%, 420px);
-  }
-
-  .pierwszy-ekran h1 {
-    max-width: 14ch;
-    font-size: clamp(52px, 5vw, 72px);
-  }
-
-  .pierwszy-ekran__termin {
-    max-width: 640px;
-  }
-}
-
-/* ---------------------------------------------------------------- sekcje */
-.glowna {
-  gap: 40px;
-  padding-top: 32px;
-}
-
-.glowna__sekcja {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.glowna__daty {
-  margin-top: 12px;
-}
-
-/* Granatowy pas „Zaproszeni prelegenci” i „Laureaci nagród”: karty 3 w rzędzie (komputer: 5) */
-.pas-granatowy {
-  --tekst: var(--na-granacie);
-  --pomocniczy: var(--na-granacie-slaby);
-  --linia: rgb(255 255 255 / 17%);
-  --link: #5cc9be;
-  --fokus: #5cc9be;
-  margin-top: 40px;
-  padding: 24px 0 34px;
-  background: var(--granat);
-  color: var(--tekst);
-}
-
-:root[data-motyw='ciemny'] .pas-granatowy {
-  --link: #7ed8ce;
-  --fokus: #7ed8ce;
-  background: #152b4d;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-motyw='jasny']) .pas-granatowy {
-    --link: #7ed8ce;
-    --fokus: #7ed8ce;
-    background: #152b4d;
-  }
-}
-
-.pas-granatowy h2 {
-  color: var(--tekst);
-}
-
-.pas-granatowy + .strona {
-  padding-top: 32px;
-}
-
-.karty-osob {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 40px 56px;
+  align-items: center;
+  max-width: 1280px;
+  min-height: 800px;
+  margin: 0 auto;
+  padding: 110px var(--margines) 64px;
 }
 
-.karty-osob a {
-  display: block;
-  color: var(--tekst);
-  text-decoration: none;
+.hero__org {
+  margin: 0 0 22px;
+  font-size: 15px;
+  color: var(--na-granacie-bardzo-slaby);
 }
 
-.karty-osob .portret {
-  margin-bottom: 8px;
-  background: rgb(255 255 255 / 8%);
+.hero h1 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 76px;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
 }
 
-.karty-osob b {
-  display: block;
-  font: 600 15.5px/1.2 var(--szeryf);
+.hero__miasto {
+  margin: 26px 0 0;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--niebo);
 }
 
-.karty-osob a:hover b {
+.hero__termin {
+  max-width: 480px;
+  margin: 40px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  font-size: 16px;
+  color: var(--na-granacie-slaby);
+}
+
+.hero__termin a {
+  color: #fff;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.karty-osob small {
+.hero__termin a:hover {
+  color: var(--niebo);
+}
+
+.hero :focus-visible {
+  outline-color: var(--niebo);
+}
+
+.hero__niebo {
   display: block;
-  margin-top: 3px;
-  font: italic 400 13.5px/1.3 var(--szeryf);
-  color: var(--pomocniczy);
+  width: 100%;
+  max-width: 600px;
+  justify-self: center;
 }
 
-.karty-osob__nagroda {
-  display: block;
-  margin-top: 3px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--link);
+.hero__obrot {
+  transform-box: view-box;
+  transform-origin: 320px 320px;
+  animation: hero-obrot 480s linear infinite;
 }
 
-.karty-osob__naglowek {
-  margin-top: 14px;
-  color: var(--pomocniczy);
-}
-
-@media (min-width: 900px) {
-  .karty-osob {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 24px 20px;
+@keyframes hero-obrot {
+  to {
+    transform: rotate(-360deg);
   }
 }
 
-/* Panel osoby (z karty): portret, rodzaj wykładu, temat */
-.arkusz-osoba__tresc {
+@media (prefers-reduced-motion: reduce) {
+  .hero__obrot {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero h1 {
+    font-size: 46px;
+    line-height: 1.02;
+  }
+
+  .hero__wnetrze {
+    min-height: 0;
+    padding-top: 100px;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero__foto {
+    width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------------ O wydarzeniu i Ważne daty */
+.glowna-o {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 56px 88px;
+  padding-top: 96px;
+  padding-bottom: 88px;
+}
+
+.glowna-o h2 {
+  margin: 0 0 24px;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--tekst-mocny);
+}
+
+.glowna-o__tekst p {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--tekst-2);
+}
+
+.glowna-o__tekst p:last-child {
+  margin-bottom: 0;
+}
+
+.glowna-o__daty-h {
+  margin: 10px 0 20px;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--etykieta);
+}
+
+.glowna-o__daty {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
+  margin: 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+  border-left: 1px solid var(--linia-2);
+  font-size: 17px;
 }
 
-.arkusz-osoba {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.glowna-o__daty strong {
+  font-weight: 600;
+  color: var(--tekst-mocny);
 }
 
-.arkusz-osoba__rodzaj {
-  font: italic 400 15px/1.35 var(--szeryf);
-  color: var(--pomocniczy);
-}
-
-.arkusz-osoba__temat {
-  margin-top: 2px;
-  font: 600 21px/1.25 var(--szeryf);
-}
-
-/* Patroni i sponsorzy: kafelki ze znakiem i nazwą */
-.znaki {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.znak {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 84px;
-  padding: 12px;
-  border: 1px solid var(--linia);
-}
-
-.znak__rysunek {
-  flex: none;
-  width: 34px;
-  height: 34px;
-}
-
-.znak:nth-child(even) .znak__rysunek {
+.glowna-o__daty .najblizsza strong {
   color: var(--link);
 }
 
-.znak__tekst {
+/* ------------------------------------------------------------------ Zaproszeni prelegenci */
+.glowna-prelegenci {
+  background: var(--granat);
+  color: #fff;
+}
+
+.glowna-prelegenci > .kontener {
+  padding-top: 80px;
+  padding-bottom: 88px;
+}
+
+.glowna-prelegenci h2 {
+  margin: 0 0 32px;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.glowna-prelegenci__laureaci {
+  margin: 56px 0 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--na-granacie-slaby);
+}
+
+.glowna-prelegenci__siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 32px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prel {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 10px 6px 12px;
+  border-radius: var(--promien);
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
 }
 
-.znak__tekst b {
-  font: 600 16px/1.15 var(--szeryf);
+.prel:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.05);
 }
 
-.znak__tekst small {
+.prel:hover .prel__n {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prel:focus-visible {
+  outline-color: var(--niebo);
+}
+
+.prel .prel__portret {
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+}
+
+.prel__portret svg,
+.prel__portret img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.prel__n {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.prel__u {
   font-size: 13px;
+  color: var(--na-granacie-bardzo-slaby);
+}
+
+.prel__nagroda {
+  font-size: 13px;
+  color: var(--niebo);
+}
+
+@media (max-width: 640px) {
+  .glowna-prelegenci__siatka {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+}
+
+/* ------------------------------------------------------------------ Organizatorzy, patroni i sponsorzy */
+.glowna-partnerzy {
+  padding-top: 88px;
+  padding-bottom: 96px;
+}
+
+.glowna-partnerzy h2 {
+  margin: 0 0 40px;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--tekst-mocny);
+}
+
+.glowna-partnerzy__et {
+  margin: 40px 0 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linia);
+  font-size: 15px;
+  font-weight: 600;
   color: var(--pomocniczy);
 }
 
-@media (min-width: 900px) {
-  .znaki {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    max-width: 1100px;
+.glowna-partnerzy h2 + .glowna-partnerzy__et {
+  margin-top: 0;
+}
+
+.glowna-partnerzy__org {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 56px;
+}
+
+.glowna-partnerzy__org a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--tekst-mocny);
+  text-decoration: none;
+}
+
+.glowna-partnerzy__org img {
+  display: block;
+  width: auto;
+}
+
+.glowna-partnerzy__ug img {
+  height: 84px;
+}
+
+.glowna-partnerzy__ug span {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.glowna-partnerzy__ptm img {
+  height: 64px;
+}
+
+.glowna-partnerzy .pd-ramki {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .glowna-o h2,
+  .glowna-prelegenci h2,
+  .glowna-partnerzy h2 {
+    font-size: 32px;
+  }
+
+  .glowna-o {
+    padding-top: 64px;
+    padding-bottom: 64px;
   }
 }

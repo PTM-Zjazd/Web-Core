@@ -3,6 +3,8 @@
 .clasprc.json
 .env*
 dane/
+# Abstrakty PDF z backendu (akcja build_pdf) – tylko w dist/, nigdy w gicie
+public/abstrakty/
 *.csv
 *.xlsx
 # Zdjęcia testowe z makiety (bez licencji) – tylko lokalnie, npm run zdjecia-testowe

@@ -26,7 +26,7 @@ const wyklady = await Promise.all(
     .filter((w) => w.typ === 'plenarny')
     .sort(porownajWystapienia)
     .map(async (w) => {
-      const wpis = osoby.find((o) => o.data.wystapienie === w.id);
+      const wpis = osoby.find((o) => o.data.prelegent_id === w.id);
       return { w, osoba: prezentujacy(w), zdjecie: wpis?.data.zdjecie, biogram: wpis ? (await render(wpis)).Content : null };
     }),
 );

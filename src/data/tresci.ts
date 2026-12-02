@@ -108,9 +108,12 @@ export async function komitet(nazwa: 'naukowy' | 'organizacyjny') {
   return [...(wpis?.data.osoby ?? [])].sort(porownajOsoby);
 }
 
+/** Patroni, sponsorzy i współorganizatorzy (CMS). Organizatorzy UG i PTM są stali. */
 export async function partnerzy() {
-  const [plik] = await getCollection('partnerzy');
-  return plik?.data ?? { organizatorzy: [], patroni: [], sponsorzy: [] };
+  const [p] = await getCollection('patroni');
+  const [s] = await getCollection('sponsorzy');
+  const [w] = await getCollection('wspolorganizatorzy');
+  return { patroni: p?.data.patroni ?? [], sponsorzy: s?.data.sponsorzy ?? [], wspolorganizatorzy: w?.data.wspolorganizatorzy ?? [] };
 }
 
 export async function poprzednieFora() {

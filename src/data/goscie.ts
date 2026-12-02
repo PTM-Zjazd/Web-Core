@@ -26,14 +26,14 @@ export async function goscie(rodzaj: 'plenarny' | 'laureat'): Promise<Gosc[]> {
   const [wpisy, p] = await Promise.all([prelegenci(rodzaj), publikacja()]);
   return wpisy.map((wpis) => {
     const d = wpis.data;
-    const w = d.wystapienie ? p.wystapienia.find((x) => x.id === d.wystapienie) : undefined;
+    const w = p.wystapienia.find((x) => x.id === d.prelegent_id);
     return {
       wpis,
       imie: d.imie,
       nazwisko: d.nazwisko,
       afiliacja: d.afiliacja,
       zdjecie: d.zdjecie,
-      tytul: w?.tytul ?? d.tytulWykladu ?? null,
+      tytul: w?.tytul ?? null,
       nagroda: d.nagroda ?? w?.nagroda ?? null,
       nagrodaKrotka: d.nagrodaKrotka ?? d.nagroda ?? null,
       grupaNagrody: d.grupaNagrody,

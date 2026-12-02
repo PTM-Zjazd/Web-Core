@@ -1100,6 +1100,23 @@ main.bez-banera {
   color: var(--pomocniczy-2);
 }
 
+.pd-ramka--logo {
+  border-style: solid;
+  border-color: var(--linia);
+  background: #fff;
+}
+
+.pd-ramka--logo img {
+  display: block;
+  width: auto;
+  max-height: 64px;
+}
+
+a.pd-ramka:hover {
+  border-color: var(--link);
+  color: var(--tekst-mocny);
+}
+
 /* ------------------------------------------------------------------ stopka */
 .stopka-strony {
   background: var(--stopka);

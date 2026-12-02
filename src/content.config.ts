@@ -6,7 +6,7 @@
  */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineCollection } from 'astro:content';
+import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { TRESCI_DIR } from './config';
@@ -34,9 +34,14 @@ const strony = defineCollection({
   loader: glob({ pattern: '*.md', base: folder('strony') }),
   schema: z.object({
     tytul: z.string().min(1),
+    tytul_en: opcjonalne(z.string()),
     /** Jedno zdanie wstępu pod tytułem. */
     wstep: opcjonalne(z.string()),
+    wstep_en: opcjonalne(z.string()),
     opis: opcjonalne(z.string()),
+    opis_en: opcjonalne(z.string()),
+    /** Treść po angielsku (akapity rozdzielone pustą linią). Puste – treść polska. */
+    tresc_en: opcjonalne(z.string()),
     /** Krótkie zestawienie pod wstępem (np. Miejsce, Dworzec, Lotnisko). */
     zestawienie: z.array(z.object({ etykieta: z.string().min(1), tekst: z.string().min(1) })).default([]),
     /** Link pod zestawieniem (np. „Otwórz w mapach”, „Jak się zgłosić”): adres https:// albo ścieżka. */
@@ -65,6 +70,8 @@ const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'Identyfikator: małe litery
 const wazneDaty = defineCollection({
   loader: glob({ pattern: '*.yml', base: folder('wazne-daty') }),
   schema: z.object({
+    /** Daty są jeszcze umowne: program pisze „data testowa” zamiast dat dni Forum. */
+    datyTestowe: z.boolean().default(false),
     terminy: z
       .array(
         z.object({
@@ -74,6 +81,10 @@ const wazneDaty = defineCollection({
           dataDo: opcjonalne(z.coerce.date()),
           /** Puste – strona napisze datę słownie („31 stycznia 2027”). */
           etykieta: opcjonalne(z.string()),
+          etykieta_en: opcjonalne(z.string()),
+          opis_en: opcjonalne(z.string()),
+          /** Termin w „Ważnych datach” na stronie głównej. */
+          glowna: z.boolean().default(false),
           /** Puste – „31.01”. */
           krotka: opcjonalne(z.string()),
           opis: z.string().min(1),
@@ -135,21 +146,27 @@ const komitety = defineCollection({
   schema: z.object({ osoby: z.array(osobaKomitetu).default([]) }),
 });
 
-const partner = z.object({
-  nazwa: z.string().min(1),
-  opis: opcjonalne(z.string()),
-  rola: opcjonalne(z.string()),
-  link: opcjonalne(z.url()),
-});
+/** Patron, sponsor albo współorganizator. Bez logo strona pokazuje miejsce z nazwą. */
+const partner = ({ image }: SchemaContext) =>
+  z.object({
+    nazwa: z.string().min(1),
+    nazwa_en: opcjonalne(z.string()),
+    link: opcjonalne(z.url()),
+    logo: opcjonalne(image()),
+  });
 
-/** Organizatorzy, patroni i sponsorzy. */
-const partnerzy = defineCollection({
-  loader: glob({ pattern: '*.yml', base: folder('partnerzy') }),
-  schema: z.object({
-    organizatorzy: z.array(partner).default([]),
-    patroni: z.array(partner).default([]),
-    sponsorzy: z.array(partner).default([]),
-  }),
+/** Patronat honorowy, sponsorzy i współorganizatorzy (organizatorzy UG i PTM są stali, w kodzie). */
+const patroni = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('patroni') }),
+  schema: (k) => z.object({ patroni: z.array(partner(k)).default([]) }),
+});
+const sponsorzy = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('sponsorzy') }),
+  schema: (k) => z.object({ sponsorzy: z.array(partner(k)).default([]) }),
+});
+const wspolorganizatorzy = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('wspolorganizatorzy') }),
+  schema: (k) => z.object({ wspolorganizatorzy: z.array(partner(k)).default([]) }),
 });
 
 /** Poprzednie Fora: numer, miasto, daty, gospodarz (tylko potwierdzony), strona. */
@@ -177,7 +194,9 @@ const nagrody = defineCollection({
 });
 
 /**
- * Zaproszeni prelegenci (wykłady plenarne) i laureaci nagród. Dane publiczne prelegentów, nie uczestników.
+ * Zaproszeni prelegenci (wykłady plenarne) i laureaci nagród – sylwetki. Dane publiczne prelegentów,
+ * nie uczestników. Treść pliku = biogram (po polsku), bio_en – po angielsku.
+ * Wykład (tytuł, termin, sala, MSC, PDF) jest w danych programu (src/lib/dane.ts) – łączy je prelegent_id.
  * Zdjęcie opcjonalne; bez niego w trybie danych testowych – rysowany portret testowy.
  */
 const prelegenci = defineCollection({
@@ -190,17 +209,23 @@ const prelegenci = defineCollection({
       rodzaj: z.enum(['plenarny', 'laureat']),
       /** Pełna nazwa nagrody (laureat). */
       nagroda: opcjonalne(z.string()),
+      nagroda_en: opcjonalne(z.string()),
       /** Krótka nazwa na kartach, np. „Nagroda im. Banacha”. Puste – pełna nazwa. */
       nagrodaKrotka: opcjonalne(z.string()),
+      nagrodaKrotka_en: opcjonalne(z.string()),
       /** Grupa na stronie Nagrody: Międzynarodowa Nagroda im. Stefana Banacha albo Nagrody PTM. */
       grupaNagrody: z.enum(['banach', 'ptm']).default('ptm'),
-      tytulWykladu: opcjonalne(z.string()),
+      /** Uzasadnienie nagrody (laureat). */
+      uzasadnienie: opcjonalne(z.string()),
+      uzasadnienie_en: opcjonalne(z.string()),
+      /** Biogram po angielsku (akapity rozdzielone pustą linią). Puste – polski. */
+      bio_en: opcjonalne(z.string()),
+      /** Identyfikator osoby w danych programu (p1, l1…): jej wykład, termin, sala i abstrakt. */
+      prelegent_id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
       stronaDomowa: opcjonalne(z.url()),
       zdjecie: opcjonalne(image()),
       /** Autor zdjęcia (podpis i lista „Zdjęcia i ilustracje” w stopce). */
       zdjecieAutor: opcjonalne(z.string()),
-      /** Identyfikator wystąpienia w programie (np. p1, l2) – link do strony wykładu. */
-      wystapienie: opcjonalne(z.string().regex(/^[a-z0-9][a-z0-9-]*$/)),
       kolejnosc: z.number().int().default(0),
     }),
 });
@@ -210,7 +235,9 @@ export const collections = {
   'wazne-daty': wazneDaty,
   oplaty,
   komitety,
-  partnerzy,
+  patroni,
+  sponsorzy,
+  wspolorganizatorzy,
   'poprzednie-fora': poprzednieFora,
   nagrody,
   prelegenci,

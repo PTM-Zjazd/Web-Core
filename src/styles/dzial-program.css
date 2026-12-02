@@ -1,0 +1,129 @@
+/*
+ * Dział Program (makieta v4): sylwetka prelegenta, a w części 3 – kalendarz, sesje, abstrakty.
+ */
+
+/* ------------------------------------------------------------------ sylwetka */
+.syl {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 40px 64px;
+  align-items: start;
+  max-width: 1100px;
+}
+
+.syl-bok {
+  position: sticky;
+  top: 90px;
+}
+
+.syl-bok .syl-portret {
+  width: 200px;
+  height: 200px;
+  overflow: hidden;
+}
+
+.syl-portret svg,
+.syl-portret img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.syl-afil {
+  margin: 18px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tekst-mocny);
+}
+
+.syl-nag {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dz-tekst);
+}
+
+.syl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.syl .pd-sek {
+  margin-top: 44px;
+}
+
+.syl .pd-sek:first-child {
+  margin-top: 0;
+}
+
+.syl-in {
+  padding-top: 16px;
+}
+
+.syl-bio p,
+.syl-p {
+  margin: 0 0 14px;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--tekst-2);
+  text-wrap: pretty;
+}
+
+.syl-uzas {
+  margin-top: 8px;
+}
+
+.syl-t {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--tekst-mocny);
+}
+
+.syl-d {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.syl-pdf {
+  margin: 10px 0 0;
+}
+
+.pd-cta {
+  margin: 36px 0 0;
+}
+
+.pd-cta .pd-l {
+  font-size: 17px;
+}
+
+@media (max-width: 760px) {
+  .syl {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .syl-bok {
+    position: static;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .syl-bok .syl-portret {
+    width: 104px;
+    height: 104px;
+  }
+
+  .syl-afil {
+    margin-top: 0;
+  }
+}
