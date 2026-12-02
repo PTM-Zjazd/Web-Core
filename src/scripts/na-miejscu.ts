@@ -1,74 +1,102 @@
 /**
- * Karta „Teraz”: bieżący punkt programu z postępem, następny punkt („Za chwilę”), a przy sesjach
- * równoległych – przycisk „Co teraz w salach” (panel z src/scripts/arkusz.ts).
- * Odświeża się co minutę. Czas: Europe/Warsaw albo ?teraz= (podgląd).
+ * Pobyt › Na miejscu (src/widoki/pobyt/NaMiejscu.astro): w dniach Forum karta „Teraz” i „Co teraz
+ * w salach” pokazują bieżący czas (Europe/Warsaw, ?teraz=RRRR-MM-DDTGG:MM do podglądu), odświeżane
+ * co pół minuty. Poza Forum zostaje podgląd z buildu.
  */
-import { oznaczTrwajaceBloki } from './bloki-teraz';
-import { minuty, teraz } from './wspolne';
+import { godzina, karta, type NapisyKarty, type WpisDnia } from '../lib/na-miejscu';
+import { teraz } from './wspolne';
 
-const karta = document.querySelector<HTMLElement>('[data-teraz-karta]');
+interface Dane {
+  poczatek: string;
+  dni: WpisDnia[][];
+  nazwyDni: string[];
+  napisy: NapisyKarty & { teraz: string };
+}
 
-if (karta) {
-  const tresc = karta.querySelector<HTMLElement>('[data-tresc-karty]')!;
-  const d = karta.dataset;
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, klasa: string, tekst?: string) => {
-    const e = document.createElement(tag);
-    e.className = klasa;
-    if (tekst !== undefined) e.textContent = tekst;
-    return e;
+const DZIEN_MS = 86_400_000;
+const zrodlo = document.getElementById('nm-dane');
+const kartaEl = document.querySelector<HTMLElement>('[data-nm]');
+const saleEl = document.querySelector<HTMLElement>('[data-nm-sale]');
+
+if (zrodlo && kartaEl && saleEl) {
+  const dane = JSON.parse(zrodlo.textContent ?? '{}') as Dane;
+  const el = <T extends HTMLElement = HTMLElement>(s: string, w: ParentNode = kartaEl) => w.querySelector<T>(s);
+  const wiersze = el('[data-nm-wiersze]', saleEl);
+  // Tekst linku „Sesja” z wiersza z buildu (bez części tylko dla czytników).
+  const sesjaTekst = saleEl.querySelector('.pd-a')?.firstChild?.textContent?.trim() || 'Sesja';
+
+  const dzienForum = (dzien: string): number | null => {
+    const d = Math.round((Date.parse(`${dzien}T12:00:00Z`) - Date.parse(`${dane.poczatek}T12:00:00Z`)) / DZIEN_MS);
+    return d >= 0 && d < dane.dni.length ? d : null;
   };
 
-  const pokaz = () => {
+  const ustaw = (s: string, tekst: string) => {
+    const x = el(s);
+    if (!x) return;
+    x.textContent = tekst;
+    x.hidden = !tekst;
+  };
+
+  function odswiez(): void {
     const chwila = teraz();
-    const znacznik = karta.querySelector<HTMLElement>('.teraz__znacznik')!;
-    znacznik.textContent = `${d.napisTeraz} · ${chwila.godzina}`;
-    if (chwila.dzien < (d.pierwszy ?? '')) return tresc.replaceChildren(el('p', '', d.przed));
-    if (chwila.dzien > (d.ostatni ?? '')) return tresc.replaceChildren(el('p', '', d.po));
-    const lista = document.querySelector<HTMLElement>(`[data-plan-dnia="${chwila.dzien}"]`);
-    const wpisy = [...(lista?.querySelectorAll<HTMLElement>('li') ?? [])];
-    // Bieżący: zaczął się i trwa (przy nakładających się – ten, który zaczął się później).
-    const trwajace = wpisy.filter((w) => minuty(w.dataset.od!) <= chwila.minuty && chwila.minuty < minuty(w.dataset.do!));
-    const biezacy = trwajace.at(-1);
-    const nastepny = wpisy.find((w) => minuty(w.dataset.od!) > chwila.minuty);
-    const czesci: Node[] = [];
-
-    if (biezacy) {
-      const od = minuty(biezacy.dataset.od!);
-      const procent = Math.round(((chwila.minuty - od) / Math.max(1, minuty(biezacy.dataset.do!) - od)) * 100);
-      czesci.push(el('p', 'teraz__nazwa', biezacy.dataset.nazwa), el('p', 'teraz__opis', biezacy.dataset.opis));
-      const pasek = el('div', 'teraz__postep');
-      pasek.setAttribute('role', 'img');
-      pasek.setAttribute('aria-label', `${d.uplynelo} ${procent}%`);
-      const wypelnienie = el('i', '');
-      wypelnienie.style.width = `${procent}%`;
-      pasek.append(wypelnienie);
-      czesci.push(pasek);
-      if (biezacy.dataset.blok) {
-        oznaczTrwajaceBloki(chwila);
-        const przycisk = el('a', 'przycisk przycisk--jasny', d.wSalach);
-        przycisk.href = `#${biezacy.dataset.blok}`;
-        przycisk.dataset.arkusz = biezacy.dataset.blok;
-        czesci.push(przycisk);
-      }
-    } else {
-      czesci.push(el('p', 'teraz__nazwa', d.wolne));
+    const d = dzienForum(chwila.dzien);
+    if (d === null) return;
+    const k = karta(dane.dni[d] ?? [], chwila.minuty, dane.napisy);
+    ustaw('[data-nm-kiedy]', `${dane.napisy.teraz} · ${dane.nazwyDni[d] ?? ''}, ${godzina(chwila.minuty)}`);
+    ustaw('[data-nm-t]', k.tytul);
+    ustaw('[data-nm-g]', k.gdzie);
+    ustaw('[data-nm-z]', k.zostalo);
+    const pasek = el('[data-nm-pasek]');
+    if (pasek) {
+      pasek.hidden = k.proc === null;
+      pasek.setAttribute('aria-label', k.procOpis);
+      const wypelnienie = pasek.firstElementChild as HTMLElement | null;
+      if (wypelnienie) wypelnienie.style.width = `${k.proc ?? 0}%`;
     }
-    if (nastepny) {
-      const za = el('p', 'teraz__za-chwile', `${d.zaChwile}: `);
-      za.append(el('strong', '', `${nastepny.dataset.od?.replace(/^0/, '')} ${nastepny.dataset.nazwa}`));
-      czesci.push(za);
+    const nast = el('[data-nm-n]');
+    const nastB = nast?.querySelector('b');
+    if (nast && nastB) {
+      nastB.textContent = k.nastepne ?? '';
+      nast.hidden = !k.nastepne;
     }
-    tresc.replaceChildren(...czesci);
-  };
 
-  // Szybki link „Program dnia” prowadzi do dzisiejszego dnia.
-  const chwila = teraz();
-  if ((d.dni ?? '').split(',').includes(chwila.dzien)) {
-    const link = document.querySelector<HTMLAnchorElement>('[data-szybki="program"]');
-    if (link) link.hash = `dzien-${chwila.dzien}`;
+    saleEl!.hidden = k.sale.length === 0;
+    wiersze?.replaceChildren(
+      ...k.sale.map((s) => {
+        const li = document.createElement('li');
+        li.className = 'pd-w';
+        const sala = document.createElement('span');
+        sala.className = 'pd-k';
+        sala.textContent = s.sala;
+        const tresc = document.createElement('span');
+        const v = document.createElement('span');
+        v.className = 'pd-v';
+        v.textContent = s.t;
+        tresc.append(v);
+        if (s.d) {
+          const dd = document.createElement('span');
+          dd.className = 'pd-d';
+          dd.textContent = s.d;
+          tresc.append(dd);
+        }
+        const akcje = document.createElement('span');
+        akcje.className = 'pd-akcje';
+        const a = document.createElement('a');
+        a.className = 'pd-a';
+        a.href = s.href;
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = `: ${s.sesja}`;
+        a.append(sesjaTekst, sr);
+        akcje.append(a);
+        li.append(sala, tresc, akcje);
+        return li;
+      }),
+    );
   }
 
-  pokaz();
-  // Przy symulowanym czasie nie ma co odświeżać.
-  if (!chwila.symulowana) setInterval(pokaz, 60_000);
+  odswiez();
+  if (dzienForum(teraz().dzien) !== null && !new URLSearchParams(location.search).has('teraz')) {
+    setInterval(odswiez, 30_000);
+  }
 }

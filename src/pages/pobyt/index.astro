@@ -1,36 +1,5 @@
 ---
-/** Pobyt: wstęp z CMS, potem podstrony z miniaturami (Miejsce wykładów, Dojazd, Noclegi, O Gdańsku, Na miejscu). */
-import Baza from '../../layouts/Baza.astro';
-import StronaTresci from '../../components/StronaTresci.astro';
-import Zdjecie from '../../components/Zdjecie.astro';
-import { sciezka, t } from '../../i18n';
-import { kafelkiPobytu } from '../../zdjecia';
-
-const napisy = t();
-const podstrony = (['miejsce', 'dojazd', 'noclegi', 'gdansk', 'na-miejscu'] as const).map((k) => ({
-  href: sciezka(`pobyt/${k}`),
-  tytul: napisy.strony[`pobyt/${k}`],
-  opis: napisy.pobyt.podstrony[k],
-  kadr: kafelkiPobytu[k],
-}));
+import Pobyt from '../../widoki/Pobyt.astro';
 ---
 
-<Baza tytul={napisy.strony.pobyt} strona="pobyt">
-  <StronaTresci klucz="pobyt" strona="pobyt" wiersze>
-    <ul class="spis szeroko" slot="przed">
-      {
-        podstrony.map((s) => (
-          <li>
-            <a href={s.href}>
-              <Zdjecie plik={s.kadr.plik} pozycja={'pozycja' in s.kadr ? s.kadr.pozycja : undefined} />
-              <span>
-                <strong>{s.tytul}</strong>
-                <small>{s.opis}</small>
-              </span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </StronaTresci>
-</Baza>
+<Pobyt />

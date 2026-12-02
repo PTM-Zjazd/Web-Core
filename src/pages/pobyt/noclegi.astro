@@ -1,12 +1,5 @@
 ---
-/** Pobyt › noclegi: treść z CMS (Web-Tresci/strony/noclegi.md). */
-import Baza from '../../layouts/Baza.astro';
-import StronaTresci from '../../components/StronaTresci.astro';
-import { t } from '../../i18n';
-
-const napisy = t();
+import Noclegi from '../../widoki/pobyt/Noclegi.astro';
 ---
 
-<Baza tytul={napisy.strony['pobyt/noclegi']} strona="pobyt/noclegi">
-  <StronaTresci klucz="noclegi" strona="pobyt/noclegi" wiersze />
-</Baza>
+<Noclegi />

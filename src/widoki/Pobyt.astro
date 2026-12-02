@@ -1,0 +1,77 @@
+---
+/**
+ * Strona działu Pobyt (makieta v4): kafelki podstron pod banerem, „Przyjazd na Forum” – treść
+ * z CMS (Web-Tresci/strony/pobyt.md) i zestawienie obok: termin Forum (Ważne daty), wiersze z CMS
+ * (miejsce, noclegi) i adres do pytań (src/config.ts).
+ */
+import { render } from 'astro:content';
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Znak from '../components/program/Znak.astro';
+import '../styles/dzial-pobyt.css';
+import { EMAIL_KONTAKTOWY } from '../config';
+import { jezykStrony, przeklad, sciezka, t } from '../i18n';
+import type { Ikona } from '../lib/program';
+import { akapity, strona, wazneDaty } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialPobyt;
+const wpis = await strona('pobyt');
+const { Content: Tresc } = await render(wpis);
+const trescEn = jezyk === 'en' ? akapity(wpis.data.tresc_en) : [];
+const naglowek = przeklad(wpis.data, 'naglowek', jezyk);
+const forum = (await wazneDaty(jezyk)).terminy.find((x) => x.id === 'forum');
+
+const kafelki: { klucz: keyof typeof p.kafelki; ikona: Ikona }[] = [
+  { klucz: 'miejsce', ikona: 'budynek' },
+  { klucz: 'dojazd', ikona: 'pociag' },
+  { klucz: 'noclegi', ikona: 'lozko' },
+  { klucz: 'gdansk', ikona: 'wieza' },
+  { klucz: 'na-miejscu', ikona: 'clock' },
+];
+
+const wiersze = [
+  ...(forum ? [{ k: p.termin, v: forum.etykieta }] : []),
+  ...wpis.data.zestawienie.map((z) => ({ k: przeklad(z, 'etykieta', jezyk), v: przeklad(z, 'tekst', jezyk) })),
+];
+---
+
+<Baza tytul={napisy.strony.pobyt} strona="pobyt">
+  <NaglowekStrony strona="pobyt" kafelki />
+  <div class="kontener pd pd--pod-kafelkami">
+    <nav class="kafelki-dzialu" aria-label={napisy.strony.pobyt}>
+      {
+        kafelki.map((k) => (
+          <a class="pole" href={sciezka(`pobyt/${k.klucz}`, jezyk)}>
+            <Znak ikona={k.ikona} rozmiar={24} grubosc={1.5} class="pole__ikona" />
+            <b>{p.kafelki[k.klucz].n}</b>
+            <span class="pole__opis">{p.kafelki[k.klucz].o}</span>
+          </a>
+        ))
+      }
+    </nav>
+    <div class="dwie pb-przyjazd">
+      <div class="pb-tresc">
+        {naglowek && <h2>{naglowek}</h2>}
+        {trescEn.length > 0 ? trescEn.map((a) => <p>{a}</p>) : <Tresc />}
+      </div>
+      <dl class="pb-zestawienie">
+        {
+          wiersze.map((w) => (
+            <div>
+              <dt>{w.k}</dt>
+              <dd>{w.v}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>{p.pytania}</dt>
+          <dd>
+            {EMAIL_KONTAKTOWY ? <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : napisy.stopka.emailZastepczy}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</Baza>

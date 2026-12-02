@@ -1,0 +1,44 @@
+---
+/**
+ * Pobyt › Noclegi (makieta v4): wstęp z CMS, propozycje (rodzaj – nazwa – gdzie – cena, link do
+ * strony obiektu) i rezerwacja (hasło, termin) z Web-Tresci/noclegi.
+ */
+import { getCollection } from 'astro:content';
+import Podstrona from './Podstrona.astro';
+import ListyCms, { type ListaCms } from '../../components/ListyCms.astro';
+import { jezykStrony, przeklad, t } from '../../i18n';
+
+const jezyk = jezykStrony(Astro);
+const p = t(jezyk).dzialPobyt;
+const [plik] = await getCollection('noclegi');
+const dane = plik?.data ?? { propozycje: [], rezerwacja: {} };
+const r = dane.rezerwacja;
+
+const listy: ListaCms[] = [];
+if (dane.propozycje.length > 0) {
+  listy.push({
+    tytul: p.propozycje,
+    wiersze: dane.propozycje.map((x) => ({
+      k: przeklad(x, 'rodzaj', jezyk),
+      v: przeklad(x, 'nazwa', jezyk),
+      d: przeklad(x, 'gdzie', jezyk),
+      d2: przeklad(x, 'cena', jezyk),
+      link: x.link,
+      linkTekst: p.stronaObiektu,
+    })),
+  });
+}
+const haslo = przeklad(r, 'haslo', jezyk);
+const termin = przeklad(r, 'termin', jezyk);
+if (haslo || termin || r.opis) {
+  listy.push({
+    tytul: p.rezerwacja,
+    opis: przeklad(r, 'opis', jezyk),
+    wiersze: [...(haslo ? [{ k: p.haslo, v: haslo }] : []), ...(termin ? [{ k: p.rezerwacjaDo, v: termin }] : [])],
+  });
+}
+---
+
+<Podstrona klucz="noclegi" strona="pobyt/noclegi">
+  <ListyCms listy={listy} przedrostek="noclegi" />
+</Podstrona>

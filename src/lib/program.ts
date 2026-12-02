@@ -43,6 +43,11 @@ export const IKONY = {
   calPlan: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4',
   dalej: 'M9 6l6 6-6 6',
   x: 'M5 5l14 14M19 5L5 19',
+  budynek: 'M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6',
+  pociag: 'M7 3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 10h16M9 17l-2 4M15 17l2 4M8 13.5h.01M16 13.5h.01',
+  lozko: 'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6M6.5 12a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3z',
+  wieza: 'M12 3v4M12 3l4 2-4 2M8 21V11l4-4 4 4v10M5 21h14M11 21v-4h2v4',
+  wifi: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
 } as const;
 export type Ikona = keyof typeof IKONY;
 

@@ -58,15 +58,19 @@ collections:
       - { name: wstep_en, label: Wstęp (EN), widget: text, required: false }
       - { name: opis, label: Opis dla wyszukiwarek, widget: text, required: false }
       - { name: opis_en, label: Opis dla wyszukiwarek (EN), widget: text, required: false }
+      - { name: naglowek, label: Nagłówek treści, widget: string, required: false, hint: 'Np. Przyjazd na Forum (strona Pobyt).' }
+      - { name: naglowek_en, label: Nagłówek treści (EN), widget: string, required: false }
       - name: zestawienie
-        label: Zestawienie pod wstępem
+        label: Zestawienie
         label_singular: Wiersz
         widget: list
         required: false
-        hint: 'Np. Adres, Wejście, Biuro, Wi-Fi (Miejsce wykładów) albo Kiedy, Gdzie, Dla kogo (Edukacja).'
+        hint: 'Np. Miejsce, Noclegi (strona Pobyt, obok treści). Termin i adres do pytań strona dopisze sama.'
         fields:
           - { name: etykieta, label: Etykieta, widget: string }
+          - { name: etykieta_en, label: Etykieta (EN), widget: string, required: false }
           - { name: tekst, label: Tekst, widget: string }
+          - { name: tekst_en, label: Tekst (EN), widget: string, required: false }
       - { name: link, label: Link pod zestawieniem, widget: string, required: false, hint: 'Adres https:// (np. mapa) albo ścieżka podstrony, np. rejestracja. Bez osadzonych map.' }
       - { name: linkTekst, label: Tekst linku, widget: string, required: false, hint: 'Np. Otwórz w mapach, Jak się zgłosić.' }
       - { name: linkTekst_en, label: Tekst linku (EN), widget: string, required: false }
@@ -75,11 +79,14 @@ collections:
         label_singular: Lista
         widget: list
         required: false
-        hint: 'Np. Najważniejsze (Edukacja). Etykieta po lewej, wartość pogrubiona, dopisek pod nią.'
+        hint: 'Np. Najważniejsze (Edukacja), Adres i wejście, Sale (Miejsce wykładów). Etykieta po lewej, wartość pogrubiona, dopisek pod nią, link z prawej.'
         summary: '{{tytul}}'
         fields:
           - { name: tytul, label: Nagłówek, widget: string }
           - { name: tytul_en, label: Nagłówek (EN), widget: string, required: false }
+          - { name: opis, label: Zdanie pod nagłówkiem, widget: text, required: false }
+          - { name: opis_en, label: Zdanie pod nagłówkiem (EN), widget: text, required: false }
+          - { name: kotwica, label: Kotwica, widget: string, required: false, hint: 'Np. sale – adres strona#sale. Małe litery, cyfry i myślniki.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
           - name: wiersze
             label: Wiersze
             label_singular: Wiersz
@@ -92,6 +99,10 @@ collections:
               - { name: v_en, label: Wartość (EN), widget: string, required: false }
               - { name: d, label: Dopisek, widget: string, required: false }
               - { name: d_en, label: Dopisek (EN), widget: string, required: false }
+              - { name: link, label: Link z prawej, widget: string, required: false, hint: 'Adres https:// (np. mapa) albo ścieżka podstrony, np. program. Bez osadzonych map.' }
+              - { name: linkTekst, label: Tekst linku, widget: string, required: false, hint: 'Np. Otwórz w mapach.' }
+              - { name: linkTekst_en, label: Tekst linku (EN), widget: string, required: false }
+              - { name: kotwica, label: Kotwica, widget: string, required: false, hint: 'Np. wi-fi – adres strona#wi-fi.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - name: sekcje
         label: Listy z nagłówkiem
         label_singular: Lista
@@ -364,3 +375,77 @@ collections:
       - { name: kolejnosc, label: Kolejność, widget: number, value_type: int, default: 0, required: false }
       - { name: body, label: Biogram, widget: markdown, required: false }
       - { name: bio_en, label: Biogram (EN), widget: text, required: false, hint: 'Akapity rozdzielone pustą linią. Puste – wersja angielska pokaże biogram polski.' }
+
+  - name: noclegi
+    label: Noclegi
+    files:
+      - name: noclegi
+        label: Noclegi
+        file: noclegi/noclegi.yml
+        fields:
+          - name: propozycje
+            label: Propozycje
+            label_singular: Propozycja
+            widget: list
+            summary: '{{rodzaj}} – {{nazwa}}'
+            fields:
+              - { name: rodzaj, label: Rodzaj, widget: string, hint: 'Np. Hotel, Akademik, Hostel.' }
+              - { name: rodzaj_en, label: Rodzaj (EN), widget: string, required: false }
+              - { name: nazwa, label: Nazwa, widget: string }
+              - { name: nazwa_en, label: Nazwa (EN), widget: string, required: false }
+              - { name: gdzie, label: Gdzie, widget: string, required: false, hint: 'Adres albo dzielnica i odległość, np. ul. Testowa 2 · ok. 10 minut pieszo.' }
+              - { name: gdzie_en, label: Gdzie (EN), widget: string, required: false }
+              - { name: cena, label: Cena, widget: string, required: false, hint: 'Np. Od 300 zł za noc.' }
+              - { name: cena_en, label: Cena (EN), widget: string, required: false }
+              - { name: link, label: Strona obiektu (adres https://), widget: string, required: false }
+          - name: rezerwacja
+            label: Rezerwacja
+            widget: object
+            fields:
+              - { name: opis, label: Zdanie pod nagłówkiem, widget: text, required: false }
+              - { name: opis_en, label: Zdanie pod nagłówkiem (EN), widget: text, required: false }
+              - { name: haslo, label: Hasło, widget: string, required: false }
+              - { name: haslo_en, label: Hasło (EN), widget: string, required: false }
+              - { name: termin, label: Rezerwacja do, widget: string, required: false, hint: 'Data słownie, np. 15 lipca 2027.' }
+              - { name: termin_en, label: Rezerwacja do (EN), widget: string, required: false }
+
+  - name: o-gdansku
+    label: O Gdańsku
+    files:
+      - name: o-gdansku
+        label: O Gdańsku
+        file: o-gdansku/o-gdansku.yml
+        fields:
+          - name: zdjecia
+            label: Zdjęcia
+            label_singular: Zdjęcie
+            widget: list
+            summary: '{{nazwa}}'
+            fields:
+              - { name: nazwa, label: Nazwa miejsca, widget: string }
+              - { name: nazwa_en, label: Nazwa miejsca (EN), widget: string, required: false }
+              - { name: opis, label: Opis pod zdjęciem, widget: string, required: false }
+              - { name: opis_en, label: Opis pod zdjęciem (EN), widget: string, required: false }
+              - name: foto
+                label: Zdjęcie
+                widget: select
+                options:
+                  - { label: Fontanna Neptuna, value: neptun }
+                  - { label: Żuraw nocą, value: zuraw }
+                  - { label: Panorama Głównego Miasta, value: panorama }
+                  - { label: Dachy Starego Miasta, value: dachy }
+                  - { label: Nabrzeże nocą, value: panoramaNoca }
+                  - { label: Kamienice, value: kamienice }
+              - { name: kadr, label: Kadr, widget: string, required: false, hint: 'Które miejsce zdjęcia pokazać, np. center 40% albo 30% center. Puste – środek.' }
+          - name: dalej
+            label: Dalej od centrum
+            label_singular: Miejsce
+            widget: list
+            summary: '{{k}} – {{v}}'
+            fields:
+              - { name: k, label: Miejsce, widget: string }
+              - { name: k_en, label: Miejsce (EN), widget: string, required: false }
+              - { name: v, label: Co tam jest, widget: string }
+              - { name: v_en, label: Co tam jest (EN), widget: string, required: false }
+              - { name: d, label: Jak dojechać, widget: string, required: false }
+              - { name: d_en, label: Jak dojechać (EN), widget: string, required: false }

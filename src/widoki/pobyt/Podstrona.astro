@@ -1,0 +1,33 @@
+---
+/**
+ * Podstrona Pobytu (makieta v4): baner, wstęp i listy z CMS (Web-Tresci/strony/<klucz>.md), potem
+ * treść z gniazda (galeria O Gdańsku, propozycje noclegów, karta „Teraz”).
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import ListyCms from '../../components/ListyCms.astro';
+import { jezykStrony, przeklad, t } from '../../i18n';
+import type { KluczStrony } from '../../i18n/pl';
+import { strona } from '../../lib/tresci';
+
+interface Props {
+  /** Plik w Web-Tresci/strony. */
+  klucz: string;
+  strona: KluczStrony;
+}
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const wpis = await strona(Astro.props.klucz);
+const wstep = przeklad(wpis.data, 'wstep', jezyk);
+---
+
+<Baza tytul={napisy.strony[Astro.props.strona]} strona={Astro.props.strona} opis={przeklad(wpis.data, 'opis', jezyk) ?? wstep}>
+  <NaglowekStrony strona={Astro.props.strona} />
+  <div class="kontener pd">
+    {wstep && <p class="pd-lead">{wstep}</p>}
+    <slot />
+    <ListyCms listy={wpis.data.listy} />
+    <slot name="po" />
+  </div>
+</Baza>

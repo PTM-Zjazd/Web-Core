@@ -26,6 +26,9 @@ function opcjonalne<T extends z.ZodType>(schemat: T) {
   return z.preprocess((v) => (v === '' || v === null ? undefined : v), schemat.optional());
 }
 
+/** Kotwica w adresie (#wi-fi): małe litery, cyfry i myślniki. */
+const kotwica = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'Kotwica: małe litery, cyfry i myślniki');
+
 /**
  * Strony edytowane w CMS (Pobyt, Dojazd, Noclegi, O Gdańsku, Miejsce wykładów, Edukacja, polityka
  * prywatności, tekst „O wydarzeniu” na stronie głównej…). Nazwa pliku = klucz.
@@ -42,8 +45,20 @@ const strony = defineCollection({
     opis_en: opcjonalne(z.string()),
     /** Treść po angielsku (akapity rozdzielone pustą linią). Puste – treść polska. */
     tresc_en: opcjonalne(z.string()),
-    /** Krótkie zestawienie pod wstępem (np. Miejsce, Dworzec, Lotnisko). */
-    zestawienie: z.array(z.object({ etykieta: z.string().min(1), tekst: z.string().min(1) })).default([]),
+    /** Nagłówek treści (np. „Przyjazd na Forum” na stronie Pobyt). */
+    naglowek: opcjonalne(z.string()),
+    naglowek_en: opcjonalne(z.string()),
+    /** Krótkie zestawienie (np. Miejsce, Noclegi na stronie Pobyt). */
+    zestawienie: z
+      .array(
+        z.object({
+          etykieta: z.string().min(1),
+          etykieta_en: opcjonalne(z.string()),
+          tekst: z.string().min(1),
+          tekst_en: opcjonalne(z.string()),
+        }),
+      )
+      .default([]),
     /** Link pod zestawieniem (np. „Otwórz w mapach”, „Jak się zgłosić”): adres https:// albo ścieżka. */
     link: opcjonalne(z.string()),
     linkTekst: opcjonalne(z.string()),
@@ -68,6 +83,11 @@ const strony = defineCollection({
         z.object({
           tytul: z.string().min(1),
           tytul_en: opcjonalne(z.string()),
+          /** Zdanie pod nagłówkiem. */
+          opis: opcjonalne(z.string()),
+          opis_en: opcjonalne(z.string()),
+          /** Kotwica sekcji (np. sale – link „Sale” na stronie Na miejscu). */
+          kotwica: opcjonalne(kotwica),
           wiersze: z
             .array(
               z.object({
@@ -77,6 +97,12 @@ const strony = defineCollection({
                 v_en: opcjonalne(z.string()),
                 d: opcjonalne(z.string()),
                 d_en: opcjonalne(z.string()),
+                /** Link z prawej (np. „Otwórz w mapach”): adres https:// albo ścieżka podstrony. */
+                link: opcjonalne(z.string()),
+                linkTekst: opcjonalne(z.string()),
+                linkTekst_en: opcjonalne(z.string()),
+                /** Kotwica wiersza (np. wi-fi). */
+                kotwica: opcjonalne(kotwica),
               }),
             )
             .default([]),
@@ -287,6 +313,73 @@ const programRamowy = defineCollection({
   }),
 });
 
+/** Noclegi (Pobyt › Noclegi): propozycje i rezerwacja. */
+const noclegi = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('noclegi') }),
+  schema: z.object({
+    propozycje: z
+      .array(
+        z.object({
+          rodzaj: z.string().min(1),
+          rodzaj_en: opcjonalne(z.string()),
+          nazwa: z.string().min(1),
+          nazwa_en: opcjonalne(z.string()),
+          gdzie: opcjonalne(z.string()),
+          gdzie_en: opcjonalne(z.string()),
+          cena: opcjonalne(z.string()),
+          cena_en: opcjonalne(z.string()),
+          link: opcjonalne(z.url()),
+        }),
+      )
+      .default([]),
+    rezerwacja: z
+      .object({
+        opis: opcjonalne(z.string()),
+        opis_en: opcjonalne(z.string()),
+        haslo: opcjonalne(z.string()),
+        haslo_en: opcjonalne(z.string()),
+        termin: opcjonalne(z.string()),
+        termin_en: opcjonalne(z.string()),
+      })
+      .default({}),
+  }),
+});
+
+/** Zdjęcia strony (src/banery.ts, ZDJECIA) do wyboru w galerii O Gdańsku. */
+export const FOTY_GDANSKA = ['neptun', 'zuraw', 'panorama', 'dachy', 'panoramaNoca', 'kamienice'] as const;
+
+/** O Gdańsku (Pobyt › O Gdańsku): zdjęcia miejsc i „Dalej od centrum”. */
+const oGdansku = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('o-gdansku') }),
+  schema: z.object({
+    zdjecia: z
+      .array(
+        z.object({
+          nazwa: z.string().min(1),
+          nazwa_en: opcjonalne(z.string()),
+          opis: opcjonalne(z.string()),
+          opis_en: opcjonalne(z.string()),
+          foto: z.enum(FOTY_GDANSKA),
+          /** Kadr: CSS object-position, np. „center 40%”. */
+          kadr: opcjonalne(z.string().regex(/^[a-z0-9% .]+$/)),
+        }),
+      )
+      .default([]),
+    dalej: z
+      .array(
+        z.object({
+          k: z.string().min(1),
+          k_en: opcjonalne(z.string()),
+          v: z.string().min(1),
+          v_en: opcjonalne(z.string()),
+          d: opcjonalne(z.string()),
+          d_en: opcjonalne(z.string()),
+        }),
+      )
+      .default([]),
+  }),
+});
+
 /** Opisy sesji tematycznych (lead na stronie sesji). Nazwa, sala, organizator i bloki – z Arkusza. */
 const opisySesji = defineCollection({
   loader: glob({ pattern: '*.yml', base: folder('sesje') }),
@@ -310,4 +403,6 @@ export const collections = {
   'poprzednie-fora': poprzednieFora,
   nagrody,
   prelegenci,
+  noclegi,
+  'o-gdansku': oGdansku,
 };

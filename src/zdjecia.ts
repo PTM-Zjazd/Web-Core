@@ -73,14 +73,6 @@ export const kafelkiProgramu = {
   wydarzenia: { plik: 'gradowa' },
 } satisfies Record<string, Kadr>;
 
-export const kafelkiPobytu = {
-  miejsce: { plik: 'artus', pozycja: 'center 30%' },
-  dojazd: { plik: 'panorama', pozycja: 'center 60%' },
-  noclegi: { plik: 'hero' },
-  gdansk: { plik: 'dluga', pozycja: 'center 35%' },
-  'na-miejscu': { plik: 'neptun', pozycja: 'center 35%' },
-} satisfies Record<string, Kadr>;
-
 /**
  * Kafelki O Forum: cztery kadry jednego zdjęcia. Zdjęcie ma 220% szerokości i wysokości kafelka,
  * a `x`, `y` przesuwają je (wartości CSS left/top).

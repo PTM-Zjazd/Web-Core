@@ -907,6 +907,13 @@ main.bez-banera {
   font-weight: 600;
 }
 
+/* Wiersz bez etykiety: wartość od lewej krawędzi. */
+@media (min-width: 641px) {
+  .pd-bez-k {
+    grid-column: 1 / span 2;
+  }
+}
+
 .pd-kafle {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
