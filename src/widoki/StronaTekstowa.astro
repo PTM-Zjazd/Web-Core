@@ -1,0 +1,82 @@
+---
+/**
+ * Strona tekstowa ze stopki (makieta v4, „teksty”): granatowy baner bez zdjęcia z gwiazdozbiorem
+ * Lutni, ścieżka „Strona główna › Tytuł”, spis treści z lewej (przyklejony przy przewijaniu, na
+ * telefonie nad treścią) z „Ostatnią zmianą”, sekcje z akapitami, listami i tabelką klucz–wartość.
+ * Treść z CMS: Web-Tresci/strony-tekstowe/<klucz>.yml (pola *_en – wersja angielska).
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import { jezykStrony, przeklad, t } from '../i18n';
+import type { KluczStrony } from '../i18n/pl';
+import { blokiTekstu, fragmenty, stronaTekstowa } from '../lib/tresci';
+import '../styles/strony-tekstowe.css';
+
+interface Props {
+  /** Plik w Web-Tresci/strony-tekstowe = klucz strony. */
+  klucz: KluczStrony & ('polityka-prywatnosci' | 'deklaracja-dostepnosci' | 'o-stronie');
+}
+
+const { klucz } = Astro.props;
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk).stronaTekstowa;
+const wpis = (await stronaTekstowa(klucz)).data;
+const tytul = przeklad(wpis, 'tytul', jezyk);
+const opis = przeklad(wpis, 'opis', jezyk);
+const zmiana = przeklad(wpis, 'zmiana', jezyk);
+const sekcje = wpis.sekcje.map((s) => ({
+  id: s.kotwica,
+  naglowek: przeklad(s, 'naglowek', jezyk),
+  bloki: blokiTekstu(przeklad(s, 'tresc', jezyk), jezyk),
+  pary: s.pary.map((p) => ({ k: przeklad(p, 'k', jezyk), v: fragmenty(przeklad(p, 'v', jezyk), jezyk) })),
+}));
+---
+
+<Baza tytul={tytul} strona={klucz} opis={opis}>
+  <NaglowekStrony strona={klucz} tytul={tytul} podtytul={opis ?? null} />
+  <div class="kontener pd"><div class="tx">
+    <nav class="tx-spis" aria-labelledby="tx-spis-h">
+      <p class="tx-spis-h" id="tx-spis-h">{napisy.spis}</p>
+      <ol>
+        {
+          sekcje.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>{s.naglowek}</a>
+            </li>
+          ))
+        }
+      </ol>
+      {zmiana && <p class="tx-akt">{napisy.zmiana}: {zmiana}</p>}
+    </nav>
+    <div class="tx-tresc">
+      {
+        sekcje.map((s) => (
+          <section class="tx-sek" id={s.id} aria-labelledby={`${s.id}-h`}>
+            <h2 id={`${s.id}-h`}>{s.naglowek}</h2>
+            {s.bloki.map((b) =>
+              b.lista ? (
+                <ul>
+                  {b.elementy.map((e) => (
+                    <li>{e.map((f) => (f.href ? <a href={f.href}>{f.tekst}</a> : f.tekst))}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{b.fragmenty.map((f) => (f.href ? <a href={f.href}>{f.tekst}</a> : f.tekst))}</p>
+              ),
+            )}
+            {s.pary.length > 0 && (
+              <dl class="tx-kv">
+                {s.pary.map((p) => (
+                  <div>
+                    <dt>{p.k}</dt>
+                    <dd>{p.v.map((f) => (f.href ? <a href={f.href}>{f.tekst}</a> : f.tekst))}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+        ))
+      }
+    </div>
+  </div></div>
+</Baza>

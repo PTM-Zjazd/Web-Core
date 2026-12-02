@@ -20,10 +20,10 @@ export function dataSlownie(data: string, jezyk: Jezyk): string {
   return new Intl.DateTimeFormat(locale(jezyk), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${data}T12:00:00Z`));
 }
 
-/** Link z CMS: adres https:// albo ścieżka podstrony, także z kotwicą (np. rejestracja#oplaty). */
+/** Link z CMS: adres https://, mailto: albo ścieżka podstrony, także z kotwicą (np. rejestracja#oplaty). */
 export function linkCms(link: string | undefined, jezyk: Jezyk): string | null {
   if (!link) return null;
-  if (/^https:\/\//.test(link)) return link;
+  if (/^(https:\/\/|mailto:)/.test(link)) return link;
   const [droga = '', kotwica] = link.split('#');
   return sciezka(droga.replace(/^\/+|\/+$/g, ''), jezyk) + (kotwica ? `#${kotwica}` : '');
 }
@@ -285,6 +285,54 @@ export async function strona(klucz: string) {
   const wpis = await getEntry('strony', klucz);
   if (!wpis) throw new Error(`Brak strony „${klucz}” w Web-Tresci/strony/.`);
   return wpis;
+}
+
+/** Strona tekstowa ze stopki (Web-Tresci/strony-tekstowe/<klucz>.yml). */
+export async function stronaTekstowa(klucz: string) {
+  const wpis = await getEntry('strony-tekstowe', klucz);
+  if (!wpis) throw new Error(`Brak strony „${klucz}” w Web-Tresci/strony-tekstowe/.`);
+  return wpis;
+}
+
+/** Kawałek wiersza: zwykły tekst albo link ([tekst](adres) w CMS). */
+export interface Fragment {
+  tekst: string;
+  href?: string;
+}
+
+export type BlokTekstu = { lista: false; fragmenty: Fragment[] } | { lista: true; elementy: Fragment[][] };
+
+/** [tekst](adres) w tekście z CMS. Znaczniki do podmiany, np. [ADRES E-MAIL], zostają zwykłym tekstem. */
+export function fragmenty(tekst: string, jezyk: Jezyk): Fragment[] {
+  const wynik: Fragment[] = [];
+  let od = 0;
+  for (const m of tekst.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+    const href = linkCms(m[2], jezyk);
+    if (href === null) continue;
+    if (m.index > od) wynik.push({ tekst: tekst.slice(od, m.index) });
+    wynik.push({ tekst: m[1] ?? '', href });
+    od = m.index + m[0].length;
+  }
+  if (od < tekst.length) wynik.push({ tekst: tekst.slice(od) });
+  return wynik;
+}
+
+/**
+ * Treść strony tekstowej: bloki rozdzielone pustą linią. Blok, którego wiersze zaczynają się od „- ”,
+ * jest listą; pozostałe to akapity (wiersze łączone spacją).
+ */
+export function blokiTekstu(tekst: string | undefined | null, jezyk: Jezyk): BlokTekstu[] {
+  return (tekst ?? '')
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)
+    .map((b): BlokTekstu => {
+      const wiersze = b.split('\n').map((w) => w.trim());
+      if (wiersze.every((w) => w.startsWith('- '))) {
+        return { lista: true, elementy: wiersze.map((w) => fragmenty(w.slice(2).trim(), jezyk)) };
+      }
+      return { lista: false, fragmenty: fragmenty(wiersze.join(' ').replace(/\s+/g, ' '), jezyk) };
+    });
 }
 
 /** Tekst z CMS w akapitach (pola *_en: akapity rozdzielone pustą linią). */

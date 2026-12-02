@@ -403,6 +403,50 @@ const oGdansku = defineCollection({
   }),
 });
 
+/** Identyfikatory zajęte przez układ strony (skok do treści, menu) – nie mogą być kotwicami sekcji. */
+const ZAJETE_KOTWICE = ['tresc', 'menu'];
+
+/**
+ * Strony tekstowe ze stopki (makieta v4, „teksty”): Polityka prywatności, Deklaracja dostępności,
+ * O stronie. Nazwa pliku = klucz strony. Sekcje trafiają do spisu treści; treść to akapity
+ * i listy („- ”) z linkami [tekst](adres), pod nią tabelka klucz–wartość.
+ */
+const stronyTekstowe = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('strony-tekstowe') }),
+  schema: z.object({
+    tytul: z.string().min(1),
+    tytul_en: opcjonalne(z.string()),
+    /** Zdanie pod tytułem w banerze (także opis dla wyszukiwarek). */
+    opis: opcjonalne(z.string()),
+    opis_en: opcjonalne(z.string()),
+    /** „Ostatnia zmiana: …” pod spisem treści. */
+    zmiana: opcjonalne(z.string()),
+    zmiana_en: opcjonalne(z.string()),
+    sekcje: z
+      .array(
+        z.object({
+          kotwica: kotwica.refine((k) => !ZAJETE_KOTWICE.includes(k), 'Ta kotwica jest zajęta przez układ strony'),
+          naglowek: z.string().min(1),
+          naglowek_en: opcjonalne(z.string()),
+          tresc: opcjonalne(z.string()),
+          tresc_en: opcjonalne(z.string()),
+          pary: z
+            .array(
+              z.object({
+                k: z.string().min(1),
+                k_en: opcjonalne(z.string()),
+                v: z.string().min(1),
+                v_en: opcjonalne(z.string()),
+              }),
+            )
+            .default([]),
+        }),
+      )
+      .min(1)
+      .refine((s) => new Set(s.map((x) => x.kotwica)).size === s.length, 'Kotwice sekcji muszą być różne'),
+  }),
+});
+
 /** Opisy sesji tematycznych (lead na stronie sesji). Nazwa, sala, organizator i bloki – z Arkusza. */
 const opisySesji = defineCollection({
   loader: glob({ pattern: '*.yml', base: folder('sesje') }),
@@ -417,6 +461,7 @@ export const collections = {
   'program-ramowy': programRamowy,
   'opisy-sesji': opisySesji,
   strony,
+  'strony-tekstowe': stronyTekstowe,
   'wazne-daty': wazneDaty,
   oplaty,
   komitety,

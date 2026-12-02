@@ -79,9 +79,10 @@ const CIEMNE = [
   'pobyt/na-miejscu/',
   'o-forum/',
   'o-forum/komitet-naukowy/',
+  'polityka-prywatnosci/',
 ];
-// Telefon 360 px (najwęższy, który obsługujemy): strona główna i strona każdego działu.
-const WASKIE = ['', 'program/', 'rejestracja/', 'uczestnicy/', 'pobyt/', 'o-forum/'];
+// Telefon 360 px (najwęższy, który obsługujemy): strona główna, strona każdego działu i strona tekstowa.
+const WASKIE = ['', 'program/', 'rejestracja/', 'uczestnicy/', 'pobyt/', 'o-forum/', 'polityka-prywatnosci/'];
 const TELEFON = { width: 360, height: 740 };
 // Karuzele (oś czasu na głównej, bloki na stronie sesji) mają slajdy poza widokiem. axe nie mierzy
 // kontrastu tekstu przyciętego przez przewijany kontener i zgłasza go jako „do sprawdzenia”, a pa11y

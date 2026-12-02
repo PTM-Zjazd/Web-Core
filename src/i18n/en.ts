@@ -137,6 +137,10 @@ export const en: Napisy = {
     emailWkrotce: 'address coming soon',
     informacje: 'About the website',
   },
+  stronaTekstowa: {
+    spis: 'On this page',
+    zmiana: 'Last updated',
+  },
   markdown: {
     przypisy: 'Footnotes',
     wrocDoOdwolania: 'Back to reference',

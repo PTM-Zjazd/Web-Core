@@ -1,12 +1,5 @@
 ---
-/** Treść z CMS (Web-Tresci/strony/deklaracja-dostepnosci.md). */
-import Baza from '../layouts/Baza.astro';
-import StronaTresci from '../components/StronaTresci.astro';
-import { jezykStrony, t } from '../i18n';
-
-const napisy = t(jezykStrony(Astro));
+import StronaTekstowa from '../widoki/StronaTekstowa.astro';
 ---
 
-<Baza tytul={napisy.strony['deklaracja-dostepnosci']} strona="deklaracja-dostepnosci">
-  <StronaTresci klucz="deklaracja-dostepnosci" strona="deklaracja-dostepnosci" />
-</Baza>
+<StronaTekstowa klucz="deklaracja-dostepnosci" />

@@ -142,6 +142,11 @@ export const pl = {
     emailWkrotce: 'adres podamy wkrótce',
     informacje: 'Informacje o stronie',
   },
+  /** Strony tekstowe ze stopki (polityka prywatności, deklaracja dostępności, o stronie). */
+  stronaTekstowa: {
+    spis: 'Na tej stronie',
+    zmiana: 'Ostatnia zmiana',
+  },
   /** Napisy, które Markdown dodaje sam (przypisy). Używa ich astro.config.ts. */
   markdown: {
     przypisy: 'Przypisy',

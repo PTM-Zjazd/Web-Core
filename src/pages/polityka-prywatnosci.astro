@@ -1,12 +1,5 @@
 ---
-/** Treść z CMS (Web-Tresci/strony/polityka-prywatnosci.md). */
-import Baza from '../layouts/Baza.astro';
-import StronaTresci from '../components/StronaTresci.astro';
-import { jezykStrony, t } from '../i18n';
-
-const napisy = t(jezykStrony(Astro));
+import StronaTekstowa from '../widoki/StronaTekstowa.astro';
 ---
 
-<Baza tytul={napisy.strony['polityka-prywatnosci']} strona="polityka-prywatnosci">
-  <StronaTresci klucz="polityka-prywatnosci" strona="polityka-prywatnosci" />
-</Baza>
+<StronaTekstowa klucz="polityka-prywatnosci" />
