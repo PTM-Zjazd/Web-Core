@@ -1,20 +1,34 @@
 ---
-/** Znak zastępczy patrona lub sponsora (proste kształty), dopóki w CMS nie ma logo. Dekoracyjny. */
+/**
+ * Miejsce partnera (patron, sponsor, współorganizator): logo z CMS, a bez logo – przerywana ramka
+ * z nazwą (makieta: .pd-ramka). Z linkiem, jeśli CMS go podaje.
+ */
+import { Image } from 'astro:assets';
+import type { Partner } from '../lib/tresci';
+
 interface Props {
-  nr: number;
+  partner: Partner;
 }
 
-const ZNAKI = [
-  '<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="currentColor"/>',
-  '<path d="M7 31 20 8l13 23z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
-  '<rect x="10" y="10" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(45 20 20)"/>',
-  '<path d="M5 25c5-11 10-11 15 0s10 11 15 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
-  '<path d="M9 31V10l11 13 11-13v21" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
-  '<circle cx="14" cy="20" r="8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="26" cy="20" r="8" fill="none" stroke="currentColor" stroke-width="3"/>',
-  '<path d="M8 20h24M20 8v24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2"/>',
-];
-// Stałe kształty z tego pliku (nie dane z CMS), więc set:html jest bezpieczne.
-const znak = ZNAKI[Astro.props.nr % ZNAKI.length] ?? '';
+const { partner } = Astro.props;
 ---
 
-<svg class="znak__rysunek" viewBox="0 0 40 40" aria-hidden="true" focusable="false" set:html={znak} />
+{
+  partner.logo ? (
+    partner.link ? (
+      <a class="pd-ramka pd-ramka--logo" href={partner.link}>
+        <Image src={partner.logo} alt={partner.nazwa} height={64} densities={[1, 2]} />
+      </a>
+    ) : (
+      <span class="pd-ramka pd-ramka--logo">
+        <Image src={partner.logo} alt={partner.nazwa} height={64} densities={[1, 2]} />
+      </span>
+    )
+  ) : partner.link ? (
+    <a class="pd-ramka" href={partner.link}>
+      {partner.nazwa}
+    </a>
+  ) : (
+    <span class="pd-ramka">{partner.nazwa}</span>
+  )
+}

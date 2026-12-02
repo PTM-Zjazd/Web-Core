@@ -1,0 +1,175 @@
+---
+/**
+ * Strona działu O Forum (makieta v4): kafelki podstron pod banerem, „Czym jest Forum” (treść
+ * i zestawienie z CMS, Web-Tresci/strony/o-forum.md, adres kontaktowy z src/config.ts) i oś czasu
+ * „Fora i zjazdy od 2006 roku” (Web-Tresci/os-czasu, 11. Forum z Ważnych dat).
+ *
+ * Oś: kulki w skali dat (Fora większe), wypełnione – wydarzenia, które już były, linia postępu do
+ * dziś, szare krótkie nazwy (tyle, ile się zmieści). Pod osią karta wybranego wydarzenia ze
+ * strzałkami. Skrypt (src/scripts/o-forum.ts) wybiera kulkę kliknięciem, fokusem i najechaniem.
+ * Bez JavaScriptu zamiast karty – lista wszystkich wydarzeń.
+ */
+import { render } from 'astro:content';
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Znak from '../components/program/Znak.astro';
+import '../styles/dzial-o-forum.css';
+import { EMAIL_KONTAKTOWY } from '../config';
+import { jezykStrony, przeklad, sciezka, t } from '../i18n';
+import { LATA, czasDaty, obszary, procent, przesuniecie, szarePodpisy, x, zakryty } from '../lib/os-czasu';
+import type { Ikona } from '../lib/program';
+import { akapity, dzisWarszawa, osCzasu, strona } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const f = napisy.dzialOForum;
+const wpis = await strona('o-forum');
+const { Content: Tresc } = await render(wpis);
+const trescEn = jezyk === 'en' ? akapity(wpis.data.tresc_en) : [];
+const naglowek = przeklad(wpis.data, 'naglowek', jezyk);
+
+const kafelki: { klucz: keyof typeof f.kafelki; ikona: Ikona }[] = [
+  { klucz: 'komitet-naukowy', ikona: 'birret' },
+  { klucz: 'komitet-organizacyjny', ikona: 'osoby' },
+  { klucz: 'organizatorzy', ikona: 'gmach' },
+  { klucz: 'kontakt', ikona: 'koperta' },
+];
+
+/* ---------------------------------------------------------------- oś czasu */
+const wydarzenia = await osCzasu(jezyk, f.forum11);
+const dzis = czasDaty(dzisWarszawa());
+const xs = wydarzenia.map((e) => x(czasDaty(e.data)));
+const krotkie = wydarzenia.map((e) => e.krotka);
+const fora = wydarzenia.map((e) => e.forum);
+const obszar = obszary(xs);
+const szare = szarePodpisy(xs, krotkie, fora);
+const wybrany = wydarzenia.length - 1;
+const sel = wydarzenia[wybrany];
+const xSel = xs[wybrany] ?? 0;
+const postep = procent(Math.min(x(dzis), 100));
+const opisOsi = (e: (typeof wydarzenia)[number]) => `${e.kiedy} · ${e.miasto}`;
+---
+
+<Baza tytul={napisy.strony['o-forum']} strona="o-forum">
+  <NaglowekStrony strona="o-forum" kafelki />
+  <div class="kontener pd pd--pod-kafelkami">
+    <nav class="kafelki-dzialu" aria-label={napisy.strony['o-forum']}>
+      {
+        kafelki.map((k) => (
+          <a class="pole" href={sciezka(`o-forum/${k.klucz}`, jezyk)}>
+            <Znak ikona={k.ikona} rozmiar={24} grubosc={1.5} class="pole__ikona" />
+            <b>{f.kafelki[k.klucz].n}</b>
+            <span class="pole__opis">{f.kafelki[k.klucz].o}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="dwie dz-wstep">
+      <div class="dz-tresc">
+        {naglowek && <h2>{naglowek}</h2>}
+        {trescEn.length > 0 ? trescEn.map((a) => <p>{a}</p>) : <Tresc />}
+      </div>
+      <dl class="dz-zestawienie">
+        {
+          wpis.data.zestawienie.map((z) => (
+            <div>
+              <dt>{przeklad(z, 'etykieta', jezyk)}</dt>
+              <dd>{przeklad(z, 'tekst', jezyk)}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>{f.kontakt}</dt>
+          <dd>{EMAIL_KONTAKTOWY ? <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : napisy.stopka.emailZastepczy}</dd>
+        </div>
+      </dl>
+    </div>
+
+    {
+      sel && (
+        <section class="oc-sek" aria-labelledby="os-czasu" data-os-czasu data-wybrany={wybrany}>
+          <h2 id="os-czasu">{f.osCzasu}</h2>
+          <div class="oc-wrap">
+            <div class="oc" role="group" aria-label={f.osCzasuGrupa}>
+              <div class="oc-tor" aria-hidden="true" />
+              <div class="oc-postep" aria-hidden="true" style={`width: ${postep}`} data-postep />
+              {LATA.map((r) => (
+                <span class="oc-rok" aria-hidden="true" style={`left: ${r.x}`}>
+                  {r.rok}
+                </span>
+              ))}
+              {wydarzenia.map((e, i) => (
+                <button
+                  type="button"
+                  class:list={['oc-pkt', { 'oc-pkt--forum': e.forum, 'oc-pkt--bylo': czasDaty(e.data) <= dzis }]}
+                  style={`left: ${obszar[i]?.lewa}; width: ${obszar[i]?.szer}; --dx: ${obszar[i]?.dx}`}
+                  aria-pressed={i === wybrany ? 'true' : 'false'}
+                  aria-label={`${e.nazwa}, ${e.kiedy}, ${e.miasto}`}
+                  data-data={e.data}
+                  disabled
+                >
+                  <span />
+                </button>
+              ))}
+              {szare.map((k) => (
+                <span
+                  class="oc-etyk oc-szary"
+                  aria-hidden="true"
+                  style={`left: ${procent(xs[k] ?? 0)}; transform: ${przesuniecie(xs[k] ?? 0)}`}
+                  data-szary={k}
+                  hidden={zakryty(xs, krotkie, k, wybrany)}
+                >
+                  {krotkie[k]}
+                </span>
+              ))}
+              <span class="oc-etyk" aria-hidden="true" style={`left: ${procent(xSel)}; transform: ${przesuniecie(xSel)}`} data-etykieta>
+                {sel.krotka}
+              </span>
+            </div>
+          </div>
+
+          <div class="oc-karta oc-tylko-js">
+            <button type="button" class="oc-str" aria-label={f.poprzednie} data-krok="-1">
+              <Znak ikona="wstecz" rozmiar={22} />
+            </button>
+            <div class="oc-opis" aria-live="polite">
+              <p class="oc-kiedy" data-kiedy>{opisOsi(sel)}</p>
+              <h3 class="oc-t" data-nazwa>{sel.nazwa}</h3>
+              <p class="oc-typ" data-typ hidden={czasDaty(sel.data) <= dzis}>{f.przedNami}</p>
+              <a class="oc-link" href={sel.link ?? '#'} data-link hidden={!sel.link}>
+                {f.stronaWydarzenia}
+              </a>
+            </div>
+            <button type="button" class="oc-str" aria-label={f.nastepne} data-krok="1">
+              <Znak ikona="dalej" rozmiar={22} />
+            </button>
+          </div>
+
+          <ol class="oc-lista oc-bez-js">
+            {[...wydarzenia].reverse().map((e) => (
+              <li>
+                <span class="oc-lista__kiedy">{opisOsi(e)}</span>
+                {e.link ? <a href={e.link}>{e.nazwa}</a> : <b>{e.nazwa}</b>}
+              </li>
+            ))}
+          </ol>
+
+          <script
+            type="application/json"
+            id="oc-dane"
+            is:inline
+            set:html={JSON.stringify({
+              wydarzenia: wydarzenia.map((e) => ({ kiedy: opisOsi(e), nazwa: e.nazwa, link: e.link, data: e.data, krotka: e.krotka })),
+              xs,
+            }).replace(/</g, '\\u003c')}
+          ></script>
+        </section>
+      )
+    }
+  </div>
+</Baza>
+
+<script>
+  import '../scripts/o-forum';
+</script>

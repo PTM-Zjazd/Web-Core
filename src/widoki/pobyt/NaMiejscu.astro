@@ -1,0 +1,126 @@
+---
+/**
+ * Pobyt › Na miejscu (makieta v4): karta „Teraz” (co trwa, sala i godziny, pasek minionego czasu,
+ * „Do końca…”, „Za chwilę”), „Co teraz w salach” przy sesjach równoległych i „Na skróty”.
+ *
+ * Build rysuje podgląd na przykładowym czasie (środa, 10:50) – widać go także bez JavaScriptu.
+ * Skrypt (src/scripts/na-miejscu.ts) w dniach Forum przelicza kartę na bieżący czas (Europe/Warsaw,
+ * ?teraz=RRRR-MM-DDTGG:MM do podglądu) i odświeża ją co pół minuty.
+ */
+import Podstrona from '../Podstrona.astro';
+import Znak from '../../components/program/Znak.astro';
+import '../../styles/dzial-pobyt.css';
+import { jezykStrony, sciezka, t } from '../../i18n';
+import { minutyZ } from '../../lib/dane';
+import { godzina, karta, type WpisDnia } from '../../lib/na-miejscu';
+import { godziny, wazneDaty } from '../../lib/tresci';
+import { wydarzenia, type Ikona } from '../../lib/program';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialPobyt;
+const kal = await wazneDaty(jezyk);
+const lista = await wydarzenia(jezyk);
+
+const dni: WpisDnia[][] = [0, 1, 2, 3, 4].map((d) =>
+  lista
+    .filter((e) => e.dzien === d)
+    .map((e) => {
+      // Bez łamania wiersza w „9:00–10:00” (łącznik słów wokół półpauzy).
+      const czas = godziny(e.od, e.do).replace('–', '\u2060–\u2060');
+      const plen = e.typ === 'plen';
+      return {
+        od: e.odMin,
+        do: e.doMin,
+        t: plen ? (e.podtytul ?? e.tytul) : e.tytul,
+        gdzie: plen ? `${e.tytul} · ${e.sala} · ${czas}` : [e.sala, czas].filter(Boolean).join(' · '),
+        sala: e.sala,
+        sale: e.bloki.map((b) => ({
+          sala: b.sesja.sala,
+          sesja: b.sesja.nazwa,
+          href: `${sciezka(`program/sesje/${b.sesja.id}`, jezyk)}?blok=${b.klucz}`,
+          referaty: b.referaty.map((r) => ({ od: minutyZ(r.od), do: minutyZ(r.do), t: r.tytul, os: r.prelegent })),
+        })),
+      };
+    }),
+);
+
+// Podgląd: środa, 10:50 (jak w makiecie).
+const PODGLAD = { dzien: 2, min: 650 };
+const k = karta(dni[PODGLAD.dzien] ?? [], PODGLAD.min, p);
+const kiedy = `${p.podglad} · ${napisy.dni.nazwy[PODGLAD.dzien]}, ${godzina(PODGLAD.min)}`;
+
+const daneSkryptu = {
+  poczatek: kal.poczatekForum,
+  dni,
+  nazwyDni: napisy.dni.nazwy,
+  napisy: { teraz: p.teraz, przerwa: p.przerwa, poProgramie: p.poProgramie, przedProgramem: p.przedProgramem, minelo: p.minelo, doKonca: p.doKonca, godzMin: p.godzMin, godz: p.godz, min: p.min },
+};
+// JSON w <script type="application/json"> (nie wykonuje się, CSP go nie blokuje); „<” zamieniamy, żeby
+// tekst z danych nie zamknął znacznika.
+const json = JSON.stringify(daneSkryptu).replace(/</g, '\\u003c');
+
+const skroty: { klucz: keyof typeof p.skroty; href: string; ikona: Ikona }[] = [
+  { klucz: 'program', href: sciezka('program', jezyk), ikona: 'cal' },
+  { klucz: 'sale', href: `${sciezka('pobyt/miejsce', jezyk)}#sale`, ikona: 'budynek' },
+  { klucz: 'plan', href: sciezka('program/moj-plan', jezyk), ikona: 'calPlan' },
+  { klucz: 'wifi', href: `${sciezka('pobyt/miejsce', jezyk)}#wi-fi`, ikona: 'wifi' },
+];
+---
+
+<Podstrona klucz="na-miejscu" strona="pobyt/na-miejscu">
+  <section class="nm" aria-label={p.teraz} data-nm>
+    <p class="nm-kiedy"><span class="nm-kropka" aria-hidden="true"></span><span data-nm-kiedy>{kiedy}</span></p>
+    <h2 class="nm-t" data-nm-t>{k.tytul}</h2>
+    <p class="nm-g" data-nm-g hidden={!k.gdzie}>{k.gdzie}</p>
+    <div class="nm-pasek" role="img" aria-label={k.procOpis} data-nm-pasek hidden={k.proc === null}>
+      <div style={`width: ${k.proc ?? 0}%`}></div>
+    </div>
+    <p class="nm-z" data-nm-z hidden={!k.zostalo}>{k.zostalo}</p>
+    <p class="nm-n" data-nm-n hidden={!k.nastepne}>{p.zaChwile} <b>{k.nastepne}</b></p>
+  </section>
+
+  <section class="pd-sek" aria-labelledby="w-salach" data-nm-sale hidden={k.sale.length === 0}>
+    <h2 id="w-salach">{p.coWSalach}</h2>
+    <ul class="pd-lista" data-nm-wiersze>
+      {
+        k.sale.map((s) => (
+          <li class="pd-w">
+            <span class="pd-k">{s.sala}</span>
+            <span>
+              <span class="pd-v">{s.t}</span>
+              {s.d && <span class="pd-d">{s.d}</span>}
+            </span>
+            <span class="pd-akcje">
+              <a class="pd-a" href={s.href}>
+                {p.sesja}
+                <span class="sr-only">: {s.sesja}</span>
+              </a>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="pd-sek" aria-labelledby="na-skroty">
+    <h2 id="na-skroty">{p.naSkroty}</h2>
+    <div class="pd-kafle">
+      {
+        skroty.map((s) => (
+          <a class="pole" href={s.href}>
+            <Znak ikona={s.ikona} rozmiar={24} grubosc={1.5} class="pole__ikona" />
+            <b>{p.skroty[s.klucz].n}</b>
+            <span class="pole__opis">{p.skroty[s.klucz].o}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <script type="application/json" id="nm-dane" is:inline set:html={json}></script>
+</Podstrona>
+
+<script>
+  import '../../scripts/na-miejscu';
+</script>

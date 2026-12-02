@@ -1,74 +1,63 @@
 ---
 /**
- * Pasek przyklejony (58 px), półprzezroczysty z rozmyciem; nad pierwszym ekranem i nad nagłówkiem
- * podstrony przezroczysty z białym tekstem. Od lewej: logo, kreska, znaki organizatorów (najpierw UG,
- * potem PTM – zasada księgi znaku UG), po prawej EN z flagą, przełącznik trybu ciemnego i hamburger.
+ * Pasek (makieta v4): przyklejony, półprzezroczysty granat z rozmyciem – zawsze ciemny, także nad
+ * zdjęciem pierwszego ekranu i banerem działu (one zaczynają się pod paskiem).
  *
- * Znaki UG i PTM są na razie zastępczymi ramkami z napisami. Oficjalne pliki (negatyw na ciemny pasek,
- * pozytyw na jasny) wejdą w to miejsce bez żadnych filtrów i zmian znaku.
+ * Od lewej: białe znaki UG, potem PTM (linki do ug.edu.pl i ptm.org.pl; kolejność z księgi znaku UG),
+ * kreska, „11. FMP / Gdańsk 2027” (strona główna); menu działów; „Panel uczestnika”; EN/PL – ta sama
+ * strona w drugim języku (strony spoza menu, np. 404 – strona główna); przełącznik trybu ciemnego.
+ * Aktywny dział – kreska w jego jasnym kolorze.
  *
- * Menu na telefonie: wąski panel z prawej, same napisy (bez miniatur) i znacznik w jasnym kolorze działu.
- * Bez JavaScriptu otwiera się przez :target (#menu), z JavaScriptem (src/scripts/naglowek.ts) –
- * z przyciemnieniem, Esc i fokusem w panelu. „Na miejscu” pojawia się na górze tylko w czasie Forum
- * (termin forum + 4 dni z Ważnych dat; skrypt sprawdza dzień, także symulowany ?teraz=).
- * Na komputerze (≥ 900 px) te same pozycje w poziomie w pasku, hamburger ukryty.
- *
- * Konto: gość widzi w menu „Zarejestruj się / Zaloguj się”, zalogowany – „Mój panel” i swój adres
- * (w szufladzie i w pasku na komputerze). Klasę <html class="zalogowany"> stawia public/tryb.js przed
- * pierwszym malowaniem, adres wpisuje src/scripts/konto.ts (z fmp-stan, bez wołania API).
+ * Na telefonie (< 900 px) menu i „Panel uczestnika” są w panelu z prawej (hamburger). Bez JavaScriptu
+ * panel otwiera się przez :target (#menu), z JavaScriptem (src/scripts/naglowek.ts) – z zasłoną,
+ * Esc i fokusem w panelu.
  */
+import { Image } from 'astro:assets';
 import Ikona from './Ikona.astro';
-import { sciezka, t } from '../i18n';
+import ugBiale from '../assets/loga/ug-biale.png';
+import ptmBiale from '../assets/loga/ptm-biale.png';
+import { jezykStrony, sciezka, stronaWJezyku, t, type Jezyk } from '../i18n';
 import type { KluczDzialu, KluczStrony } from '../i18n/pl';
-import { dzialStrony, dzialy, STRONA_NA_MIEJSCU } from '../nawigacja';
-import { okresForum, terminy } from '../data/tresci';
+import { dzialStrony, dzialy } from '../nawigacja';
 
 interface Props {
   strona: KluczStrony | null;
-  nadZdjeciem: boolean;
 }
 
-const { strona, nadZdjeciem } = Astro.props;
-const napisy = t();
+const { strona } = Astro.props;
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const drugi: Jezyk = jezyk === 'pl' ? 'en' : 'pl';
+const adresDrugiej = strona === null ? sciezka('', drugi) : stronaWJezyku(Astro.url.pathname, drugi);
 const biezacy = dzialStrony(strona);
-const obecny = (k: KluczDzialu) => (biezacy === k && strona !== STRONA_NA_MIEJSCU ? 'page' : undefined);
-const forum = okresForum(await terminy());
+const obecny = (k: KluczDzialu) => (biezacy === k && (k !== '' || strona === '') ? 'page' : undefined);
 const kolor = (k: KluczDzialu) => (k === '' ? 'glowna' : k);
-const naMiejscu = {
-  href: sciezka(STRONA_NA_MIEJSCU),
-  obecny: strona === STRONA_NA_MIEJSCU ? ('page' as const) : undefined,
-  ...napisy.menuNaMiejscu,
-};
+// „Panel uczestnika” prowadzi do logowania kodem (bez prawdziwego logowania nie wiemy, kto jest zalogowany).
+const adresPanelu = sciezka('panel/logowanie', jezyk);
+const wPanelu = strona === 'panel' || (strona?.startsWith('panel/') ?? false);
 ---
 
-<header class:list={['naglowek', { 'naglowek--nad-zdjeciem': nadZdjeciem }]} data-naglowek>
-  <div class="kontener naglowek__wnetrze">
-    <a class="logo" href={sciezka('')}>
+<header class="pasek" data-pasek>
+  <div class="pasek__wnetrze">
+    <a class="pasek__znak pasek__znak--ug" href="https://ug.edu.pl/">
+      <Image src={ugBiale} alt={napisy.pasek.ug} height={36} densities={[1, 2]} loading="eager" />
+    </a>
+    <a class="pasek__znak pasek__znak--ptm" href="https://www.ptm.org.pl/">
+      <Image src={ptmBiale} alt={napisy.pasek.ptm} height={28} densities={[1, 2]} loading="eager" />
+    </a>
+    <span class="pasek__kreska" aria-hidden="true"></span>
+    <a class="pasek__logo" href={sciezka('', jezyk)} aria-label={napisy.pasek.stronaGlowna}>
       <b>{napisy.meta.nazwaKrotka}</b>
       <span>{napisy.meta.miastoRok}</span>
     </a>
-    <ul class="znaki-org" aria-label={napisy.ogolne.organizatorzyZnaki}>
-      {
-        napisy.znaki.map((z) => (
-          <li>
-            <a class="znak-org" href={z.href} target="_blank" rel="noopener" aria-label={`${z.nazwa} ${napisy.ogolne.nowaKarta}`}>
-              <span aria-hidden="true">{z.skrot}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <nav class="nawigacja" aria-label={napisy.ogolne.menuGlowne}>
+    <nav class="pasek__menu" aria-label={napisy.ogolne.menuGlowne}>
       <ul>
-        <li hidden data-w-czasie-forum data-od={forum.od} data-do={forum.do}>
-          <a href={naMiejscu.href} aria-current={naMiejscu.obecny}>{naMiejscu.nazwa}</a>
-        </li>
         {
           dzialy
             .filter((k) => k !== '')
             .map((k) => (
               <li>
-                <a href={sciezka(k)} aria-current={obecny(k)} data-kolor={kolor(k)}>
+                <a href={sciezka(k, jezyk)} aria-current={obecny(k)} data-kolor={kolor(k)}>
                   {napisy.menu[k].nazwa}
                 </a>
               </li>
@@ -76,84 +65,70 @@ const naMiejscu = {
         }
       </ul>
     </nav>
-    <a class="naglowek__konto" href={sciezka('panel')} aria-current={strona === 'panel' ? 'page' : undefined} data-konto-uczestnika>
-      <b>{napisy.ogolne.mojPanel}</b>
-      <small data-konto-email></small>
+    <a class="pasek__panel" href={adresPanelu} aria-current={wPanelu ? 'page' : undefined}>{napisy.pasek.panelUczestnika}</a>
+    <a class="pasek__en" href={adresDrugiej} hreflang={drugi} lang={drugi} aria-label={napisy.ogolne.drugiJezyk}>
+      {
+        drugi === 'en' ? (
+          <svg class="pasek__flaga" width="20" height="12" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
+            <rect width="60" height="36" fill="#012169" />
+            <path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="7" />
+            <path d="M0 0L60 36M60 0L0 36" stroke="#C8102E" stroke-width="2.5" />
+            <path d="M30 0V36M0 18H60" stroke="#fff" stroke-width="11" />
+            <path d="M30 0V36M0 18H60" stroke="#C8102E" stroke-width="6" />
+          </svg>
+        ) : (
+          <svg class="pasek__flaga" width="20" height="12" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
+            <rect width="60" height="18" fill="#fff" />
+            <rect y="18" width="60" height="18" fill="#DC143C" />
+          </svg>
+        )
+      }
+      <span aria-hidden="true">{napisy.ogolne.drugiJezykSkrot}</span>
     </a>
-    <a class="jezyk" href={sciezka('en')} hreflang="en" lang="en" aria-label={napisy.ogolne.wersjaAngielska} data-komunikat={napisy.ogolne.enWkrotce}>
-      <svg class="flaga" viewBox="0 0 60 30" aria-hidden="true" focusable="false">
-        <clipPath id="flaga-a"><path d="M0 0v30h60V0z"></path></clipPath>
-        <clipPath id="flaga-b"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"></path></clipPath>
-        <g clip-path="url(#flaga-a)">
-          <path d="M0 0v30h60V0z" fill="#012169"></path>
-          <path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"></path>
-          <path d="M0 0l60 30m0-30L0 30" clip-path="url(#flaga-b)" stroke="#C8102E" stroke-width="4"></path>
-          <path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"></path>
-          <path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"></path>
-        </g>
-      </svg>
-      <span aria-hidden="true">EN</span>
-    </a>
-    <button class="przycisk-ikona tryb" type="button" aria-pressed="false" data-tryb>
+    <button class="pasek__ikona pasek__tryb" type="button" aria-pressed="false" data-tryb>
       <span class="sr-only">{napisy.ogolne.trybCiemny}</span>
-      <svg class="ikona-ksiezyc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"
+      <svg class="ikona-ksiezyc" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"
         ><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg
       >
-      <svg class="ikona-slonce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"
+      <svg class="ikona-slonce" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"
         ><circle cx="12" cy="12" r="4.2"></circle><path
           d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg
       >
     </button>
-    <a class="przycisk-ikona menu-przycisk" href="#menu" aria-controls="menu" aria-expanded="false" data-menu-otworz>
-      <Ikona nazwa="menu" rozmiar={26} />
+    <a class="pasek__ikona pasek__hamburger" href="#menu" aria-controls="menu" aria-expanded="false" data-menu-otworz>
+      <Ikona nazwa="menu" rozmiar={24} />
       <span class="sr-only">{napisy.ogolne.otworzMenu}</span>
     </a>
   </div>
 </header>
 
-<nav class="szuflada na-granacie" id="menu" aria-label={napisy.ogolne.menuGlowne} data-menu>
-  <div class="szuflada__gora">
-    <a class="logo" href={sciezka('')}>
+<nav class="menu-boczne" id="menu" aria-label={napisy.ogolne.menuGlowne} data-menu>
+  <div class="menu-boczne__gora">
+    <a class="pasek__logo" href={sciezka('', jezyk)}>
       <b>{napisy.meta.nazwaKrotka}</b>
       <span>{napisy.meta.miastoRok}</span>
     </a>
-    <a class="przycisk-ikona" href="#" data-menu-zamknij>
-      <Ikona nazwa="zamknij" rozmiar={26} />
+    <a class="pasek__ikona" href="#" data-menu-zamknij>
+      <Ikona nazwa="zamknij" rozmiar={24} />
       <span class="sr-only">{napisy.ogolne.zamknijMenu}</span>
     </a>
   </div>
-  <ul class="szuflada__lista">
+  <ul class="menu-boczne__lista">
     {
       dzialy.map((k) => (
-        <>
-          <li>
-            <a class="szuflada__pozycja" href={sciezka(k)} aria-current={obecny(k)} data-kolor={kolor(k)}>
-              <strong>{napisy.menu[k].nazwa}</strong>
-              <small>{napisy.menu[k].opis}</small>
-            </a>
-          </li>
-          {k === '' && (
-            <li hidden data-w-czasie-forum data-od={forum.od} data-do={forum.do}>
-              <a class="szuflada__pozycja" href={naMiejscu.href} aria-current={naMiejscu.obecny} data-kolor="pobyt">
-                <strong>{naMiejscu.nazwa}</strong>
-                <small>{naMiejscu.opis}</small>
-              </a>
-            </li>
-          )}
-        </>
+        <li>
+          <a href={sciezka(k, jezyk)} aria-current={obecny(k)} data-kolor={kolor(k)}>
+            {napisy.menu[k].nazwa}
+          </a>
+        </li>
       ))
     }
   </ul>
-  <div class="szuflada__stopka" data-konto-goscia>
-    <a class="przycisk przycisk--jasny" href={sciezka('rejestracja')}>{napisy.ogolne.zarejestrujSie}</a>
-    <a class="szuflada__zaloguj" href={`${sciezka('rejestracja')}#konto`}>{napisy.ogolne.zalogujSie}</a>
-  </div>
-  <div class="szuflada__stopka" data-konto-uczestnika>
-    <a class="przycisk przycisk--jasny" href={sciezka('panel')}>{napisy.ogolne.mojPanel}</a>
-    <span class="szuflada__kto" data-konto-email></span>
-  </div>
+  <p class="menu-boczne__panel">
+    <a href={adresPanelu}>{napisy.pasek.panelUczestnika}</a>
+  </p>
 </nav>
 <a class="zaslona" href="#" tabindex="-1" aria-hidden="true" data-menu-zamknij></a>
-<p class="komunikat-dymek" role="status" aria-live="polite" data-dymek></p>
+<p class="dymek" role="status" aria-live="polite" data-dymek></p>
 
 <script src="../scripts/naglowek.ts"></script>

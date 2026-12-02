@@ -7,25 +7,22 @@
 // i przekazuje listę adresów do pa11y-ci. Panel CMS (/admin/) pomijamy:
 // to gotowa aplikacja Sveltia, a nie nasza strona.
 //
-// Strony wystąpień i sesji (ponad 130, z dwóch szablonów) sprawdzamy na próbce:
-// przypadki brzegowe z danych testowych (błąd LaTeX, długi tytuł, 6 autorów, odwołane,
-// sesja z jednym wystąpieniem) i pierwszy wykład plenarny. Gdy strona działa na danych
-// z backendu i tych identyfikatorów nie ma, bierzemy pierwsze strony z listy.
+// Strony sesji (jeden szablon) sprawdzamy na próbce: pierwsza sesja i sesja edukacyjna z danych
+// testowych. Gdy strona działa na danych z backendu i tych identyfikatorów nie ma, bierzemy
+// pierwsze strony z listy.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { preview } from 'astro';
-import { BASE, TERMIN_FORUM, ZIARNO_DANYCH_TESTOWYCH } from '../src/config.ts';
-import { generujPublikacje, przypadkiBrzegowe } from './dane-testowe/generator.ts';
+import { BASE } from '../src/config.ts';
 
 const DIST = 'dist';
 const HOST = '127.0.0.1';
 const PORT = 4329;
-// admin – gotowa aplikacja Sveltia; logowanie – samo przekierowanie (meta refresh) do Rejestracji;
-// panel – bez sesji odsyła do logowania, więc sprawdzamy go niżej po zalogowaniu (atrapa API).
-const POMIJANE = ['admin', 'logowanie', 'panel'];
+// admin – gotowa aplikacja Sveltia; logowanie – samo przekierowanie (meta refresh) do panelu uczestnika.
+const POMIJANE = ['admin', 'logowanie'];
 
 if (!existsSync(DIST)) {
   console.error('Brak katalogu dist/. Najpierw uruchom: npm run build');
@@ -44,20 +41,9 @@ function plikiHtml(katalog) {
   });
 }
 
-const brzegowe = przypadkiBrzegowe(
-  generujPublikacje({ ziarno: ZIARNO_DANYCH_TESTOWYCH, od: TERMIN_FORUM.od, do: TERMIN_FORUM.do }),
-);
 const PROBKI = {
-  'program/wystapienia/': [
-    brzegowe.bladLatex,
-    brzegowe.dlugiTytul,
-    brzegowe.szesciuAutorow,
-    brzegowe.dlugieNazwisko,
-    brzegowe.odwolane,
-    brzegowe.przeniesione,
-    'p1',
-  ],
-  'program/sesje/': [brzegowe.sesjaEdukacyjna, 'sesja-testowa-1'],
+  'program/sesje/': ['S01', 'S12'],
+  'en/program/sesje/': ['S01'],
 };
 const ZAPASOWO = 3;
 
@@ -76,26 +62,27 @@ for (const [katalog, id] of Object.entries(PROBKI)) {
 
 const baza = BASE.replace(/\/$/, '');
 const adres = (sciezka) => `http://${HOST}:${PORT}${baza}/${sciezka}`;
-// Tryb ciemny (?tryb=dark – public/tryb.js) na stronach z każdego szablonu i w każdym kolorze działu
+// Tryb ciemny (?motyw=ciemny – public/tryb.js) na stronach z każdego szablonu i w każdym kolorze działu
 // (nagłówek podstrony, linki i przyciski w kolorze działu).
 const CIEMNE = [
   '',
   'program/',
-  'program/sesje/sesja-testowa-1/',
-  'program/wystapienia/p1/',
-  'program/ksiega/',
+  'program/sesje/S01/',
+  'program/abstrakty/',
   'program/nagrody/',
   'rejestracja/',
+  'rejestracja/formularz/',
+  'panel/',
   'uczestnicy/',
-  'uczestnicy/prelegenci/',
   'pobyt/',
   'pobyt/miejsce/',
   'pobyt/na-miejscu/',
   'o-forum/',
   'o-forum/komitet-naukowy/',
+  'polityka-prywatnosci/',
 ];
-// Telefon 360 px (najwęższy, który obsługujemy): strona główna i strona każdego działu.
-const WASKIE = ['', 'program/', 'rejestracja/', 'uczestnicy/', 'pobyt/', 'o-forum/'];
+// Telefon 360 px (najwęższy, który obsługujemy): strona główna, strona każdego działu i strona tekstowa.
+const WASKIE = ['', 'program/', 'rejestracja/', 'uczestnicy/', 'pobyt/', 'o-forum/', 'polityka-prywatnosci/'];
 const TELEFON = { width: 360, height: 740 };
 // Karuzele (oś czasu na głównej, bloki na stronie sesji) mają slajdy poza widokiem. axe nie mierzy
 // kontrastu tekstu przyciętego przez przewijany kontener i zgłasza go jako „do sprawdzenia”, a pa11y
@@ -107,65 +94,35 @@ const wpis = (s, dopisek = '', viewport = undefined) =>
     ? { url: adres(s) + dopisek, ...(KARUZELE(s) && { levelCapWhenNeedsReview: 'warning' }), ...(viewport && { viewport }) }
     : adres(s) + dopisek;
 const jest = (s) => sciezki.includes(s);
-// Panel uczestnika i logowanie kodem – tylko przy atrapie API (tryb 'mock'; kod zawsze 123456).
-// pa11y loguje się akcjami w formularzu Rejestracji i sprawdza stronę, na której skończy (panel).
-// ?teraz= ustala dzień (przed otwarciem rejestracji), ?tryb=dark przechodzi z logowania do panelu.
-const atrapa = readFileSync(join(DIST, 'rejestracja', 'index.html'), 'utf8').includes('data-atrapa-terminy');
-const panel = `${baza}/panel/`;
-const wyslijKod = (email) => [
-  `set field #email to ${email}`,
-  'click element form[data-krok="email"] button[type="submit"]',
-  'wait for element #kod to be visible',
+// Rejestracja i panel (frontend v4 – sam interfejs): stany, które pokazuje dopiero skrypt –
+// błędy pod polami, krok z kodem, brak zgłoszenia, pola faktury.
+const PANEL = [
+  {
+    url: `${adres('rejestracja/formularz/')}?stan=bledy`,
+    actions: ['click element #rf-fa', 'click element form[data-formularz-rejestracji] button[type="submit"]', 'wait for element #rf-im[aria-invalid="true"] to be visible'],
+  },
+  {
+    url: `${adres('panel/logowanie/')}?stan=kod`,
+    actions: ['set field #rf-lm to uczestnik1@example.org', 'click element form[data-logowanie-email] button[type="submit"]', 'wait for element #rf-lk to be visible'],
+  },
+  {
+    url: `${adres('panel/logowanie/')}?stan=brak`,
+    actions: ['set field #rf-lm to nowy@example.org', 'click element form[data-logowanie-email] button[type="submit"]', 'wait for element [data-brak] to be visible'],
+  },
+  {
+    url: `${adres('panel/referat/')}?stan=bledy`,
+    actions: ['click element form[data-referat] button[type="submit"]', 'wait for element #rf-rt[aria-invalid="true"] to be visible'],
+    viewport: TELEFON,
+  },
 ];
-const zaloguj = (email) => [
-  ...wyslijKod(email),
-  'set field #kod to 123456',
-  'click element form[data-krok="kod"] button[type="submit"]',
-  `wait for path to be ${panel}`,
-  'wait for element [data-tresc] to be visible',
-];
-// `opis` przechodzi z logowania do adresu panelu (?opis=…), żeby wyniki dało się odróżnić.
-const logowanie = (opis, email, dalej = [], { tryb = '', viewport } = {}) => ({
-  url: `${adres('rejestracja/')}?teraz=2026-12-15&opis=${opis}${tryb ? `&tryb=${tryb}` : ''}`,
-  actions: [...zaloguj(email), ...dalej],
-  ...(viewport && { viewport }),
-});
-const PANEL = atrapa
-  ? [
-      // Rejestracja: kod wysłany i zły kod (błąd przy polu).
-      {
-        url: `${adres('rejestracja/')}?teraz=2026-12-15#kod`,
-        actions: [
-          ...wyslijKod('uczestnik.testowy.1@example.org'),
-          'set field #kod to 111111',
-          'click element form[data-krok="kod"] button[type="submit"]',
-          'wait for element #kod[aria-invalid="true"] to be visible',
-        ],
-      },
-      logowanie('panel', 'uczestnik.testowy.1@example.org'),
-      logowanie('panel-ciemny', 'uczestnik.testowy.1@example.org', [], { tryb: 'dark' }),
-      logowanie('panel-nowe-konto', 'uczestnik.testowy.40@example.org', [], { viewport: TELEFON }),
-      // Organizator: Moja sesja i otwarty formularz referatu z podglądem LaTeX-a.
-      logowanie('panel-organizator', 'organizator.testowy.1@example.org', [
-        'wait for element #moja-sesja .sesja-wystapienie to be visible',
-        'click element [data-dodaj-referat]',
-        'set field #w-abstrakt_tex to Niech $f(x)=x^2$. $$\int_0^1 f = \tfrac13$$',
-        'wait for element [data-podglad-tresc] .katex to be visible',
-      ]),
-      logowanie('panel-organizator-ciemny', 'organizator.testowy.1@example.org', ['wait for element #moja-sesja .sesja-wystapienie to be visible'], {
-        tryb: 'dark',
-        viewport: TELEFON,
-      }),
-    ]
-  : [];
 
 // A11Y_TYLKO=panel npm run test:a11y – tylko adresy pasujące do wyrażenia (szybkie sprawdzenie).
 const filtr = process.env.A11Y_TYLKO ? new RegExp(process.env.A11Y_TYLKO) : null;
 const wszystkie = [
   ...wybrane.sort().map((s) => wpis(s)),
-  ...CIEMNE.filter(jest).map((s) => wpis(s, '?tryb=dark')),
+  ...CIEMNE.filter(jest).map((s) => wpis(s, '?motyw=ciemny')),
   ...WASKIE.filter(jest).map((s) => wpis(s, '#360', TELEFON)),
-  ...WASKIE.filter(jest).map((s) => wpis(s, '?tryb=dark#360', TELEFON)),
+  ...WASKIE.filter(jest).map((s) => wpis(s, '?motyw=ciemny#360', TELEFON)),
   ...PANEL,
 ];
 const adresy = filtr ? wszystkie.filter((a) => filtr.test(typeof a === 'string' ? a : a.url)) : wszystkie;
@@ -174,15 +131,14 @@ const konfiguracja = {
   defaults: {
     standard: 'WCAG2AA',
     runners: ['axe', 'htmlcs'],
+    // Wyniki axe „do sprawdzenia” (incomplete) – np. kontrast tekstu na zdjęciu lub gradiencie banera,
+    // którego axe nie umie policzyć – jako ostrzeżenia, nie błędy (pa11y 9 domyślnie liczy je jako błędy).
+    // Naruszenia, które axe stwierdził, nadal są błędami.
+    levelCapWhenNeedsReview: 'warning',
     timeout: 60000,
-    // Pomijamy zgłoszenia z elementów ukrytych przed czytnikami ekranu i czysto wizualnych:
-    // - .katex-html: wzór złożony z pojedynczych znaków (axe nie umie ocenić kontrastu tak krótkich
-    //   tekstów); czytniki dostają wersję MathML (.katex-mathml), którą testujemy. Kolor wzoru = kolor tekstu.
-    // - svg[aria-hidden]: rysunki-motywy (dekoracja, WCAG 1.4.3 jej nie obejmuje).
-    // - akapit abstraktu z SVG KaTeX-a (np. \sqrt): kreska pierwiastka to ścieżka szeroka na 400em,
-    //   przycięta przez .hide-tail; siatka axe bierze jej nieprzycięty prostokąt i uznaje, że zasłania
-    //   tekst za wzorem („bgOverlap”, do sprawdzenia). Kolory akapitu są te same co w innych akapitach.
-    hideElements: '.katex-html, svg[aria-hidden="true"], .abstrakt p:has(.katex svg)',
+    // Pomijamy zgłoszenia z elementów czysto wizualnych: svg[aria-hidden] to rysunki-motywy
+    // (dekoracja, WCAG 1.4.3 jej nie obejmuje).
+    hideElements: 'svg[aria-hidden="true"]',
     // Na runnerach Ubuntu 24.04 sandbox Chrome blokuje AppArmor. Testujemy tylko własne strony z localhost.
     // Animacje wyłączone (prefers-reduced-motion): pa11y mierzy zaraz po załadowaniu, więc pojawiający się
     // tekst na pierwszym ekranie łapałby w połowie przejścia. Stan końcowy jest ten sam co bez animacji.
@@ -200,8 +156,8 @@ const pakiet = require.resolve('pa11y-ci/package.json');
 const bin = join(dirname(pakiet), JSON.parse(readFileSync(pakiet, 'utf8')).bin['pa11y-ci']);
 
 console.log(
-  `pa11y-ci: ${adresy.length} adresów (z ${sciezki.length} stron; wystąpienia i sesje na próbce, wybrane także w trybie ciemnym` +
-    `${PANEL.length ? `; panel po zalogowaniu na atrapie: ${PANEL.length}` : ''})`,
+  `pa11y-ci: ${adresy.length} adresów (z ${sciezki.length} stron; sesje na próbce, wybrane także w trybie ciemnym` +
+    `; stany formularzy rejestracji i panelu: ${PANEL.length})`,
 );
 // Serwer działa w tym procesie, więc pa11y-ci uruchamiamy asynchronicznie
 // (spawnSync zablokowałby serwer i test by się zawiesił).

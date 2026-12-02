@@ -1,0 +1,27 @@
+---
+/** Ikona działu Program (src/lib/program.ts, IKONY). Zawsze dekoracyjna: znaczenie niesie tekst obok. */
+import { IKONY, type Ikona } from '../../lib/program';
+
+interface Props {
+  ikona: Ikona;
+  rozmiar?: number;
+  grubosc?: number;
+  class?: string;
+}
+
+const { ikona, rozmiar = 18, grubosc = 1.8, class: klasa } = Astro.props;
+---
+
+<svg
+  class={klasa}
+  width={rozmiar}
+  height={rozmiar}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={grubosc}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"><path d={IKONY[ikona]}></path></svg
+>

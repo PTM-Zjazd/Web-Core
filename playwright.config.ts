@@ -1,10 +1,9 @@
 /**
- * Testy panelu uczestnika na atrapie API (Playwright). Użycie: npm run build && npm run test:e2e
+ * Testy Rejestracji i panelu uczestnika (Playwright). Użycie: npm run build && npm run test:e2e
  * Przeglądarka (jednorazowo): npx playwright install chromium
  *
- * Testy chodzą po zbudowanej stronie (astro preview) w trybie API 'mock' – build w trybie 'live'
- * nie ma atrapy, więc testy się wtedy nie uruchamiają (testy/panel.spec.ts). Dzień „dziś” zawsze
- * z parametru ?teraz=, żeby wynik nie zależał od daty uruchomienia.
+ * Testy chodzą po zbudowanej stronie (astro preview). Frontend v4: rejestracja i panel to sam interfejs
+ * (bez API) – testy sprawdzają przejścia, błędy pól, szkic formularza i wybór PDF (testy/rejestracja.spec.ts).
  */
 import { defineConfig, devices } from '@playwright/test';
 

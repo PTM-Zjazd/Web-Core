@@ -1,0 +1,1443 @@
+/*
+ * Podstawy wyglądu „Bałtycki granat”: reset, typografia, kolumna treści, przyciski, pola, nagłówek,
+ * menu, stopka, pasek zdjęcia, zaślepki, panel z dołu i wspólne listy.
+ *
+ * Styl „mniej AI”: przyciski prostokątne (promień ≤ 2 px) bez cieni, linki jako podkreślony tekst,
+ * cienkie linie zamiast kart, bez pigułek, etykiet wersalikami i strzałek przy linkach.
+ * Brygada półgruba – tytuły; Brygada zwykła – wartości, daty; Brygada kursywa – etykiety, podpisy,
+ * afiliacje, ścieżka; Manrope – tekst ciągły i interfejs.
+ */
+
+/* ---------------------------------------------------------------- reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--wysokosc-naglowka) + 14px);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--tlo);
+  color: var(--tekst);
+  font: 16px/1.55 var(--bezszeryf);
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--szeryf);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 1.08;
+}
+
+h2 {
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+@media (min-width: 900px) {
+  h1 {
+    font-size: 44px;
+  }
+
+  h2 {
+    font-size: 30px;
+  }
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.na-granacie :focus-visible,
+.na-granacie:focus-visible {
+  outline-color: var(--akcent);
+}
+
+/* ---------------------------------------------------------------- pomocnicze */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pomin {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--granat);
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.pomin:focus {
+  transform: none;
+}
+
+.kontener {
+  width: 100%;
+  max-width: calc(var(--szerokosc) + 2 * var(--margines));
+  margin-inline: auto;
+  padding-inline: var(--margines);
+}
+
+.strona {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-block: 24px 48px;
+}
+
+.strona > * {
+  max-width: var(--szerokosc-tekstu);
+}
+
+.strona > .szeroko {
+  max-width: none;
+}
+
+.pomocniczy {
+  color: var(--pomocniczy);
+}
+
+.cyfry,
+.szeryf {
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+.szeryf {
+  font-family: var(--szeryf);
+}
+
+.kursywa {
+  font-family: var(--szeryf);
+  font-style: italic;
+}
+
+/* Wstęp pod tytułem strony */
+.wstep {
+  font: 400 19px/1.45 var(--szeryf);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  color: var(--pomocniczy);
+  text-wrap: pretty;
+}
+
+/* Ścieżka: „Program › Sesje tematyczne” */
+.sciezka {
+  font: italic 400 15px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+.sciezka ol {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.sciezka li + li::before {
+  content: '›';
+  padding-inline: 0.4em;
+}
+
+/* Dopisek o danych przykładowych */
+.probne {
+  padding-left: 10px;
+  border-left: 2px solid var(--linia);
+  font: italic 400 14px/1.45 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+/* Etykieta kursywą nad grupą (zamiast wersalików) */
+.etykieta {
+  font: italic 400 19px/1.3 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+@media (min-width: 900px) {
+  .tylko-telefon {
+    display: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .tylko-komputer {
+    display: none;
+  }
+}
+
+.tytul-sekcji {
+  margin-top: 18px;
+}
+
+/* ---------------------------------------------------------------- przyciski i pola */
+.przycisk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--promien);
+  background: var(--przycisk-tlo);
+  color: var(--przycisk-tekst);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.przycisk:hover {
+  text-decoration: underline;
+}
+
+.przycisk--obrys {
+  border-color: var(--tekst);
+  background: transparent;
+  color: var(--tekst);
+}
+
+.przycisk--jasny {
+  background: #fff;
+  color: var(--granat);
+}
+
+.przycisk:disabled,
+.przycisk[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.przycisk-ikona {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 48px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.przycisk-ikona:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.przycisk-ikona svg {
+  width: 22px;
+  height: 22px;
+}
+
+.link-mocny {
+  font-weight: 700;
+}
+
+/* Przycisk wyglądający jak link (drugorzędne akcje: „Wyślij kod ponownie”, „Zmień adres”) */
+.przycisk-tekst {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.przycisk-tekst:disabled {
+  color: var(--pomocniczy);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* Pole-pułapka na boty: poza ekranem (nie display:none – część botów je pomija), bez Tab i czytnika */
+.pulapka {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--blad-ramka) !important;
+  box-shadow: inset 0 0 0 1px var(--blad-ramka);
+}
+
+.pole {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+input[type='email'],
+input[type='text'],
+input[type='search'] {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--pomocniczy);
+  border-radius: var(--promien);
+  background: var(--tlo);
+  color: var(--tekst);
+  font-size: 16px;
+}
+
+input::placeholder {
+  color: var(--pomocniczy);
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- baner danych testowych */
+.baner {
+  padding: 6px var(--margines);
+  background: var(--granat-gleboki);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.baner strong {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- nagłówek */
+.naglowek {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--wysokosc-naglowka);
+  border-bottom: 1px solid var(--naglowek-linia);
+  background: var(--naglowek-tlo);
+  color: var(--naglowek-tekst);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+/* Nad zdjęciem (pierwszy ekran, pasek działu) przezroczysty z białym tekstem – tylko z JS,
+   który przełącza go po przewinięciu. Bez JS nagłówek jest zawsze jasny lub ciemny. */
+.js .naglowek--nad-zdjeciem:not(.naglowek--przewiniety) {
+  border-color: rgb(255 255 255 / 0.12);
+  background: rgb(10 21 40 / 0.16);
+  color: #fff;
+}
+
+.js .naglowek--nad-zdjeciem:not(.naglowek--przewiniety) :focus-visible {
+  outline-color: var(--akcent);
+}
+
+.naglowek__wnetrze {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-right: 4px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  color: inherit;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.logo b {
+  font: 600 19px/1.1 var(--szeryf);
+}
+
+.logo span {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.nawigacja {
+  display: none;
+}
+
+/* Znaki organizatorów (zastępcze ramki UG i PTM) za cienką kreską przy logo */
+.znaki-org {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto 0 12px;
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.znak-org {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: var(--promien);
+  color: inherit;
+  font: 800 10.5px/1 var(--bezszeryf);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+
+/* Cel dotyku 44 px przy ramce 32 px */
+.znak-org::after {
+  content: '';
+  position: absolute;
+  inset: -6px -3px;
+}
+
+.znak-org:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.jezyk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 8px;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.flaga {
+  width: 22px;
+  height: 11px;
+  outline: 1px solid rgb(127 140 160 / 0.35);
+}
+
+.tryb {
+  display: none;
+}
+
+.js .tryb {
+  display: inline-grid;
+}
+
+.tryb svg {
+  width: 22px;
+  height: 22px;
+}
+
+.tryb .ikona-slonce,
+:root[data-motyw='ciemny'] .tryb .ikona-ksiezyc {
+  display: none;
+}
+
+:root[data-motyw='ciemny'] .tryb .ikona-slonce {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) .tryb .ikona-ksiezyc {
+    display: none;
+  }
+
+  :root:not([data-motyw='jasny']) .tryb .ikona-slonce {
+    display: block;
+  }
+}
+
+@media (min-width: 900px) {
+  .logo b {
+    font-size: 21px;
+  }
+
+  .nawigacja {
+    display: block;
+    margin-right: 8px;
+  }
+
+  .nawigacja ul {
+    display: flex;
+    gap: 2px;
+  }
+
+  .nawigacja a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nawigacja a:hover,
+  .nawigacja a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  .menu-przycisk {
+    display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- menu (panel z prawej) */
+.szuflada {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: min(84vw, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--granat);
+  color: #fff;
+  box-shadow: -1px 0 0 rgb(255 255 255 / 0.08);
+  visibility: hidden;
+  transform: translateX(105%);
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 0.32s;
+}
+
+.szuflada:target,
+.szuflada.otwarta {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.zaslona {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(5 10 20 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.szuflada:target + .zaslona,
+.szuflada.otwarta + .zaslona {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.szuflada__gora {
+  display: flex;
+  align-items: center;
+  height: var(--wysokosc-naglowka);
+  padding: 0 4px 0 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.szuflada__lista li {
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+/* Pozycja: nazwa i podpis kursywą, przy lewej krawędzi znacznik w jasnym kolorze działu (55% krycia).
+   W menu widać całą skalę kolorów; bieżący dział – znacznik pełny i szerszy, jaśniejsze tło. */
+.szuflada__pozycja {
+  display: block;
+  padding: 13px 16px 13px 20px;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--znacznik) 55%, transparent);
+}
+
+[data-kolor='glowna'] {
+  --znacznik: #c9d0de;
+}
+
+[data-kolor='program'] {
+  --znacznik: var(--dz-program-jasny);
+}
+
+[data-kolor='rejestracja'] {
+  --znacznik: var(--dz-rejestracja-jasny);
+}
+
+[data-kolor='uczestnicy'] {
+  --znacznik: var(--dz-uczestnicy-jasny);
+}
+
+[data-kolor='pobyt'] {
+  --znacznik: var(--dz-pobyt-jasny);
+}
+
+[data-kolor='o-forum'] {
+  --znacznik: var(--dz-oforum-jasny);
+}
+
+.szuflada__pozycja strong {
+  display: block;
+  font: 600 20px/1.2 var(--szeryf);
+}
+
+.szuflada__pozycja small {
+  display: block;
+  font: italic 400 15px/1.3 var(--szeryf);
+  color: #c3cfdf;
+}
+
+.szuflada__pozycja[aria-current='page'] {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 6px 0 0 var(--znacznik);
+}
+
+.szuflada__pozycja[aria-current='page'] strong {
+  color: var(--znacznik);
+}
+
+.szuflada__stopka {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 20px 16px 32px;
+}
+
+.szuflada__zaloguj {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- konto: gość albo zalogowany
+   Klasy na <html> stawia public/tryb.js (przed malowaniem), treść wpisuje src/scripts/konto.ts. */
+html:not(.zalogowany) [data-konto-uczestnika],
+html.zalogowany [data-konto-goscia],
+html:not(.z-krokiem) [data-nastepny-krok],
+html.z-krokiem [data-najblizszy-termin] {
+  display: none !important;
+}
+
+.szuflada__kto {
+  flex-basis: 100%;
+  color: #b9c6d8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.naglowek__konto {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  html.zalogowany .naglowek__konto {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    margin-right: 4px;
+    padding: 0 10px;
+    color: inherit;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .naglowek__konto b {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .naglowek__konto small {
+    max-width: 24ch;
+    overflow: hidden;
+    font-size: 12px;
+    opacity: 0.85;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .naglowek__konto:hover b,
+  .naglowek__konto[aria-current='page'] b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+}
+
+@media (min-width: 900px) {
+  .szuflada,
+  .zaslona {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- zdjęcia i zaślepki */
+.zdjecie {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--granat);
+}
+
+.zdjecie img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pozycja, center);
+}
+
+.zaslepka {
+  display: flex;
+  align-items: flex-end;
+  padding: 6px;
+  color: var(--na-granacie-bardzo-slaby);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* Miejsce na zdjęcie osoby: jasne tło, cienka ramka */
+.zaslepka--osoba {
+  border: 1px solid var(--linia);
+  background: var(--tlo-1);
+  color: var(--pomocniczy);
+}
+
+/* ---------------------------------------------------------------- nagłówek podstrony (jak IM UWr) */
+/* Blok w kolorze głębokim działu sięga pod pasek; pod paskiem tylko gładki kolor, zdjęcie zaczyna się
+   pod nim (krótkie wygaszenie górnej krawędzi). Zdjęcie w dwóch kolorach działu: jasny pod spodem,
+   obraz w odcieniach szarości (multiply), głęboki z góry (lighten). Na całości gradient od lewej. */
+.naglowek-dzialu {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(156px + var(--wysokosc-naglowka));
+  margin-top: calc(-1 * var(--wysokosc-naglowka) - 1px);
+  padding-block: calc(var(--wysokosc-naglowka) + 30px) 20px;
+  background: var(--dz-gleboki);
+  color: #fff;
+}
+
+.naglowek-dzialu__foto {
+  position: absolute;
+  inset: var(--wysokosc-naglowka) 0 0;
+  z-index: -2;
+  background: var(--dz-jasny);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+}
+
+.naglowek-dzialu__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pozycja, center);
+  filter: grayscale(1) contrast(1.15) brightness(1.06);
+  mix-blend-mode: multiply;
+}
+
+.naglowek-dzialu__foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--dz-gleboki);
+  mix-blend-mode: lighten;
+}
+
+/* Gradient tylko nad zdjęciem; bez zdjęcia tło jest gładkie (kontrast liczony wprost). */
+.naglowek-dzialu--foto::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    var(--dz-gleboki) 0,
+    color-mix(in srgb, var(--dz-gleboki) 86%, transparent) 30%,
+    color-mix(in srgb, var(--dz-gleboki) 40%, transparent) 72%,
+    color-mix(in srgb, var(--dz-gleboki) 18%, transparent) 100%
+  );
+}
+
+.naglowek-dzialu__wnetrze {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.naglowek-dzialu .sciezka {
+  color: color-mix(in srgb, var(--dz-jasny) 70%, #fff);
+}
+
+.naglowek-dzialu .sciezka a {
+  color: #fff;
+  text-decoration-color: color-mix(in srgb, var(--dz-jasny) 70%, transparent);
+}
+
+.naglowek-dzialu h1 {
+  max-width: 15em;
+  color: #fff;
+  font-size: 33px;
+}
+
+.naglowek-dzialu__kreska {
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin-top: 6px;
+  background: var(--dz-jasny);
+}
+
+.naglowek-dzialu :focus-visible {
+  outline-color: var(--dz-jasny);
+}
+
+/* Wstęp pod nagłówkiem podstrony, w treści */
+.wstep-strony {
+  padding-top: 20px;
+}
+
+.wstep-strony + .strona {
+  padding-top: 14px;
+}
+
+/* Komputer: blok w kolorze głębokim z tytułem po lewej, zdjęcie po prawej wyłania się z tego koloru. */
+@media (min-width: 900px) {
+  .naglowek-dzialu {
+    min-height: calc(230px + var(--wysokosc-naglowka));
+    padding-bottom: 34px;
+  }
+
+  .naglowek-dzialu__foto {
+    left: 34%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%);
+    mask-image: linear-gradient(to right, transparent 0, #000 38%);
+  }
+
+  .naglowek-dzialu--foto::before {
+    background: linear-gradient(
+      90deg,
+      var(--dz-gleboki) 0,
+      var(--dz-gleboki) 34%,
+      color-mix(in srgb, var(--dz-gleboki) 55%, transparent) 62%,
+      color-mix(in srgb, var(--dz-gleboki) 12%, transparent) 100%
+    );
+  }
+
+  .naglowek-dzialu h1 {
+    font-size: 44px;
+  }
+}
+
+/* Strona bez nagłówka podstrony: odstęp od paska */
+.bez-paska {
+  padding-top: 8px;
+}
+
+/* ---------------------------------------------------------------- stopka */
+.stopka {
+  background: var(--stopka);
+  color: var(--na-granacie-slaby);
+  font-size: 14px;
+}
+
+.stopka__wnetrze {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-block: 28px 40px;
+}
+
+.stopka a {
+  color: #fff;
+}
+
+.stopka__etykieta {
+  font: italic 400 15px/1.3 var(--szeryf);
+  color: #9fb0c6;
+}
+
+.stopka__linki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.stopka__linki a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.stopka__uwaga {
+  font: italic 400 14px/1.45 var(--szeryf);
+  color: #9fb0c6;
+}
+
+/* ---------------------------------------------------------------- panel z dołu (dialog) */
+.arkusz {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100vw, 560px);
+  max-width: 100vw;
+  max-height: 88vh;
+  max-height: 88svh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--linia);
+  background: var(--tlo);
+  color: var(--tekst);
+  box-shadow: 0 -8px 30px rgb(5 10 20 / 0.25);
+  transform: translateY(0);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.arkusz[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@starting-style {
+  .arkusz[open] {
+    transform: translateY(100%);
+  }
+}
+
+.arkusz::backdrop {
+  background: rgb(5 10 20 / 0.5);
+}
+
+.arkusz__gora {
+  flex: none;
+  padding: 2px 4px 10px 12px;
+  border-bottom: 1px solid var(--linia);
+  touch-action: none;
+  cursor: grab;
+}
+
+.arkusz__uchwyt {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 8px auto 4px;
+  border-radius: 2px;
+  background: var(--linia);
+}
+
+.arkusz__wiersz {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.arkusz__tytul {
+  flex: 1;
+  padding: 8px 0 0 4px;
+}
+
+.arkusz__tytul h2 {
+  font-size: 22px;
+}
+
+.arkusz__tytul p {
+  font: italic 400 15px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+.arkusz__tresc {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 900px) {
+  .arkusz {
+    inset: 0 0 0 auto;
+    width: 420px;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-top: 0;
+    border-left: 1px solid var(--linia);
+    box-shadow: -8px 0 30px rgb(5 10 20 / 0.2);
+  }
+
+  @starting-style {
+    .arkusz[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .arkusz__uchwyt {
+    display: none;
+  }
+
+  .arkusz__gora {
+    padding-top: 10px;
+    cursor: default;
+  }
+}
+
+/* ---------------------------------------------------------------- listy z cienkimi liniami */
+.linie {
+  border-top: 1px solid var(--linia);
+}
+
+.linie > li {
+  border-bottom: 1px solid var(--linia);
+}
+
+.linie-mocne {
+  border-top: 2px solid var(--tekst);
+}
+
+/* Wiersze: nazwa po lewej, opis kursywą po prawej */
+.wiersze > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.wiersze > li > :last-child {
+  font: italic 400 15px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
+  text-align: right;
+}
+
+/* Spis podstron z miniaturą */
+.spis a {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linia);
+  color: var(--tekst);
+  text-decoration: none;
+}
+
+.spis .zdjecie {
+  width: 64px;
+  height: 64px;
+}
+
+.spis strong {
+  display: block;
+  font: 600 21px/1.2 var(--szeryf);
+}
+
+.spis a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.spis small {
+  display: block;
+  font: italic 400 15px/1.35 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+/* Kafelki 2 × 2 (komputer: 4 w rzędzie) */
+.kafelki {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+  padding-top: 14px;
+  border-top: 2px solid var(--tekst);
+}
+
+.kafelki a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--tekst);
+  text-decoration: none;
+}
+
+.kafelki .zdjecie {
+  aspect-ratio: 4 / 3;
+  margin-bottom: 8px;
+}
+
+.kafelki a:hover .zdjecie img {
+  opacity: 0.88;
+}
+
+.kafelki strong {
+  font: 600 18px/1.2 var(--szeryf);
+}
+
+.kafelki a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.kafelki small {
+  font: italic 400 14.5px/1.3 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+/* Kadr z większego zdjęcia (O Forum) */
+.kadr img {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 220%;
+  max-width: none;
+  height: 220%;
+}
+
+@media (min-width: 900px) {
+  .kafelki {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+}
+
+/* Lista definicji: etykieta kursywą, wartość szeryfem */
+.dane {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 6px 12px;
+}
+
+.dane dt {
+  font: italic 400 16px/1.4 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+.dane dd {
+  font: 400 17px/1.4 var(--szeryf);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+/* Rozwijane wpisy */
+.rozwijane details {
+  border-bottom: 1px solid var(--linia);
+}
+
+.rozwijane summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 0;
+  font: 600 18px/1.3 var(--szeryf);
+  cursor: pointer;
+  list-style: none;
+}
+
+.rozwijane summary::-webkit-details-marker {
+  display: none;
+}
+
+.rozwijane summary::after {
+  content: '+';
+  margin-left: auto;
+  padding-left: 8px;
+  font: 400 22px/1 var(--bezszeryf);
+  color: var(--pomocniczy);
+}
+
+.rozwijane details[open] > summary::after {
+  content: '−';
+}
+
+.rozwijane details > div {
+  padding: 0 0 16px;
+}
+
+/* ---------------------------------------------------------------- treść z CMS (Markdown) */
+.tresc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tresc h2 {
+  margin-top: 12px;
+  font-size: 22px;
+}
+
+.tresc h3 {
+  margin-top: 8px;
+  font-size: 19px;
+}
+
+.tresc ul,
+.tresc ol {
+  padding-left: 1.3em;
+}
+
+.tresc ul {
+  list-style: '– ';
+}
+
+.tresc ol {
+  list-style: decimal;
+}
+
+.tresc li + li {
+  margin-top: 4px;
+}
+
+/* Lista z Markdownu jako wiersze z liniami (Pobyt) */
+.tresc--wiersze ul {
+  padding: 0;
+  border-top: 1px solid var(--linia);
+  list-style: none;
+}
+
+.tresc--wiersze li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 !important;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linia);
+  color: var(--pomocniczy);
+  font: italic 400 15px/1.35 var(--szeryf);
+}
+
+.tresc--wiersze li strong {
+  color: var(--tekst);
+  font: 400 16px/1.45 var(--bezszeryf);
+}
+
+/* ---------------------------------------------------------------- ruch */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- komunikat na dole ekranu */
+.komunikat-dymek {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 60;
+  max-width: min(92vw, 480px);
+  padding: 12px 16px;
+  background: var(--tekst);
+  color: var(--tlo);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 30px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.komunikat-dymek:empty {
+  display: none;
+}
+
+.komunikat-dymek.widoczny {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------------------------------------------------------------- portrety */
+/* Zdjęcie osoby albo (w danych testowych) rysowany portret; bez zdjęcia – tło w kolorze działu. */
+.portret {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: var(--tlo-1);
+}
+
+.portret img,
+.portret svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portret--brak {
+  border: 1px solid var(--linia);
+}
+
+.portret--maly {
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+}
+
+.portret--osoba {
+  width: 72px;
+  height: 88px;
+}
+
+.portret--kwadrat {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.portret--duzy {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+
+/* Organizatorzy sesji: mały portret, imię i nazwisko, afiliacja */
+.osoby-male {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.osoby-male > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.osoby-male span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.osoby-male strong {
+  font: 600 16px/1.3 var(--szeryf);
+}
+
+.osoby-male small {
+  font: italic 400 14.5px/1.3 var(--szeryf);
+  color: var(--pomocniczy);
+}
+
+/* Kafelki programu 2 × 3 (komputer: 3 w rzędzie); dwa kafelki (Uczestnicy) */
+@media (min-width: 900px) {
+  .kafelki--program {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kafelki--dwa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 760px;
+  }
+}
+
+/* Pola wyboru (np. dział MSC) jak pola tekstowe */
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--pomocniczy);
+  border-radius: var(--promien);
+  background: var(--tlo);
+  color: var(--tekst);
+  font-size: 16px;
+}
+
+/* Imię i nazwisko nie łamie się w środku (np. „Organizator testowy 1”) */
+.bez-lamania {
+  white-space: nowrap;
+}

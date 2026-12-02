@@ -1,16 +1,20 @@
 ---
 /**
- * Nagłówek podstrony w kolorze działu (jak na stronie IM UWr): zdjęcie działu „wychodzi” z jego koloru,
- * w nagłówku ścieżka kursywą (pominięta, gdy równa tytułowi), biały tytuł i kreska w jasnym kolorze
- * działu. Bez podpisów pod zdjęciem. Wstęp (lead) zostaje pod nagłówkiem, w treści.
+ * Baner działu i jego podstron (makieta v4): zdjęcie działu z prawej, przyciemnione kolorem działu
+ * (z prawej widoczne, z lewej ciemno), gwiazdozbiór Heweliusza poniżej paska, ścieżka
+ * „← Strona główna › Dział › Podstrona”, tytuł i podtytuł w jasnym kolorze działu.
  *
- * Kadr (zdjęcie i object-position) z src/zdjecia.ts – każda podstrona ma swój. Bez zdjęć testowych
- * nagłówek jest gładkim kolorem działu. Kolor bierze się z <body data-dzial> (Baza.astro).
- * Wstawiany przed kontenerem treści strony (na całą szerokość).
+ * Baner zaczyna się pod paskiem (pasek jest półprzezroczysty). Strona działu z kafelkami pod banerem
+ * (`kafelki`) ma wyższy dolny margines – kafelki wchodzą na baner.
+ * Kolor bierze się z <body data-dzial> (Baza.astro); strony spoza działów – granat bez zdjęcia,
+ * z gwiazdozbiorem Lutni.
  */
-import { sciezka as adres, t } from '../i18n';
+import { Image } from 'astro:assets';
+import { BANERY, kluczGwiazdozbioru, type Dzial } from '../banery';
+import { jezykStrony, sciezka, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
-import { adresZdjecia, paski, type Kadr } from '../zdjecia';
+import { gwiazdozbior } from '../lib/niebo';
+import { dzialStrony } from '../nawigacja';
 
 interface Ogniwo {
   nazwa: string;
@@ -19,52 +23,94 @@ interface Ogniwo {
 
 interface Props {
   strona: KluczStrony;
-  /** Tytuł inny niż nazwa strony (np. nazwa sesji, tytuł referatu). */
+  /** Tytuł inny niż nazwa strony (np. nazwa sesji, imię i nazwisko prelegenta). */
   tytul?: string;
-  wstep?: string | null;
+  /** Zdanie pod tytułem. Domyślnie: podtytuł działu (strona działu) albo brak. */
+  podtytul?: string | null;
+  /** Ogniwa ścieżki między działem a bieżącą stroną (np. Sesje tematyczne przed nazwą sesji). */
   sciezka?: Ogniwo[];
-  /** Kadr inny niż domyślny dla strony. */
-  kadr?: Kadr;
+  /** Pod banerem są kafelki działu (wchodzą na baner). */
+  kafelki?: boolean;
+  /** Wstęp pod banerem (strony, które nie mają własnego). */
+  wstep?: string | null;
+  /** Dawny kadr zdjęcia – już nieużywany (zdjęcie jest jedno na dział). */
+  kadr?: unknown;
 }
 
-const { strona, tytul, wstep } = Astro.props;
-const napisy = t();
-const dzial = strona.split('/')[0] as KluczStrony;
-const auto: Ogniwo[] = strona.includes('/') ? [{ nazwa: napisy.strony[dzial], href: adres(dzial) }, { nazwa: napisy.strony[strona] }] : [];
-const tytulStrony = tytul ?? napisy.strony[strona];
-const czlony = (Astro.props.sciezka ?? auto).filter((c, i, lista) => !(lista.length === 1 && i === 0 && c.nazwa === tytulStrony));
-const kadr = Astro.props.kadr ?? paski[strona] ?? paski[dzial];
-const zdjecie = kadr ? adresZdjecia(kadr.plik) : null;
+const { strona, kafelki = false, wstep } = Astro.props;
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const adres = (strona: string) => sciezka(strona, jezyk);
+const dzialKlucz = dzialStrony(strona);
+const dzial = (dzialKlucz === '' ? null : dzialKlucz) as Dzial | null;
+const stronaDzialu = dzial !== null && strona === dzial;
+const tytul = Astro.props.tytul ?? napisy.strony[strona];
+const podtytul = Astro.props.podtytul !== undefined ? Astro.props.podtytul : stronaDzialu && dzial ? napisy.banery[dzial] : null;
+// Strona działu: tylko „← Strona główna”. Podstrona: „… › Dział › [ogniwa] › Tytuł”.
+// Strony tekstowe spoza działów (polityka prywatności…): „… › Tytuł”, bez rodzica.
+const ogniwa: Ogniwo[] = [];
+if (!stronaDzialu) {
+  if (dzial) ogniwa.push({ nazwa: napisy.menu[dzial].nazwa, href: adres(dzial) });
+  ogniwa.push(...(Astro.props.sciezka ?? []));
+  ogniwa.push({ nazwa: tytul });
+}
+const zdjecie = dzial ? BANERY[dzial] : null;
+const niebo = gwiazdozbior(kluczGwiazdozbioru(dzial));
 ---
 
-<header class:list={['naglowek-dzialu', { 'naglowek-dzialu--foto': kadr && zdjecie }]}>
+<section class:list={['baner-dzialu', { 'baner-dzialu--kafelki': kafelki, 'baner-dzialu--foto': zdjecie }]}>
   {
-    kadr && zdjecie && (
-      <div class="naglowek-dzialu__foto" aria-hidden="true" style={kadr.pozycja ? `--pozycja:${kadr.pozycja}` : undefined}>
-        <img src={zdjecie} alt="" decoding="async" />
-      </div>
+    zdjecie && (
+      <>
+        <Image
+          class="baner-dzialu__foto"
+          src={zdjecie.plik}
+          alt=""
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 1200px) 760px, (min-width: 600px) 640px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <div class="baner-dzialu__nakladka" aria-hidden="true"></div>
+      </>
     )
   }
-  <div class="kontener naglowek-dzialu__wnetrze">
-    {
-      czlony.length > 0 && (
-        <nav class="sciezka" aria-label={napisy.ogolne.sciezka}>
-          <ol>
-            {czlony.map((c) => (
-              <li aria-current={c.href ? undefined : 'page'}>{c.href ? <a href={c.href}>{c.nazwa}</a> : c.nazwa}</li>
-            ))}
-          </ol>
-        </nav>
-      )
-    }
-    <h1>{tytulStrony}</h1>
-    <span class="naglowek-dzialu__kreska" aria-hidden="true"></span>
+  <svg class="baner-dzialu__niebo" viewBox="0 0 1440 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+    <g fill="#fff">{niebo.tlo.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}</g>
+    <polyline points={niebo.linia} fill="none" stroke="var(--dz-jasny)" stroke-width="1.5"></polyline>
+    <g fill="#fff">{niebo.gwiazdy.map((s) => <circle cx={s.x} cy={s.y} r="3.2" />)}</g>
+    <text x={niebo.lx} y={niebo.ly} font-style="italic" font-size="17" fill="var(--dz-jasny)">{niebo.nazwa}</text>
+  </svg>
+  <div class="kontener baner-dzialu__tresc">
+    <nav class="okruszki" aria-label={napisy.ogolne.sciezka}>
+      <ol>
+        <li>
+          <a href={adres('')}
+            ><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"
+              ><path d="M19 12H5M11 6l-6 6 6 6"></path></svg
+            >{napisy.ogolne.stronaGlowna}</a
+          >
+        </li>
+        {
+          ogniwa.map((o) => (
+            <li>
+              <span class="okruszki__znak" aria-hidden="true">
+                ›
+              </span>
+              {o.href ? <a href={o.href}>{o.nazwa}</a> : <span aria-current="page">{o.nazwa}</span>}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <h1>{tytul}</h1>
+    {podtytul && <p class="baner-dzialu__podtytul">{podtytul}</p>}
   </div>
-</header>
+</section>
 {
   wstep && (
     <div class="kontener wstep-strony">
-      <p class="wstep">{wstep}</p>
+      <p class="pd-lead">{wstep}</p>
     </div>
   )
 }

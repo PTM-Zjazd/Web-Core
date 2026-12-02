@@ -1,0 +1,13 @@
+---
+/** /en/ – lustro src/pages/program/sesje/[id].astro (ten sam widok, język z adresu). */
+import type { GetStaticPaths } from 'astro';
+import Sesja from '../../../../widoki/Sesja.astro';
+import { dane } from '../../../../lib/dane';
+
+export const getStaticPaths = (async () => {
+  const d = await dane();
+  return d.sesje.map((s) => ({ params: { id: s.id } }));
+}) satisfies GetStaticPaths;
+---
+
+<Sesja id={Astro.params.id} />

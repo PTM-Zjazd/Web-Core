@@ -1,0 +1,52 @@
+---
+/** Wykłady plenarne (makieta v4): wstęp z CMS, wiersze z portretem – prelegent, uczelnia, tytuł, termin. */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Portret from '../components/Portret.astro';
+import '../styles/dzial-program.css';
+import { jezykStrony, przeklad, sciezka, t } from '../i18n';
+import { minutyZ } from '../lib/dane';
+import { etykietaDnia, godziny, osoby, strona, wazneDaty } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialProgram;
+const wstep = przeklad((await strona('plenarne')).data, 'wstep', jezyk);
+const kal = await wazneDaty(jezyk);
+const czas = (o: { wyklad: { dzien: number; od: string } | null }) => (o.wyklad ? o.wyklad.dzien * 1440 + minutyZ(o.wyklad.od) : Infinity);
+const plenarni = (await osoby(jezyk, 'plenarny')).sort((a, b) => czas(a) - czas(b));
+---
+
+<Baza tytul={napisy.strony['program/plenarne']} strona="program/plenarne">
+  <NaglowekStrony strona="program/plenarne" />
+  <div class="kontener pd">
+    {wstep && <p class="pd-lead">{wstep}</p>}
+    <section class="pd-sek" aria-labelledby="wyklady">
+      <h2 id="wyklady">{p.wyklady}</h2>
+      <ul class="pd-lista">
+        {
+          plenarni.map((o) => (
+            <li class="pd-w pd-wp pd-klik">
+              <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} szerokosc={112} />
+              <span>
+                <a class="pd-l" href={o.href}>
+                  {o.nazwa}
+                </a>
+                <span class="pd-d">{o.wyklad ? `${o.afiliacja} · ${o.wyklad.tytul}` : o.afiliacja}</span>
+                {o.wyklad && <span class="pd-d">{`${etykietaDnia(kal, o.wyklad.dzien, jezyk, napisy.dni.nazwy)}, ${godziny(o.wyklad.od, o.wyklad.do)} · ${o.wyklad.sala}`}</span>}
+              </span>
+              <span class="pd-akcje">
+                <span class="pd-a" aria-hidden="true">
+                  {p.sylwetka}
+                </span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <p class="pd-cta">
+      <a class="pd-l" href={sciezka('program/abstrakty', jezyk)}>{p.wszyscyPrelegenci}</a>
+    </p>
+  </div>
+</Baza>

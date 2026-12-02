@@ -1,0 +1,195 @@
+---
+/**
+ * Strona główna (makieta v4): pierwszy ekran z Żurawiem nocą i obracającą się mapą nieba
+ * Heweliusza, „O wydarzeniu” z „Ważnymi datami”, granatowy pas „Zaproszeni prelegenci” (tylko
+ * wykłady plenarne) z „Laureatami nagród”, „Organizatorzy, patroni i sponsorzy”.
+ * Osoba prowadzi na swoją sylwetkę. Treści: CMS (o-wydarzeniu, wazne-daty, prelegenci, patroni,
+ * sponsorzy). Język z adresu (/en/ – angielski).
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Baza from '../layouts/Baza.astro';
+import Portret from '../components/Portret.astro';
+import ZnakPartnera from '../components/ZnakPartnera.astro';
+import zuraw from '../assets/zdjecia/zuraw-noc-1600.jpg';
+import ugKolor from '../assets/loga/ug-bez-tla.png';
+import ptmKolor from '../assets/loga/ptm-bez-tla.png';
+import '../styles/glowna.css';
+import { jezykStrony, przeklad, t } from '../i18n';
+import { mapaNieba } from '../lib/niebo';
+import { akapity, osoby, partnerzy, strona, wazneDaty } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const g = napisy.glowna;
+const kalendarz = await wazneDaty(jezyk);
+const daty = kalendarz.terminy.filter((x) => x.glowna);
+const najblizszy = kalendarz.terminy.find((x) => !x.minal);
+const najblizszyNaLiscie = daty.find((x) => !x.minal);
+const oWydarzeniu = await strona('o-wydarzeniu');
+const { Content: Opis } = await render(oWydarzeniu);
+const opisEn = jezyk === 'en' ? akapity(oWydarzeniu.data.tresc_en) : [];
+const tytulO = przeklad(oWydarzeniu.data, 'tytul', jezyk);
+const plenarni = await osoby(jezyk, 'plenarny');
+const laureaci = await osoby(jezyk, 'laureat');
+const { patroni, sponsorzy } = await partnerzy(jezyk);
+const niebo = mapaNieba();
+const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.slice(1);
+---
+
+<Baza tytul={napisy.strony['']} strona="" pierwszyEkran>
+  <section class="hero" aria-labelledby="tytul-strony">
+    <Image
+      class="hero__foto"
+      src={zuraw}
+      alt=""
+      widths={[640, 960, 1280, 1600]}
+      sizes="(min-width: 700px) 64vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero__nakladka" aria-hidden="true"></div>
+    <div class="hero__wnetrze">
+      <div class="hero__tekst">
+        <p class="hero__org">{g.organizatorzy}</p>
+        <h1 id="tytul-strony">{napisy.meta.nazwaForum}</h1>
+        <p class="hero__miasto">{g.miastoRok}</p>
+        {
+          najblizszy && (
+            <p class="hero__termin">
+              {`${g.najblizszyTermin}: `}
+              {najblizszy.href ? (
+                <a href={najblizszy.href}>{`${pierwszaMala(najblizszy.etykieta)} – ${pierwszaMala(najblizszy.opis)}`}</a>
+              ) : (
+                <span>{`${pierwszaMala(najblizszy.etykieta)} – ${pierwszaMala(najblizszy.opis)}`}</span>
+              )}
+            </p>
+          )
+        }
+      </div>
+      <svg class="hero__niebo" viewBox="0 0 640 640" role="img" aria-label={g.mapaNieba}>
+        <circle cx="320" cy="320" r="304" fill="#0D1B33" fill-opacity="0.55" stroke="rgba(167,182,203,0.45)" stroke-width="1"></circle>
+        <g class="hero__obrot">
+          <g fill="none" stroke="rgba(167,182,203,0.16)" stroke-width="1">
+            {niebo.okregi.map((r) => <circle cx="320" cy="320" r={r} />)}
+            <path d={niebo.szprychy}></path>
+          </g>
+          <g fill="#C9D4E3">{niebo.tlo.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}</g>
+          <g fill="none" stroke="#4E6688" stroke-width="1">{niebo.slabe.map((l) => <polyline points={l} />)}</g>
+          <g fill="none" stroke="#9FD8F0" stroke-width="1.5">{niebo.heweliusz.map((h) => <polyline points={h.linia} />)}</g>
+          <g fill="#fff">{niebo.gwiazdy.map((s) => <circle cx={s.x} cy={s.y} r={s.r} />)}</g>
+          <g font-style="italic" font-size="15" fill="#9FD8F0">
+            {
+              niebo.heweliusz.map((h) => (
+                <text x={h.lx} y={h.ly}>
+                  {h.nazwa}
+                </text>
+              ))
+            }
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="kontener glowna-o" aria-labelledby="o-wydarzeniu">
+    <div>
+      <h2 id="o-wydarzeniu">{tytulO}</h2>
+      <div class="glowna-o__tekst">
+        {opisEn.length > 0 ? opisEn.map((a) => <p>{a}</p>) : <Opis />}
+      </div>
+    </div>
+    <div>
+      <h3 class="glowna-o__daty-h">{g.wazneDaty}</h3>
+      <ul class="glowna-o__daty">
+        {
+          daty.map((d) => (
+            <li class:list={{ najblizsza: d === najblizszyNaLiscie }}>
+              <strong>{d.etykieta}</strong> · {d.opis}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="glowna-prelegenci" aria-labelledby="prelegenci">
+    <div class="kontener">
+      <h2 id="prelegenci">{g.prelegenci}</h2>
+      <ul class="glowna-prelegenci__siatka">
+        {
+          plenarni.map((o) => (
+            <li>
+              <a class="prel" href={o.href}>
+                <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} class="prel__portret" szerokosc={192} />
+                <span class="prel__n">{o.nazwa}</span>
+                <span class="prel__u">{o.afiliacja}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        laureaci.length > 0 && (
+          <>
+            <h3 class="glowna-prelegenci__laureaci">{g.laureaci}</h3>
+            <ul class="glowna-prelegenci__siatka">
+              {laureaci.map((o) => (
+                <li>
+                  <a class="prel" href={o.href}>
+                    <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} class="prel__portret" szerokosc={192} />
+                    <span class="prel__n">{o.nazwa}</span>
+                    <span class="prel__u">{o.afiliacja}</span>
+                    {o.nagrodaKrotka && <span class="prel__nagroda">{o.nagrodaKrotka}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="kontener glowna-partnerzy" aria-labelledby="partnerzy">
+    <h2 id="partnerzy">{g.partnerzy}</h2>
+    <h3 class="glowna-partnerzy__et">{g.organizatorzy2}</h3>
+    <div class="glowna-partnerzy__org">
+      <a class="glowna-partnerzy__ug" href="https://ug.edu.pl/">
+        <Image src={ugKolor} alt="" height={84} densities={[1, 2]} />
+        <span>{g.ugDwieLinie[0]}<br />{g.ugDwieLinie[1]}</span>
+      </a>
+      <a class="glowna-partnerzy__ptm" href="https://www.ptm.org.pl/">
+        <Image src={ptmKolor} alt={napisy.pasek.ptm} height={64} densities={[1, 2]} />
+      </a>
+    </div>
+    {
+      patroni.length > 0 && (
+        <>
+          <h3 class="glowna-partnerzy__et">{g.patronat}</h3>
+          <ul class="pd-ramki">
+            {patroni.map((p) => (
+              <li>
+                <ZnakPartnera partner={p} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+    {
+      sponsorzy.length > 0 && (
+        <>
+          <h3 class="glowna-partnerzy__et">{g.sponsorzy}</h3>
+          <ul class="pd-ramki">
+            {sponsorzy.map((p) => (
+              <li>
+                <ZnakPartnera partner={p} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </section>
+</Baza>

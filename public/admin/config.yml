@@ -53,19 +53,56 @@ collections:
     public_folder: ./obrazy
     fields:
       - { name: tytul, label: Tytuł, widget: string }
+      - { name: tytul_en, label: Tytuł (EN), widget: string, required: false }
       - { name: wstep, label: Wstęp (jedno zdanie pod tytułem), widget: text, required: false }
+      - { name: wstep_en, label: Wstęp (EN), widget: text, required: false }
       - { name: opis, label: Opis dla wyszukiwarek, widget: text, required: false }
+      - { name: opis_en, label: Opis dla wyszukiwarek (EN), widget: text, required: false }
+      - { name: naglowek, label: Nagłówek treści, widget: string, required: false, hint: 'Np. Przyjazd na Forum (strona Pobyt).' }
+      - { name: naglowek_en, label: Nagłówek treści (EN), widget: string, required: false }
       - name: zestawienie
-        label: Zestawienie pod wstępem
+        label: Zestawienie
         label_singular: Wiersz
         widget: list
         required: false
-        hint: 'Np. Adres, Wejście, Biuro, Wi-Fi (Miejsce wykładów) albo Kiedy, Gdzie, Dla kogo (Edukacja).'
+        hint: 'Np. Miejsce, Noclegi (strona Pobyt, obok treści). Termin i adres do pytań strona dopisze sama.'
         fields:
           - { name: etykieta, label: Etykieta, widget: string }
+          - { name: etykieta_en, label: Etykieta (EN), widget: string, required: false }
           - { name: tekst, label: Tekst, widget: string }
+          - { name: tekst_en, label: Tekst (EN), widget: string, required: false }
       - { name: link, label: Link pod zestawieniem, widget: string, required: false, hint: 'Adres https:// (np. mapa) albo ścieżka podstrony, np. rejestracja. Bez osadzonych map.' }
       - { name: linkTekst, label: Tekst linku, widget: string, required: false, hint: 'Np. Otwórz w mapach, Jak się zgłosić.' }
+      - { name: linkTekst_en, label: Tekst linku (EN), widget: string, required: false }
+      - name: listy
+        label: Listy (wiersze etykieta – wartość – dopisek)
+        label_singular: Lista
+        widget: list
+        required: false
+        hint: 'Np. Najważniejsze (Edukacja), Adres i wejście, Sale (Miejsce wykładów). Etykieta po lewej, wartość pogrubiona, dopisek pod nią, link z prawej.'
+        summary: '{{tytul}}'
+        fields:
+          - { name: tytul, label: Nagłówek, widget: string }
+          - { name: tytul_en, label: Nagłówek (EN), widget: string, required: false }
+          - { name: opis, label: Zdanie pod nagłówkiem, widget: text, required: false }
+          - { name: opis_en, label: Zdanie pod nagłówkiem (EN), widget: text, required: false }
+          - { name: kotwica, label: Kotwica, widget: string, required: false, hint: 'Np. sale – adres strona#sale. Małe litery, cyfry i myślniki.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
+          - name: wiersze
+            label: Wiersze
+            label_singular: Wiersz
+            widget: list
+            summary: '{{k}} – {{v}}'
+            fields:
+              - { name: k, label: Etykieta, widget: string, required: false, hint: 'Np. Kiedy, Gdzie, Dla kogo.' }
+              - { name: k_en, label: Etykieta (EN), widget: string, required: false }
+              - { name: v, label: Wartość, widget: string }
+              - { name: v_en, label: Wartość (EN), widget: string, required: false }
+              - { name: d, label: Dopisek, widget: string, required: false }
+              - { name: d_en, label: Dopisek (EN), widget: string, required: false }
+              - { name: link, label: Link z prawej, widget: string, required: false, hint: 'Adres https:// (np. mapa) albo ścieżka podstrony, np. program. Bez osadzonych map.' }
+              - { name: linkTekst, label: Tekst linku, widget: string, required: false, hint: 'Np. Otwórz w mapach.' }
+              - { name: linkTekst_en, label: Tekst linku (EN), widget: string, required: false }
+              - { name: kotwica, label: Kotwica, widget: string, required: false, hint: 'Np. wi-fi – adres strona#wi-fi.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - name: sekcje
         label: Listy z nagłówkiem
         label_singular: Lista
@@ -84,6 +121,120 @@ collections:
               - { name: opis, label: Opis, widget: string, required: false }
       - { name: uwaga, label: Dopisek o danych przykładowych, widget: string, required: false }
       - { name: body, label: Treść, widget: markdown, required: false, hint: 'Lista w postaci „**Nazwa** opis” wyświetla się jako wiersze z liniami.' }
+      - { name: tresc_en, label: Treść (EN), widget: text, required: false, hint: 'Akapity rozdzielone pustą linią. Puste – wersja angielska pokaże treść polską.' }
+
+  - name: strony-tekstowe
+    label: Strony tekstowe
+    description: 'Strony ze stopki: Polityka prywatności, Deklaracja dostępności, O stronie. Sekcje trafiają do spisu treści z lewej.'
+    files:
+      - name: polityka-prywatnosci
+        label: Polityka prywatności
+        file: strony-tekstowe/polityka-prywatnosci.yml
+        fields: &stronaTekstowa
+          - { name: tytul, label: Tytuł, widget: string }
+          - { name: tytul_en, label: Tytuł (EN), widget: string, required: false }
+          - { name: opis, label: Zdanie pod tytułem, widget: string, required: false, hint: 'W banerze pod tytułem i w opisie dla wyszukiwarek.' }
+          - { name: opis_en, label: Zdanie pod tytułem (EN), widget: string, required: false }
+          - { name: zmiana, label: Ostatnia zmiana, widget: string, required: false, hint: 'Pod spisem treści: „Ostatnia zmiana: …”, np. 1 marca 2027.' }
+          - { name: zmiana_en, label: Ostatnia zmiana (EN), widget: string, required: false, hint: 'Np. 1 March 2027.' }
+          - name: sekcje
+            label: Sekcje
+            label_singular: Sekcja
+            widget: list
+            summary: '{{naglowek}}'
+            fields:
+              - { name: kotwica, label: Kotwica, widget: string, hint: 'Adres strona#kotwica, np. prawa. Małe litery, cyfry i myślniki.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
+              - { name: naglowek, label: Nagłówek, widget: string, hint: 'Trafia też do spisu treści.' }
+              - { name: naglowek_en, label: Nagłówek (EN), widget: string, required: false }
+              - { name: tresc, label: Treść, widget: text, required: false, hint: 'Akapity rozdzielone pustą linią. Lista: wiersze zaczynające się od „- ”. Link: [tekst](adres) – adres https://, mailto: albo ścieżka podstrony, np. panel.' }
+              - { name: tresc_en, label: Treść (EN), widget: text, required: false, hint: 'Puste – wersja angielska pokaże treść polską.' }
+              - name: pary
+                label: Tabelka klucz – wartość
+                label_singular: Wiersz
+                widget: list
+                required: false
+                summary: '{{k}}: {{v}}'
+                hint: 'Pod treścią sekcji, np. Rejestracja – jakie dane.'
+                fields:
+                  - { name: k, label: Klucz, widget: string }
+                  - { name: k_en, label: Klucz (EN), widget: string, required: false }
+                  - { name: v, label: Wartość, widget: string, hint: 'Może zawierać link [tekst](adres).' }
+                  - { name: v_en, label: Wartość (EN), widget: string, required: false }
+      - name: deklaracja-dostepnosci
+        label: Deklaracja dostępności
+        file: strony-tekstowe/deklaracja-dostepnosci.yml
+        fields: *stronaTekstowa
+      - name: o-stronie
+        label: O stronie
+        file: strony-tekstowe/o-stronie.yml
+        fields: *stronaTekstowa
+
+  - name: program-ramowy
+    label: Program ramowy
+    files:
+      - name: program
+        label: Program ramowy
+        file: program-ramowy/program.yml
+        fields:
+          - name: wydarzenia
+            label: Wydarzenia
+            label_singular: Wydarzenie
+            widget: list
+            hint: 'Otwarcie i nagrody, panele i warsztaty, wydarzenia towarzyszące, posiłki i przerwy. Wykłady plenarne, wykłady laureatów i bloki sesji tematycznych przychodzą z danych programu (Arkusz) – tu ich nie wpisuj.'
+            summary: '{{dzien}} · {{od}}–{{do}} · {{tytul}}'
+            fields:
+              - name: dzien
+                label: Dzień
+                widget: select
+                options:
+                  - { label: Poniedziałek, value: 0 }
+                  - { label: Wtorek, value: 1 }
+                  - { label: Środa, value: 2 }
+                  - { label: Czwartek, value: 3 }
+                  - { label: Piątek, value: 4 }
+              - { name: od, label: Od (GG:MM), widget: string, pattern: ['^\d{1,2}:\d{2}$', 'Godzina w zapisie GG:MM, np. 9:00'] }
+              - { name: do, label: Do (GG:MM), widget: string, pattern: ['^\d{1,2}:\d{2}$', 'Godzina w zapisie GG:MM, np. 10:30'] }
+              - name: typ
+                label: Typ
+                widget: select
+                options:
+                  - { label: Otwarcie i nagrody, value: nagrody }
+                  - { label: Edukacja i panele, value: edu }
+                  - { label: Wydarzenie towarzyszące, value: tow }
+                  - { label: Posiłek, value: posilek }
+                  - { label: Przerwa kawowa, value: przerwa }
+              - name: laureaci
+                label: Lista laureatów w szczegółach
+                widget: select
+                required: false
+                hint: 'Tylko przy nagrodach: wręczenie (laureaci z nagrodami) albo wykłady laureatów (z godzinami i tytułami).'
+                options:
+                  - { label: Wręczenie nagród, value: nagrody }
+                  - { label: Wykłady laureatów, value: wyklady }
+              - { name: tytul, label: Tytuł, widget: string }
+              - { name: tytul_en, label: Tytuł (EN), widget: string, required: false }
+              - { name: sala, label: Sala lub miejsce, widget: string }
+              - { name: sala_en, label: Sala lub miejsce (EN), widget: string, required: false }
+              - { name: opis, label: Opis, widget: text, required: false }
+              - { name: opis_en, label: Opis (EN), widget: text, required: false }
+
+  - name: opisy-sesji
+    label: Opisy sesji
+    files:
+      - name: opisy
+        label: Opisy sesji tematycznych
+        file: sesje/opisy.yml
+        fields:
+          - name: sesje
+            label: Sesje
+            label_singular: Sesja
+            widget: list
+            hint: 'Opis pod tytułem na stronie sesji. Nazwa, sala, organizator i bloki przychodzą z danych programu (Arkusz).'
+            summary: '{{id}}'
+            fields:
+              - { name: id, label: Identyfikator sesji (z Arkusza), widget: string, hint: 'Np. S01.' }
+              - { name: opis, label: Opis, widget: text }
+              - { name: opis_en, label: Opis (EN), widget: text, required: false }
 
   - name: wazne-daty
     label: Ważne daty
@@ -92,22 +243,23 @@ collections:
         label: Ważne daty
         file: wazne-daty/terminy.yml
         fields:
+          - { name: datyTestowe, label: Daty jeszcze umowne, widget: boolean, default: false, required: false, hint: 'Włączone – kalendarz programu pisze „data testowa” zamiast dat dni Forum.' }
           - name: terminy
             label: Terminy
             label_singular: Termin
             widget: list
-            hint: 'Jedno źródło dla osi czasu na stronie głównej, „Najbliższego terminu”, zgłaszania sesji i Rejestracji (terminy, tabela opłat, blankiet, schodki zwrotu). Terminy zamykają się o 23:59 czasu polskiego.'
+            hint: 'Jedno źródło dla „Ważnych dat” i „Najbliższego terminu” na stronie głównej, Rejestracji (terminy, tabela opłat, zakres dat przyjazdu) i dni Forum w programie. Terminy zamykają się o 23:59 czasu polskiego.'
             summary: '{{data}} – {{opis}}'
             fields:
               - { name: id, label: Identyfikator, widget: string, hint: 'Krótka nazwa bez spacji, np. oplata. Opłaty odwołują się do terminu po tej nazwie.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
               - { name: data, label: Data, widget: datetime, type: date, format: YYYY-MM-DD }
               - { name: dataDo, label: Ostatni dzień (termin wielodniowy), widget: datetime, type: date, format: YYYY-MM-DD, required: false }
-              - { name: etykieta, label: Data słownie, widget: string, required: false, hint: 'Puste – strona napisze sama, np. 31 stycznia 2027.' }
-              - { name: krotka, label: Krótka data na osi, widget: string, required: false, hint: 'Puste – 31.01.' }
+              - { name: etykieta, label: Data słownie, widget: string, required: false, hint: 'Np. Data testowa 1. Puste – strona napisze sama, np. 31 stycznia 2027.' }
+              - { name: etykieta_en, label: Data słownie (EN), widget: string, required: false }
               - { name: opis, label: Co się dzieje, widget: string }
-              - { name: rejestracja, label: Pokazuj w Rejestracji, widget: boolean, default: false, required: false }
+              - { name: opis_en, label: Co się dzieje (EN), widget: string, required: false, hint: 'Puste – wersja angielska pokaże tekst polski.' }
+              - { name: glowna, label: Pokazuj w „Ważnych datach” na stronie głównej, widget: boolean, default: false, required: false }
               - { name: link, label: Link do strony z opisem, widget: string, required: false, hint: 'Ścieżka podstrony, także z kotwicą (rejestracja#oplaty), albo adres https://.' }
-              - { name: etykieta_linku, label: Tekst linku na osi czasu, widget: string, required: false, hint: 'Np. Jak zgłosić sesję.' }
 
   - name: oplaty
     label: Opłaty
@@ -125,28 +277,37 @@ collections:
             summary: '{{nazwa}}: {{nizsza}} / {{wyzsza}} zł'
             fields:
               - { name: nazwa, label: Kategoria, widget: string }
+              - { name: nazwa_en, label: Kategoria (EN), widget: string, required: false }
               - { name: nizsza, label: Stawka niższa (zł), widget: number, value_type: int, required: false, hint: 'Puste – strona napisze XX zł.' }
               - { name: wyzsza, label: Stawka wyższa (zł), widget: number, value_type: int, required: false, hint: 'Puste – strona napisze XX zł.' }
           - { name: obejmuje, label: Co obejmuje opłata, widget: text, required: false }
-          - { name: uwagi, label: 'Uwagi: brutto, opłaty bankowe, kontakt', widget: text, required: false }
+          - { name: obejmuje_en, label: Co obejmuje opłata (EN), widget: text, required: false }
           - name: przelew
-            label: Blankiet przelewu (wzór)
+            label: Dane do przelewu
             widget: object
-            hint: 'Numer rachunku nie jest publiczny: uczestnik zobaczy go w panelu, po wysłaniu zgłoszenia.'
+            hint: 'Karta „Dane do przelewu” w Rejestracji i karta „Opłata” w panelu uczestnika.'
             fields:
+              - { name: bank, label: Bank, widget: string }
+              - { name: bank_adres, label: Adres banku, widget: string, required: false }
+              - { name: rachunek, label: Numer rachunku (PLN), widget: string }
+              - { name: iban, label: IBAN (EUR) – przelewy z zagranicy, widget: string, required: false }
+              - { name: swift, label: SWIFT / BIC, widget: string, required: false }
               - { name: odbiorca, label: Odbiorca, widget: string }
-              - { name: tytul, label: Tytuł przelewu, widget: string }
-              - { name: faktura, label: Faktura, widget: text, required: false }
-          - name: zwrot
-            label: Zwrot przy rezygnacji (schodki)
-            label_singular: Stopień
-            widget: list
-            hint: 'Od najkorzystniejszego. Do terminu – identyfikator z Ważnych dat; ostatni stopień bez terminu („później”).'
-            summary: '{{do}}: {{procent}}%'
+              - { name: odbiorca_en, label: Odbiorca (EN), widget: string, required: false }
+              - { name: odbiorca_adres, label: Adres odbiorcy, widget: string, required: false }
+              - { name: tytul, label: Tytuł przelewu (wzór), widget: string, hint: 'W panelu uczestnik kopiuje gotowy tytuł ze swoim imieniem i numerem zgłoszenia.' }
+              - { name: tytul_en, label: 'Tytuł przelewu (wzór, EN)', widget: string, required: false }
+          - { name: faktura, label: 'Faktura, kwoty brutto, opłaty bankowe', widget: text, required: false }
+          - { name: faktura_en, label: 'Faktura… (EN)', widget: text, required: false }
+          - name: wsparcie
+            label: Wsparcie finansowe
+            widget: object
+            required: false
             fields:
-              - { name: do, label: Do terminu (identyfikator), widget: string, required: false }
-              - { name: procent, label: Zwrot (% opłaty), widget: number, value_type: int, min: 0, max: 100 }
-              - { name: etykieta, label: Napis, widget: string, hint: 'Np. całość, połowa, bez zwrotu.' }
+              - { name: tytul, label: Nagłówek, widget: string }
+              - { name: tytul_en, label: Nagłówek (EN), widget: string, required: false }
+              - { name: tekst, label: Zasady, widget: text }
+              - { name: tekst_en, label: Zasady (EN), widget: text, required: false }
 
   - name: komitety
     label: Komitety
@@ -166,48 +327,73 @@ collections:
               - { name: nazwisko, label: Nazwisko, widget: string }
               - { name: afiliacja, label: Afiliacja, widget: string }
               - { name: opis, label: Dziedzina albo zadanie, widget: string, required: false }
+              - { name: opis_en, label: Dziedzina albo zadanie (EN), widget: string, required: false }
       - name: organizacyjny
         label: Komitet organizacyjny
         file: komitety/organizacyjny.yml
         fields: *osobyKomitetu
 
   - name: partnerzy
-    label: Partnerzy
+    label: Patroni i sponsorzy
     files:
-      - name: partnerzy
-        label: Organizatorzy, patroni i sponsorzy
-        file: partnerzy/partnerzy.yml
+      - name: patroni
+        label: Patronat honorowy
+        file: patroni/patroni.yml
         fields:
-          - name: organizatorzy
-            label: Organizatorzy
-            label_singular: Organizator
+          - name: patroni
+            label: Patroni
+            label_singular: Patron
             widget: list
+            summary: '{{nazwa}}'
             fields: &partner
               - { name: nazwa, label: Nazwa, widget: string }
-              - { name: rola, label: Rola, widget: string, required: false }
-              - { name: opis, label: Opis, widget: string, required: false }
+              - { name: nazwa_en, label: Nazwa (EN), widget: string, required: false }
               - { name: link, label: Strona (adres https://), widget: string, required: false }
-          - { name: patroni, label: Patroni, label_singular: Patron, widget: list, fields: *partner }
-          - { name: sponsorzy, label: Sponsorzy, label_singular: Sponsor, widget: list, fields: *partner }
-
-  - name: poprzednie-fora
-    label: Poprzednie Fora
-    files:
-      - name: fora
-        label: Poprzednie Fora
-        file: poprzednie-fora/fora.yml
+              - { name: logo, label: Logo, widget: image, required: false, hint: 'Bez logo strona pokaże miejsce z nazwą.' }
+      - name: sponsorzy
+        label: Sponsorzy
+        file: sponsorzy/sponsorzy.yml
         fields:
-          - name: fora
-            label: Fora
-            label_singular: Forum
+          - { name: sponsorzy, label: Sponsorzy, label_singular: Sponsor, widget: list, summary: '{{nazwa}}', fields: *partner }
+      - name: wspolorganizatorzy
+        label: Współorganizatorzy
+        file: wspolorganizatorzy/wspolorganizatorzy.yml
+        fields:
+          - { name: wspolorganizatorzy, label: Współorganizatorzy, label_singular: Współorganizator, widget: list, summary: '{{nazwa}}', fields: *partner }
+
+  - name: os-czasu
+    label: Oś czasu
+    files:
+      - name: os-czasu
+        label: Fora i zjazdy od 2006 roku
+        file: os-czasu/os-czasu.yml
+        fields:
+          - name: wydarzenia
+            label: Wydarzenia
+            label_singular: Wydarzenie
             widget: list
-            summary: '{{numer}}. Forum · {{miasto}}'
+            hint: 'Oś czasu na stronie O Forum. 11. Forum strona dopisuje sama z Ważnych dat (termin „forum”).'
+            summary: '{{data}} – {{krotka}}'
             fields:
-              - { name: numer, label: Numer, widget: number, value_type: int }
-              - { name: miasto, label: Miasto, widget: string, required: false }
-              - { name: daty, label: Daty, widget: string, required: false, hint: 'Np. 8–12 września 2025.' }
-              - { name: gospodarz, label: Gospodarz, widget: string, required: false, hint: 'Tylko potwierdzony.' }
-              - { name: link, label: Strona Forum (adres https://), widget: string, required: false }
+              - { name: data, label: Data, widget: datetime, type: date, format: YYYY-MM-DD, hint: 'Wystarczy przybliżona: wyznacza miejsce na osi i to, czy wydarzenie już było.' }
+              - name: typ
+                label: Rodzaj
+                widget: select
+                default: forum
+                options:
+                  - { label: Forum Matematyków Polskich (duża kulka), value: forum }
+                  - { label: Zjazd, value: zjazd }
+                  - { label: Kongres, value: kongres }
+                  - { label: Zjazd jubileuszowy, value: jubileusz }
+              - { name: nazwa, label: Nazwa, widget: string }
+              - { name: nazwa_en, label: Nazwa (EN), widget: string, required: false }
+              - { name: krotka, label: Krótka nazwa nad kulką, widget: string, hint: 'Np. 9. Forum, Zjazd Polsko-Włoski.' }
+              - { name: krotka_en, label: Krótka nazwa (EN), widget: string, required: false }
+              - { name: kiedy, label: Kiedy, widget: string, required: false, hint: 'Np. Wrzesień 2006. Puste – miesiąc i rok z daty.' }
+              - { name: kiedy_en, label: Kiedy (EN), widget: string, required: false }
+              - { name: miasto, label: Miasto, widget: string }
+              - { name: miasto_en, label: Miasto (EN), widget: string, required: false }
+              - { name: link, label: Strona wydarzenia, widget: string, required: false, hint: 'Adres http:// albo https://.' }
 
   - name: nagrody
     label: Nagrody
@@ -239,8 +425,11 @@ collections:
         options:
           - { label: Wykład plenarny, value: plenarny }
           - { label: Laureat nagrody, value: laureat }
+      - { name: prelegent_id, label: Identyfikator w programie, widget: string, hint: 'Np. p1 (wykład plenarny) albo l1 (wykład laureata) – ten sam co w danych programu. Strona połączy osobę z wykładem, terminem, salą i abstraktem.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - { name: nagroda, label: Nagroda, widget: string, required: false }
+      - { name: nagroda_en, label: Nagroda (EN), widget: string, required: false }
       - { name: nagrodaKrotka, label: Krótka nazwa nagrody (na kartach), widget: string, required: false, hint: 'Np. Nagroda im. Banacha. Puste – pełna nazwa.' }
+      - { name: nagrodaKrotka_en, label: Krótka nazwa nagrody (EN), widget: string, required: false }
       - name: grupaNagrody
         label: Grupa na stronie Nagrody
         widget: select
@@ -249,10 +438,85 @@ collections:
         options:
           - { label: Międzynarodowa Nagroda im. Stefana Banacha, value: banach }
           - { label: Nagrody PTM, value: ptm }
-      - { name: tytulWykladu, label: Tytuł wykładu, widget: string, required: false }
+      - { name: uzasadnienie, label: Uzasadnienie nagrody, widget: text, required: false }
+      - { name: uzasadnienie_en, label: Uzasadnienie nagrody (EN), widget: text, required: false }
       - { name: stronaDomowa, label: Strona domowa (adres https://), widget: string, required: false }
       - { name: zdjecie, label: Zdjęcie, widget: image, required: false }
       - { name: zdjecieAutor, label: Autor zdjęcia, widget: string, required: false, hint: 'Imię i nazwisko fotografa.' }
-      - { name: wystapienie, label: Identyfikator wystąpienia w programie, widget: string, required: false, hint: 'Np. p1 (wykład plenarny) albo l1 (wykład laureata). Strona połączy osobę z wykładem.', pattern: ['^[a-z0-9][a-z0-9-]*$', 'Małe litery, cyfry i myślniki'] }
       - { name: kolejnosc, label: Kolejność, widget: number, value_type: int, default: 0, required: false }
       - { name: body, label: Biogram, widget: markdown, required: false }
+      - { name: bio_en, label: Biogram (EN), widget: text, required: false, hint: 'Akapity rozdzielone pustą linią. Puste – wersja angielska pokaże biogram polski.' }
+
+  - name: noclegi
+    label: Noclegi
+    files:
+      - name: noclegi
+        label: Noclegi
+        file: noclegi/noclegi.yml
+        fields:
+          - name: propozycje
+            label: Propozycje
+            label_singular: Propozycja
+            widget: list
+            summary: '{{rodzaj}} – {{nazwa}}'
+            fields:
+              - { name: rodzaj, label: Rodzaj, widget: string, hint: 'Np. Hotel, Akademik, Hostel.' }
+              - { name: rodzaj_en, label: Rodzaj (EN), widget: string, required: false }
+              - { name: nazwa, label: Nazwa, widget: string }
+              - { name: nazwa_en, label: Nazwa (EN), widget: string, required: false }
+              - { name: gdzie, label: Gdzie, widget: string, required: false, hint: 'Adres albo dzielnica i odległość, np. ul. Testowa 2 · ok. 10 minut pieszo.' }
+              - { name: gdzie_en, label: Gdzie (EN), widget: string, required: false }
+              - { name: cena, label: Cena, widget: string, required: false, hint: 'Np. Od 300 zł za noc.' }
+              - { name: cena_en, label: Cena (EN), widget: string, required: false }
+              - { name: link, label: Strona obiektu (adres https://), widget: string, required: false }
+          - name: rezerwacja
+            label: Rezerwacja
+            widget: object
+            fields:
+              - { name: opis, label: Zdanie pod nagłówkiem, widget: text, required: false }
+              - { name: opis_en, label: Zdanie pod nagłówkiem (EN), widget: text, required: false }
+              - { name: haslo, label: Hasło, widget: string, required: false }
+              - { name: haslo_en, label: Hasło (EN), widget: string, required: false }
+              - { name: termin, label: Rezerwacja do, widget: string, required: false, hint: 'Data słownie, np. 15 lipca 2027.' }
+              - { name: termin_en, label: Rezerwacja do (EN), widget: string, required: false }
+
+  - name: o-gdansku
+    label: O Gdańsku
+    files:
+      - name: o-gdansku
+        label: O Gdańsku
+        file: o-gdansku/o-gdansku.yml
+        fields:
+          - name: zdjecia
+            label: Zdjęcia
+            label_singular: Zdjęcie
+            widget: list
+            summary: '{{nazwa}}'
+            fields:
+              - { name: nazwa, label: Nazwa miejsca, widget: string }
+              - { name: nazwa_en, label: Nazwa miejsca (EN), widget: string, required: false }
+              - { name: opis, label: Opis pod zdjęciem, widget: string, required: false }
+              - { name: opis_en, label: Opis pod zdjęciem (EN), widget: string, required: false }
+              - name: foto
+                label: Zdjęcie
+                widget: select
+                options:
+                  - { label: Fontanna Neptuna, value: neptun }
+                  - { label: Żuraw nocą, value: zuraw }
+                  - { label: Panorama Głównego Miasta, value: panorama }
+                  - { label: Dachy Starego Miasta, value: dachy }
+                  - { label: Nabrzeże nocą, value: panoramaNoca }
+                  - { label: Kamienice, value: kamienice }
+              - { name: kadr, label: Kadr, widget: string, required: false, hint: 'Które miejsce zdjęcia pokazać, np. center 40% albo 30% center. Puste – środek.' }
+          - name: dalej
+            label: Dalej od centrum
+            label_singular: Miejsce
+            widget: list
+            summary: '{{k}} – {{v}}'
+            fields:
+              - { name: k, label: Miejsce, widget: string }
+              - { name: k_en, label: Miejsce (EN), widget: string, required: false }
+              - { name: v, label: Co tam jest, widget: string }
+              - { name: v_en, label: Co tam jest (EN), widget: string, required: false }
+              - { name: d, label: Jak dojechać, widget: string, required: false }
+              - { name: d_en, label: Jak dojechać (EN), widget: string, required: false }

@@ -1,0 +1,34 @@
+% Szablon abstraktu – 11. Forum Matematyków Polskich (wersja testowa).
+% Abstrakt: jedna strona A4, plik PDF do 2 MB. Skompiluj (pdflatex) i wgraj PDF w panelu uczestnika.
+% Template for 11th Forum of Polish Mathematicians abstracts: one A4 page, PDF up to 2 MB.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish,english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Tytuł referatu testowego}\[8pt]
+  {\large Uczestnik testowy 1\textsuperscript{1}, Współautor testowy 2\textsuperscript{2}}\[4pt]
+  \textsuperscript{1}Uczelnia testowa 1, \textsuperscript{2}Uczelnia testowa 2\[4pt]
+  \small Sesja tematyczna: Sesja testowa 1 \quad MSC 2020: 35K57, 35B36
+\end{center}
+
+\bigskip
+
+Treść abstraktu, do jednej strony A4. Wzory jak zwykle w \LaTeX{}, np.
+\[
+  u_t = \Delta u + f(u), \qquad x \in \Omega \subset \mathbb{R}^n, \; t > 0.
+\]
+
+\medskip
+\noindent\textbf{Literatura}
+\begin{enumerate}\small
+  \item A. Autor testowy, \emph{Tytuł pracy testowej}, Czasopismo testowe 1 (2020), 1--10.
+\end{enumerate}
+
+\end{document}

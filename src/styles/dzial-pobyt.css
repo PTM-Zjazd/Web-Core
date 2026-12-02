@@ -1,0 +1,159 @@
+/*
+ * Dział Pobyt (makieta v4): galeria O Gdańsku i karta „Teraz” na stronie Na miejscu (w gradiencie
+ * kafelków działu).
+ */
+
+/* ------------------------------------------------------------------ O Gdańsku */
+.gd-siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 28px 20px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd {
+  margin: 0;
+}
+
+.gd-f {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--promien);
+  background-color: var(--dz-jasny);
+}
+
+.gd figcaption {
+  margin-top: 10px;
+}
+
+.gd figcaption b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tekst-mocny);
+}
+
+.gd figcaption span {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--pomocniczy);
+}
+
+/* ------------------------------------------------------------------ Na miejscu: karta „Teraz” */
+[data-dzial='pobyt'] {
+  --nm-tekst-2: #4a4063;
+  --nm-teraz: #b3261e;
+  --nm-tor: rgb(95 78 141 / 0.18);
+  --nm-pasek: var(--dz-akcent);
+  --nm-linia: rgb(95 78 141 / 0.25);
+}
+
+:root[data-motyw='ciemny'] [data-dzial='pobyt'] {
+  --nm-tekst-2: var(--pole-opis);
+  --nm-teraz: #ff9a8f;
+  --nm-tor: rgb(211 202 245 / 0.2);
+  --nm-pasek: var(--dz-jasny);
+  --nm-linia: rgb(211 202 245 / 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) [data-dzial='pobyt'] {
+    --nm-tekst-2: var(--pole-opis);
+    --nm-teraz: #ff9a8f;
+    --nm-tor: rgb(211 202 245 / 0.2);
+    --nm-pasek: var(--dz-jasny);
+    --nm-linia: rgb(211 202 245 / 0.3);
+  }
+}
+
+.nm {
+  margin-top: 32px;
+  max-width: 920px;
+  padding: 24px 28px 22px;
+  background: linear-gradient(180deg, var(--pole-1) 0%, var(--pole-2) 55%, var(--pole-3) 100%);
+  border: 1px solid var(--pole-ramka);
+  border-radius: var(--promien);
+  color: var(--pole-tekst);
+}
+
+.nm-kiedy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nm-teraz);
+}
+
+.nm-kropka {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.nm-t {
+  margin: 10px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--pole-tekst);
+}
+
+.nm-g {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: var(--nm-tekst-2);
+}
+
+.nm-pasek {
+  margin-top: 18px;
+  height: 6px;
+  background: var(--nm-tor);
+  border-radius: var(--promien);
+  overflow: hidden;
+}
+
+.nm-pasek div {
+  height: 100%;
+  background: var(--nm-pasek);
+}
+
+.nm-z {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--nm-tekst-2);
+}
+
+.nm-n {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--nm-linia);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.nm [hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .nm {
+    padding: 20px;
+  }
+
+  .nm-t {
+    font-size: 25px;
+  }
+}

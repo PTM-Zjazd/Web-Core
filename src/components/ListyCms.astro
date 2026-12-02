@@ -1,0 +1,92 @@
+---
+/**
+ * Listy z CMS (pole `listy` stron w Web-Tresci/strony, także Noclegi i O Gdańsku): nagłówek, zdanie
+ * pod nim i wiersze „etykieta – wartość – dopisek” w układzie podstron v4, z linkiem z prawej
+ * (np. „Otwórz w mapach”); adres e-mail w wartości – link mailto. Pola *_en – po angielsku.
+ * Kotwice: lista i wiersz (np. #sale, #wi-fi).
+ */
+import { jezykStrony, przeklad } from '../i18n';
+import { linkCms } from '../lib/tresci';
+
+export type WierszListy = {
+  k?: string;
+  k_en?: string;
+  v: string;
+  v_en?: string;
+  d?: string;
+  d_en?: string;
+  /** Drugi dopisek (np. cena noclegu). */
+  d2?: string;
+  d2_en?: string;
+  link?: string;
+  linkTekst?: string;
+  linkTekst_en?: string;
+  kotwica?: string;
+};
+
+export type ListaCms = {
+  tytul: string;
+  tytul_en?: string;
+  opis?: string;
+  opis_en?: string;
+  kotwica?: string;
+  wiersze: WierszListy[];
+};
+
+interface Props {
+  listy: ListaCms[];
+  /** Przedrostek kotwic nagłówków bez własnej kotwicy (gdy na stronie są dwa zestawy list). */
+  przedrostek?: string;
+}
+
+const jezyk = jezykStrony(Astro);
+const { listy, przedrostek = 'lista' } = Astro.props;
+/** Wartość będąca adresem e-mail staje się linkiem mailto (np. Kontakt). */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+---
+
+{
+  listy.map((l, i) => {
+    const id = l.kotwica ?? `${przedrostek}-${i + 1}`;
+    const opis = przeklad(l, 'opis', jezyk);
+    return (
+      <section class="pd-sek" aria-labelledby={id}>
+        <h2 id={id}>{przeklad(l, 'tytul', jezyk)}</h2>
+        {opis && <p class="pd-opis">{opis}</p>}
+        <ul class="pd-lista">
+          {l.wiersze.map((w) => {
+            const k = przeklad(w, 'k', jezyk);
+            const v = przeklad(w, 'v', jezyk);
+            const d = przeklad(w, 'd', jezyk);
+            const d2 = przeklad(w, 'd2', jezyk);
+            const href = linkCms(w.link, jezyk);
+            const linkTekst = przeklad(w, 'linkTekst', jezyk);
+            return (
+              <li class="pd-w" id={w.kotwica}>
+                {k && <span class="pd-k">{k}</span>}
+                <span class:list={[{ 'pd-bez-k': !k }]}>
+                  {EMAIL.test(v) ? (
+                    <a class="pd-v" href={`mailto:${v}`}>
+                      {v}
+                    </a>
+                  ) : (
+                    <span class="pd-v">{v}</span>
+                  )}
+                  {d && <span class="pd-d">{d}</span>}
+                  {d2 && <span class="pd-d">{d2}</span>}
+                </span>
+                {href && linkTekst && (
+                  <span class="pd-akcje">
+                    <a class="pd-a" href={href}>
+                      {linkTekst}
+                    </a>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  })
+}

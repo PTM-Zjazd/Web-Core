@@ -1,0 +1,154 @@
+---
+/**
+ * „Mój panel” (makieta v4): komunikat po rejestracji, stan zgłoszenia (udział, opłata, referat),
+ * „Teraz:”, lista „W panelu” i karta „Opłata” z „Kopiuj”. Podgląd na uczestniku testowym
+ * (src/lib/podglad.ts); skrypt (src/scripts/rejestracja/panel.ts) pokazuje komunikat po rejestracji,
+ * stan referatu zapisanego w „Mój referat” i komunikat „podgląd” przy pozycjach bez strony.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Znak from '../../components/program/Znak.astro';
+import '../../styles/dzial-rejestracja.css';
+import { jezykStrony, sciezka, t } from '../../i18n';
+import { UCZESTNIK_PODGLADU as U } from '../../lib/podglad';
+import { oplaty, terminWg, wazneDaty } from '../../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const r = napisy.dzialRejestracja;
+const kalendarz = await wazneDaty(jezyk);
+const o = await oplaty(jezyk);
+const doOplaty = terminWg(kalendarz, o.nizszaDo).etykieta;
+const doAbstraktow = terminWg(kalendarz, 'abstrakty').etykieta;
+const doSesji = terminWg(kalendarz, 'sesje').etykieta;
+const prefiks = o.przelew.tytul.split(' · ')[0] ?? 'FMP2027';
+const tytulPrzelewu = `${prefiks} · ${U.nazwa} · ${U.numer}`;
+const m = r.menu;
+const pozycje: { n: string; o: string; href?: string; referat?: boolean }[] = [
+  { n: m.zgloszenie.n, o: m.zgloszenie.o },
+  { n: m.referat.n, o: m.referat.o, href: sciezka('panel/referat', jezyk), referat: true },
+  { n: m.sesja.n, o: m.sesja.o.replace('{data}', doSesji) },
+  { n: m.zgody.n, o: m.zgody.o },
+  { n: m.komunikaty.n, o: m.komunikaty.o },
+  { n: m.plan.n, o: m.plan.o, href: sciezka('program/moj-plan', jezyk) },
+];
+const strona = 'panel';
+---
+
+<Baza tytul={napisy.strony[strona]} strona={strona}>
+  <NaglowekStrony strona={strona} podtytul={U.email} />
+  <div class="kontener pd rf" data-panel data-logowanie={sciezka('panel/logowanie', jezyk)}>
+    <div>
+      <div class="rf-sukces" role="status" data-sukces hidden>
+        <Znak ikona="ok" rozmiar={22} grubosc={2} />
+        <p><b>{r.sukces}</b> {r.sukcesTresc}</p>
+      </div>
+
+      <section class="rf-sek rf-sek--0" aria-labelledby="rf-stan-h">
+        <div class="rf-sek-h">
+          <h2 id="rf-stan-h">{r.stanZgloszenia}</h2>
+          <a class="rf-lnk" href={sciezka('panel/logowanie', jezyk)} data-wyloguj>{r.wyloguj}</a>
+        </div>
+        <dl class="rf-linia rf-linia--0">
+          <div class="rf-stan rf-stan--ok">
+            <dt><Znak ikona="gotowe" rozmiar={22} />{r.stan.udzial}</dt>
+            <dd>{r.stan.gotowe}</dd>
+          </div>
+          <div class="rf-stan rf-stan--czeka">
+            <dt><Znak ikona="clock" rozmiar={22} />{r.stan.oplata}</dt>
+            <dd>{r.stan.czeka.replace('{data}', doOplaty)}</dd>
+          </div>
+          <div
+            class="rf-stan rf-stan--brak"
+            data-stan-referatu
+            data-zgloszony={r.stan.referatTak}
+            data-szkic={r.stan.referatSzkic}
+          >
+            <dt><Znak ikona="kolko" rozmiar={22} />{r.stan.referat}</dt>
+            <dd>{r.stan.referatNie.replace('{data}', doAbstraktow)}</dd>
+          </div>
+        </dl>
+      </section>
+      <p class="rf-teraz"><b>{r.terazEtykieta}</b> <span>{r.terazOplata}</span></p>
+
+      <section class="rf-sek" aria-labelledby="rf-wp-h">
+        <h2 id="rf-wp-h">{r.wPanelu}</h2>
+        <ul class="rf-linia rf-linia--0 rf-menu">
+          {
+            pozycje.map((p) => (
+              <li>
+                {p.href ? (
+                  <a
+                    class="rf-m"
+                    href={p.href}
+                    data-menu-referat={p.referat ? '' : undefined}
+                    data-n-jest={p.referat ? m.referatJest.n : undefined}
+                    data-o-jest={p.referat ? m.referatJest.o : undefined}
+                    data-o-bez-pdf={p.referat ? m.referatJest.oBezPdf : undefined}
+                  >
+                    <span>
+                      <span class="rf-m-n">{p.n}</span>
+                      <span class="rf-m-o">{p.o}</span>
+                    </span>
+                    <Znak ikona="dalej" rozmiar={18} />
+                  </a>
+                ) : (
+                  <button type="button" class="rf-m" data-podglad={r.podglad.replace('{n}', p.n)}>
+                    <span>
+                      <span class="rf-m-n">{p.n}</span>
+                      <span class="rf-m-o">{p.o}</span>
+                    </span>
+                    <Znak ikona="dalej" rozmiar={18} />
+                  </button>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="rf-pom" role="status" data-podglad-status></p>
+      </section>
+      <p class="rf-pom rf-pom--odstep">{r.wylogujWszedzie}</p>
+    </div>
+
+    <aside class="rf-bok rf-przelew" aria-labelledby="rf-op-h">
+      <h2 id="rf-op-h">{r.oplataKarta}</h2>
+      <dl>
+        <div>
+          <dt>{r.odbiorca}</dt>
+          <dd>
+            {o.przelew.odbiorca}
+            {o.przelew.odbiorca_adres && <span>{o.przelew.odbiorca_adres}</span>}
+          </dd>
+        </div>
+        <div>
+          <dt>{r.numerRachunkuKrotko}</dt>
+          <dd class="rf-mono-w">
+            <span class="rf-mono" id="rf-rachunek">{o.przelew.rachunek}</span>
+            <button type="button" class="rf-kop" data-kopiuj="rf-rachunek" aria-label={r.kopiujRachunek}>{r.kopiuj}</button>
+          </dd>
+        </div>
+        <div>
+          <dt>{r.tytulPrzelewuKrotko}</dt>
+          <dd class="rf-mono-w">
+            <span class="rf-mono" id="rf-tytul">{tytulPrzelewu}</span>
+            <button type="button" class="rf-kop" data-kopiuj="rf-tytul" aria-label={r.kopiujTytul}>{r.kopiuj}</button>
+          </dd>
+        </div>
+        <div class="rf-pol">
+          <dt>{r.kwota}</dt>
+          <dd class="rf-mono">{r.kwotaPanel}</dd>
+        </div>
+        <div class="rf-pol">
+          <dt>{r.termin}</dt>
+          <dd>{doOplaty}</dd>
+        </div>
+      </dl>
+      <p class="rf-bok-p">{r.fakturaPanel}</p>
+      <p class="sr-only" role="status" data-kopiuj-status data-skopiowano={r.skopiowano} data-blad={r.nieSkopiowano}></p>
+    </aside>
+  </div>
+</Baza>
+
+<script>
+  import '../../scripts/rejestracja/panel';
+</script>

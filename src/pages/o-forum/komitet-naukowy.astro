@@ -1,13 +1,5 @@
 ---
-/** Komitet naukowy: siatka zdjęć, alfabetycznie (src/components/Komitet.astro). */
-import Baza from '../../layouts/Baza.astro';
-import Komitet from '../../components/Komitet.astro';
-import '../../styles/o-forum.css';
-import { t } from '../../i18n';
-
-const napisy = t();
+import Komitet from '../../widoki/oforum/Komitet.astro';
 ---
 
-<Baza tytul={napisy.strony['o-forum/komitet-naukowy']} strona="o-forum/komitet-naukowy">
-  <Komitet nazwa="naukowy" strona="o-forum/komitet-naukowy" />
-</Baza>
+<Komitet nazwa="naukowy" />

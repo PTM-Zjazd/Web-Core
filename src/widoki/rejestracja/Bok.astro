@@ -1,0 +1,43 @@
+---
+/**
+ * Jasna karta z boku podstron Rejestracji (makieta v4: „Jak to działa”, „W panelu uczestnika”,
+ * „Co dalej z referatem”) z adresem do pytań. Kroki rejestracji – lista numerowana z wyróżnionym
+ * bieżącym krokiem (dla czytników dopisek „bieżący krok”).
+ */
+import { EMAIL_KONTAKTOWY } from '../../config';
+import { t, type Jezyk } from '../../i18n';
+
+interface Props {
+  jezyk: Jezyk;
+  tytul: string;
+  pozycje: readonly { b: string; s: string }[];
+  /** Indeks bieżącego kroku; podany = lista kroków (ol). */
+  biezacy?: number;
+}
+
+const { jezyk, tytul, pozycje, biezacy } = Astro.props;
+const napisy = t(jezyk);
+const r = napisy.dzialRejestracja;
+const Lista = biezacy === undefined ? 'ul' : 'ol';
+---
+
+<aside class="rf-bok" aria-labelledby="rf-bok-h">
+  <h2 id="rf-bok-h">{tytul}</h2>
+  <Lista class="rf-bok-l">
+    {
+      pozycje.map((p, i) => (
+        <li class:list={{ 'rf-bok-biezacy': i === biezacy }} aria-current={i === biezacy ? 'step' : undefined}>
+          <b>
+            {p.b}
+            {i === biezacy && <span class="sr-only"> ({r.biezacyKrok})</span>}
+          </b>
+          <span>{p.s}</span>
+        </li>
+      ))
+    }
+  </Lista>
+  <p class="rf-bok-p">
+    {r.pytania}{' '}
+    {EMAIL_KONTAKTOWY ? <a href={`mailto:${EMAIL_KONTAKTOWY}`}>{EMAIL_KONTAKTOWY}</a> : napisy.stopka.emailZastepczy}
+  </p>
+</aside>

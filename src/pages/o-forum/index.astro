@@ -1,37 +1,5 @@
 ---
-/** O Forum: wstęp i cztery kafelki – różne kadry jednego zdjęcia (Dwór Artusa). */
-import Baza from '../../layouts/Baza.astro';
-import NaglowekStrony from '../../components/NaglowekStrony.astro';
-import Zdjecie from '../../components/Zdjecie.astro';
-import '../../styles/o-forum.css';
-import { sciezka, t } from '../../i18n';
-import { kafelkiOForum } from '../../zdjecia';
-
-const napisy = t();
-const kafelki = (['komitet-naukowy', 'komitet-organizacyjny', 'organizatorzy', 'historia'] as const).map((k) => ({
-  href: sciezka(`o-forum/${k}`),
-  tytul: napisy.strony[`o-forum/${k}`],
-  opis: napisy.oForum.kafelki[k],
-  kadr: kafelkiOForum[k],
-}));
+import OForum from '../../widoki/OForum.astro';
 ---
 
-<Baza tytul={napisy.strony['o-forum']} strona="o-forum">
-  <NaglowekStrony strona="o-forum" wstep={napisy.oForum.wstep} />
-  <div class="kontener strona">
-    <ul class="kafelki szeroko">
-      {
-        kafelki.map((k) => (
-          <li>
-            <a href={k.href}>
-              <Zdjecie plik={k.kadr.plik} x={k.kadr.x} y={k.kadr.y} />
-              <strong>{k.tytul}</strong>
-              <small>{k.opis}</small>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="probne">{napisy.oForum.probne}</p>
-  </div>
-</Baza>
+<OForum />

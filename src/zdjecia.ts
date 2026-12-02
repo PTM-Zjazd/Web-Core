@@ -50,8 +50,6 @@ export const paski: Partial<Record<KluczStrony, Kadr>> = {
   'program/wystapienia': { plik: 'niebo', pozycja: 'center 60%' },
   rejestracja: { plik: 'brama', pozycja: 'center 40%' },
   uczestnicy: { plik: 'neptun', pozycja: 'center 72%' },
-  'uczestnicy/lista': { plik: 'neptun', pozycja: '20% 85%' },
-  'uczestnicy/prelegenci': { plik: 'neptun', pozycja: 'center 12%' },
   pobyt: { plik: 'panorama', pozycja: 'center 62%' },
   'pobyt/miejsce': { plik: 'artus', pozycja: 'center 28%' },
   'pobyt/dojazd': { plik: 'panorama', pozycja: 'center 25%' },
@@ -62,7 +60,6 @@ export const paski: Partial<Record<KluczStrony, Kadr>> = {
   'o-forum/komitet-naukowy': { plik: 'artus', pozycja: '10% 35%' },
   'o-forum/komitet-organizacyjny': { plik: 'artus', pozycja: '70% 30%' },
   'o-forum/organizatorzy': { plik: 'artus', pozycja: '45% 85%' },
-  'o-forum/historia': { plik: 'artus', pozycja: '100% 60%' },
 };
 
 /** Kafelki „Więcej w programie” i podstrony Pobytu. */
@@ -74,31 +71,6 @@ export const kafelkiProgramu = {
   ksiega: { plik: 'kasjopeja' },
   wydarzenia: { plik: 'gradowa' },
 } satisfies Record<string, Kadr>;
-
-export const kafelkiPobytu = {
-  miejsce: { plik: 'artus', pozycja: 'center 30%' },
-  dojazd: { plik: 'panorama', pozycja: 'center 60%' },
-  noclegi: { plik: 'hero' },
-  gdansk: { plik: 'dluga', pozycja: 'center 35%' },
-  'na-miejscu': { plik: 'neptun', pozycja: 'center 35%' },
-} satisfies Record<string, Kadr>;
-
-/** Kafelki Uczestników: dwa kadry jednego zdjęcia (jak kafelki O Forum). */
-export const kafelkiUczestnikow = {
-  lista: { plik: 'neptun', x: '-2%', y: '-104%' },
-  prelegenci: { plik: 'neptun', x: '-56%', y: '-4%' },
-} satisfies Record<string, { plik: Plik; x: string; y: string }>;
-
-/**
- * Kafelki O Forum: cztery kadry jednego zdjęcia. Zdjęcie ma 220% szerokości i wysokości kafelka,
- * a `x`, `y` przesuwają je (wartości CSS left/top).
- */
-export const kafelkiOForum = {
-  'komitet-naukowy': { plik: 'artus', x: '-8%', y: '-28%' },
-  'komitet-organizacyjny': { plik: 'artus', x: '-112%', y: '-40%' },
-  organizatorzy: { plik: 'artus', x: '-58%', y: '-112%' },
-  historia: { plik: 'artus', x: '-40%', y: '-2%' },
-} satisfies Record<string, { plik: Plik; x: string; y: string }>;
 
 /** Zdjęcia wydarzeń towarzyszących w kolejności programu. */
 export const zdjeciaWydarzen: Plik[] = ['neptun', 'brama', 'gradowa', 'artus'];

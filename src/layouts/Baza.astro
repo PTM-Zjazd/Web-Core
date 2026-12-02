@@ -1,6 +1,6 @@
 ---
 /**
- * Układ każdej strony: baner danych testowych, pasek z menu, treść, stopka.
+ * Układ każdej strony: pasek z menu, treść (zwykle od banera działu), stopka.
  * <body data-dzial> niesie kolor działu (src/styles/tokens.css): linki, grube linie, przyciski
  * i nagłówek podstrony (NaglowekStrony – strony wstawiają go same, przed kontenerem treści).
  * Skrypty tylko z plików (pod CSP script-src 'self'): public/tryb.js w <head> i moduły Astro.
@@ -9,6 +9,7 @@
  */
 import '../styles/fonty.css';
 import '../styles/tokens.css';
+import '../styles/stare.css';
 import '../styles/baza.css';
 import Baner from '../components/Baner.astro';
 import Naglowek from '../components/Naglowek.astro';
@@ -16,7 +17,7 @@ import Stopka from '../components/Stopka.astro';
 import { API_TRYB, BASE, INDEKSOWANIE } from '../config';
 import { terminyDlaApi } from '../data/dane-builda';
 import { terminy as wazneDaty } from '../data/tresci';
-import { t } from '../i18n';
+import { jezykStrony, stronaWJezyku, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
 import { kolorDzialu } from '../nawigacja';
 
@@ -37,7 +38,8 @@ interface Props {
 
 const { tytul, strona, opis, pierwszyEkran = false, prywatna = false, przekierowanie } = Astro.props;
 const naglowekDzialu = Astro.props.naglowekDzialu ?? (strona !== null && strona !== '');
-const napisy = t();
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
 const pelnyTytul = strona === '' ? napisy.meta.nazwaForum : `${tytul} · ${napisy.meta.nazwaKrotka}`;
 // Strona spoza menu (np. 404) nie ma adresu kanonicznego.
 const kanoniczny = przekierowanie
@@ -46,6 +48,10 @@ const kanoniczny = przekierowanie
     ? null
     : new URL(Astro.url.pathname, Astro.site);
 const bezIndeksu = !INDEKSOWANIE || prywatna || Boolean(przekierowanie);
+// Wersje językowe tej samej strony (hreflang): każda strona z menu ma lustro pod /en/.
+const wersje = strona === null || prywatna || przekierowanie
+  ? []
+  : (['pl', 'en'] as const).map((j) => ({ j, href: new URL(stronaWJezyku(Astro.url.pathname, j), Astro.site).href }));
 const baza = BASE.endsWith('/') ? BASE : `${BASE}/`;
 
 const CSP = [
@@ -63,26 +69,28 @@ const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await w
 ---
 
 <!doctype html>
-<html lang="pl" data-atrapa-terminy={terminyAtrapy}>
+<html lang={jezyk} data-atrapa-terminy={terminyAtrapy}>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content={CSP} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pelnyTytul}</title>
     <meta name="description" content={opis ?? napisy.meta.opisDomyslny} />
-    <meta name="theme-color" content="#0e1d36" />
+    <meta name="theme-color" content="#0b1628" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href={`${baza}favicon.svg`} type="image/svg+xml" />
     {przekierowanie && <meta http-equiv="refresh" content={`0; url=${przekierowanie}`} />}
     {bezIndeksu && <meta name="robots" content="noindex, nofollow" />}
     {kanoniczny && <link rel="canonical" href={kanoniczny} />}
+    {wersje.map((w) => <link rel="alternate" hreflang={w.j} href={w.href} />)}
+    {wersje[0] && <link rel="alternate" hreflang="x-default" href={wersje[0].href} />}
     <script is:inline src={`${baza}tryb.js`}></script>
   </head>
   <body data-dzial={kolorDzialu(strona)}>
     <a class="pomin" href="#tresc">{napisy.ogolne.przejdzDoTresci}</a>
     <Baner />
-    <Naglowek strona={strona} nadZdjeciem={pierwszyEkran || naglowekDzialu} />
-    <main id="tresc" tabindex="-1" class:list={{ 'bez-paska': !pierwszyEkran && !naglowekDzialu }}>
+    <Naglowek strona={strona} />
+    <main id="tresc" tabindex="-1" class:list={{ 'bez-banera': !pierwszyEkran && !naglowekDzialu }}>
       <slot />
     </main>
     <Stopka />

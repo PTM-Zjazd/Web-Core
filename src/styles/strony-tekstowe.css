@@ -1,0 +1,176 @@
+/*
+ * Strony tekstowe ze stopki (makieta v4, klasy .tx-*): spis treści z lewej, przyklejony przy
+ * przewijaniu; na wąskim ekranie nad treścią. Sekcje z akapitami, listami (kreska w akcencie)
+ * i tabelką klucz–wartość. Kolory z tokenów – tryb ciemny przez te same zmienne.
+ */
+.tx {
+  --tx-akcent: var(--dz-akcent);
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  max-width: 1040px;
+}
+
+.tx-spis {
+  position: sticky;
+  top: calc(var(--wysokosc-paska) + 26px);
+  padding-left: 14px;
+  border-left: 2px solid var(--linia-mocna);
+}
+
+.tx-spis-h {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tekst-mocny);
+}
+
+.tx-spis ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-spis li {
+  margin: 0;
+}
+
+.tx-spis a {
+  display: block;
+  padding: 5px 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--tekst-2);
+  text-decoration-color: var(--linia-2);
+}
+
+.tx-spis a:hover {
+  color: var(--tekst-mocny);
+  text-decoration-color: currentColor;
+}
+
+.tx-akt {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--pomocniczy);
+}
+
+.tx-tresc {
+  max-width: 70ch;
+}
+
+.tx-sek {
+  padding: 28px 0 4px;
+  border-top: 1px solid var(--linia);
+}
+
+.tx-sek:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.tx-sek h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tekst-mocny);
+}
+
+.tx-sek p {
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--tekst);
+  text-wrap: pretty;
+}
+
+.tx-sek ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-sek li {
+  position: relative;
+  margin: 0 0 8px;
+  padding-left: 22px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--tekst);
+}
+
+.tx-sek li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.8em;
+  width: 10px;
+  height: 2px;
+  background: var(--tx-akcent);
+}
+
+.tx-sek a {
+  color: var(--tekst-mocny);
+}
+
+.tx-kv {
+  margin: 0 0 18px;
+  border-top: 2px solid var(--linia-mocna);
+}
+
+.tx-kv div {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linia);
+}
+
+.tx-kv dt {
+  font-size: 15px;
+  color: var(--etykieta);
+}
+
+.tx-kv dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tekst-mocny);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 820px) {
+  .tx {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .tx-spis {
+    position: static;
+  }
+
+  /* Na telefonie pozycje spisu to cele dotyku ≥ 44 px. */
+  .tx-spis a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 0;
+  }
+
+  .tx-kv div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ tryb ciemny („Granat nocny”) */
+:root[data-motyw='ciemny'] .tx {
+  --tx-akcent: var(--dz-akcent-c);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) .tx {
+    --tx-akcent: var(--dz-akcent-c);
+  }
+}

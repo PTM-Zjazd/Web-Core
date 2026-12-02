@@ -1,0 +1,94 @@
+---
+/**
+ * Sylwetka prelegenta albo laureata (makieta v4: p.sylwetka): duży portret, uczelnia, nagroda,
+ * „Strona domowa”; sekcje Sylwetka (biogram z CMS), Nagroda (uzasadnienie), Wykład (tytuł, termin,
+ * sala, MSC, „Abstrakt (PDF)” – z danych programu). Ścieżka przez Wykłady plenarne albo Nagrody.
+ */
+import { render } from 'astro:content';
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Portret from '../components/Portret.astro';
+import '../styles/dzial-program.css';
+import { jezykStrony, sciezka, t } from '../i18n';
+import { adresAbstraktu } from '../lib/dane';
+import { akapity, etykietaDnia, godziny, osoby, wazneDaty } from '../lib/tresci';
+
+interface Props {
+  slug: string;
+}
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const s = napisy.sylwetka;
+const osoba = (await osoby(jezyk)).find((o) => o.slug === Astro.props.slug);
+if (!osoba) throw new Error(`Brak prelegenta ${Astro.props.slug}`);
+const kal = await wazneDaty(jezyk);
+const laureat = osoba.rodzaj === 'laureat';
+const rodzic = laureat ? 'program/nagrody' : 'program/plenarne';
+const { Content: Bio } = await render(osoba.wpis);
+const bioEn = jezyk === 'en' ? akapity(osoba.wpis.data.bio_en) : [];
+const w = osoba.wyklad;
+const pdf = w ? adresAbstraktu(w.pdf) : null;
+const podtytul = `${osoba.afiliacja} · ${laureat ? (osoba.nagroda ?? '') : s.podtytulPlenarny}`;
+---
+
+<Baza tytul={osoba.nazwa} strona={rodzic}>
+  <NaglowekStrony strona={rodzic} tytul={osoba.nazwa} podtytul={podtytul} sciezka={[{ nazwa: napisy.strony[rodzic], href: sciezka(rodzic, jezyk) }]} />
+  <div class="kontener pd">
+    <div class="syl">
+      <aside class="syl-bok">
+        <Portret nazwa={osoba.nazwa} zdjecie={osoba.zdjecie} class="syl-portret" szerokosc={400} />
+        <div>
+          <p class="syl-afil">{osoba.afiliacja}</p>
+          {laureat && osoba.nagroda && <p class="syl-nag">{osoba.nagroda}</p>}
+          {osoba.stronaDomowa && <a class="syl-link" href={osoba.stronaDomowa}>{s.stronaDomowa}</a>}
+        </div>
+      </aside>
+      <div>
+        <section class="pd-sek" aria-labelledby="syl-bio">
+          <h2 id="syl-bio">{s.sylwetka}</h2>
+          <div class="pd-lista syl-in syl-bio">
+            {bioEn.length > 0 ? bioEn.map((a) => <p>{a}</p>) : <Bio />}
+          </div>
+        </section>
+        {
+          laureat && osoba.nagroda && (
+            <section class="pd-sek" aria-labelledby="syl-nagroda">
+              <h2 id="syl-nagroda">{s.nagroda}</h2>
+              <div class="pd-lista syl-in">
+                <p class="syl-t">{osoba.nagroda}</p>
+                {osoba.uzasadnienie && <p class="syl-p syl-uzas">{osoba.uzasadnienie}</p>}
+              </div>
+            </section>
+          )
+        }
+        {
+          w && (
+            <section class="pd-sek" aria-labelledby="syl-wyklad">
+              <h2 id="syl-wyklad">{laureat ? s.wykladLaureata : s.wykladPlenarny}</h2>
+              <div class="pd-lista syl-in">
+                <p class="syl-t">{w.tytul}</p>
+                <p class="pd-d syl-d">{`${etykietaDnia(kal, w.dzien, jezyk, napisy.dni.nazwy)}, ${godziny(w.od, w.do)} · ${w.sala}`}</p>
+                {w.msc && <p class="pd-d syl-d">{`${s.msc} ${w.msc}`}</p>}
+                {
+                  pdf && (
+                    <p class="syl-pdf">
+                      <a class="pdf-link" href={pdf} target="_blank" rel="noopener">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4" />
+                        </svg>
+                        {s.abstraktPdf}
+                        <span class="sr-only">{napisy.ogolne.nowaKarta}</span>
+                      </a>
+                    </p>
+                  )
+                }
+              </div>
+            </section>
+          )
+        }
+        <p class="pd-cta"><a class="pd-l" href={sciezka(rodzic, jezyk)}>{laureat ? s.wszyscyLaureaci : s.wszystkiePlenarne}</a></p>
+      </div>
+    </div>
+  </div>
+</Baza>

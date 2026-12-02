@@ -94,11 +94,6 @@ export function zDatami(tekst: string, lista: Termin[]): string {
   return tekst.replace(/\{([a-z0-9-]+)\}/g, (calosc, id: string) => lista.find((t) => t.id === id)?.etykieta ?? calosc);
 }
 
-export async function oplaty() {
-  const [plik] = await getCollection('oplaty');
-  return plik?.data ?? null;
-}
-
 const porownajOsoby = (a: { imie: string; nazwisko: string }, b: { imie: string; nazwisko: string }) =>
   a.nazwisko.localeCompare(b.nazwisko, 'pl', { numeric: true }) || a.imie.localeCompare(b.imie, 'pl');
 
@@ -108,14 +103,12 @@ export async function komitet(nazwa: 'naukowy' | 'organizacyjny') {
   return [...(wpis?.data.osoby ?? [])].sort(porownajOsoby);
 }
 
+/** Patroni, sponsorzy i współorganizatorzy (CMS). Organizatorzy UG i PTM są stali. */
 export async function partnerzy() {
-  const [plik] = await getCollection('partnerzy');
-  return plik?.data ?? { organizatorzy: [], patroni: [], sponsorzy: [] };
-}
-
-export async function poprzednieFora() {
-  const [plik] = await getCollection('poprzednie-fora');
-  return [...(plik?.data.fora ?? [])].sort((a, b) => b.numer - a.numer);
+  const [p] = await getCollection('patroni');
+  const [s] = await getCollection('sponsorzy');
+  const [w] = await getCollection('wspolorganizatorzy');
+  return { patroni: p?.data.patroni ?? [], sponsorzy: s?.data.sponsorzy ?? [], wspolorganizatorzy: w?.data.wspolorganizatorzy ?? [] };
 }
 
 /** Zaproszeni prelegenci (plenarny) albo laureaci nagród, w kolejności z CMS. */

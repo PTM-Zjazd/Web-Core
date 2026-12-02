@@ -1,0 +1,13 @@
+---
+/** /en/ – lustro src/pages/program/nagrody/[osoba].astro (ten sam widok, język z adresu). */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import Sylwetka from '../../../../widoki/Sylwetka.astro';
+
+export const getStaticPaths = (async () => {
+  const wpisy = await getCollection('prelegenci', (p) => p.data.rodzaj === 'laureat');
+  return wpisy.map((w) => ({ params: { osoba: w.id } }));
+}) satisfies GetStaticPaths;
+---
+
+<Sylwetka slug={Astro.params.osoba} />

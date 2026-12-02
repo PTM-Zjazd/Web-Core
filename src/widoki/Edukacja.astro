@@ -1,0 +1,82 @@
+---
+/**
+ * Edukacja matematyczna (makieta v4): wstęp i „Najważniejsze” z CMS (Web-Tresci/strony/edukacja.md,
+ * listy), „W programie” – sesje edukacyjne i panele/warsztaty z kalendarza, link do Rejestracji.
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import ListyCms from '../components/ListyCms.astro';
+import '../styles/dzial-program.css';
+import { jezykStrony, przeklad, sciezka, t } from '../i18n';
+import { krotko, sesjeProgramu, wstaw, wydarzenia } from '../lib/program';
+import { linkCms, strona } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialProgram;
+const wpis = await strona('edukacja');
+const wstep = przeklad(wpis.data, 'wstep', jezyk);
+const link = linkCms(wpis.data.link, jezyk);
+const linkTekst = przeklad(wpis.data, 'linkTekst', jezyk);
+const sesje = (await sesjeProgramu(jezyk)).filter((s) => s.sesja.edukacyjna);
+const edu = (await wydarzenia(jezyk)).filter((e) => e.typ === 'edu');
+
+const wProgramie = [
+  ...sesje.flatMap(({ sesja, bloki }) =>
+    bloki.map((b) => ({
+      czas: b.blok.dzien * 1440 + b.odMin,
+      k: krotko(b.blok.dzien, b.blok.od, jezyk),
+      v: sesja.nazwa,
+      href: `${sciezka(`program/sesje/${sesja.id}`, jezyk)}?blok=${b.klucz}`,
+      d: `${p.sesjaEdukacyjnaDuze} · ${sesja.sala} · ${sesja.organizator}`,
+      d2: null as string | null,
+    })),
+  ),
+  ...edu.map((e) => ({
+    czas: e.dzien * 1440 + e.odMin,
+    k: krotko(e.dzien, e.od, jezyk),
+    v: e.tytul,
+    href: `${sciezka('program', jezyk)}#w-${e.id}`,
+    d: `${e.sala} · ${wstaw(p.doGodziny, { g: e.do })}`,
+    d2: e.opis || null,
+  })),
+].sort((a, b) => a.czas - b.czas);
+---
+
+<Baza tytul={napisy.strony['program/edukacja']} strona="program/edukacja">
+  <NaglowekStrony strona="program/edukacja" />
+  <div class="kontener pd">
+    {wstep && <p class="pd-lead">{wstep}</p>}
+    <ListyCms listy={wpis.data.listy} />
+    {
+      wProgramie.length > 0 && (
+        <section class="pd-sek" aria-labelledby="w-programie">
+          <h2 id="w-programie">{p.wProgramie}</h2>
+          <ul class="pd-lista">
+            {wProgramie.map((w) => (
+              <li class="pd-w pd-klik">
+                <span class="pd-k">{w.k}</span>
+                <span>
+                  <a class="pd-l" href={w.href}>
+                    {w.v}
+                  </a>
+                  <span class="pd-d">{w.d}</span>
+                  {w.d2 && <span class="pd-d">{w.d2}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      link && linkTekst && (
+        <p class="pd-cta">
+          <a class="pd-l" href={link}>
+            {linkTekst}
+          </a>
+        </p>
+      )
+    }
+  </div>
+</Baza>

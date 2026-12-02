@@ -1,0 +1,104 @@
+---
+/**
+ * Uczestnicy (makieta v4): wyszukiwarka, przełącznik „Według nazwiska / Według afiliacji”, licznik
+ * osób i kafelki z inicjałami. Bez referatów i bez liczenia uczelni. Lista z src/lib/dane.ts – tylko
+ * osoby, które wysłały zgłoszenie i zgodziły się na pokazanie na liście. Pusta lista (prawdziwe dane
+ * przed otwarciem rejestracji) – zdanie, od kiedy się pojawi.
+ * Bez JS: cała lista według nazwiska; wyszukiwarkę i przełącznik pokazuje skrypt.
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Znak from '../components/program/Znak.astro';
+import '../styles/dzial-uczestnicy.css';
+import { jezykStrony, t } from '../i18n';
+import { dane } from '../lib/dane';
+import { liczba } from '../lib/odmiana';
+import { normalizuj } from '../lib/szukaj';
+import { wazneDaty } from '../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const u = napisy.uczestnicy;
+const kol = new Intl.Collator('pl', { numeric: true });
+
+const osoby = [...(await dane()).uczestnicy].sort((a, b) => kol.compare(a.nazwisko, b.nazwisko) || kol.compare(a.imie, b.imie));
+// Kolejność „według afiliacji”: najpierw osoby z afiliacją (alfabetycznie), potem bez; w grupie – nazwisko.
+const wgAfiliacji = [...osoby].sort((a, b) => {
+  if (!a.afiliacja !== !b.afiliacja) return a.afiliacja ? -1 : 1;
+  return kol.compare(a.afiliacja, b.afiliacja) || kol.compare(a.nazwisko, b.nazwisko) || kol.compare(a.imie, b.imie);
+});
+const miejsce = new Map(wgAfiliacji.map((o, i) => [o, i]));
+
+const rejestracja = (await wazneDaty(jezyk)).terminy.find((x) => x.id === 'rejestracja');
+const listaOd = u.listaOd.replace('{data}', rejestracja?.etykieta ?? '');
+const inicjaly = (imie: string, nazwisko: string) => `${imie.charAt(0)}${nazwisko.charAt(0)}`.toLocaleUpperCase('pl');
+---
+
+<Baza tytul={napisy.strony.uczestnicy} strona="uczestnicy">
+  <NaglowekStrony strona="uczestnicy" />
+  <div
+    class="kontener pd"
+    data-uczestnicy
+    data-formy={napisy.ogolne.osoby.join('|')}
+    data-formy-znalezione={u.formyZnalezione.join('|')}
+    data-znaleziono={u.znaleziono}
+  >
+    {
+      osoby.length === 0 ? (
+        <p class="pd-lead">{listaOd}</p>
+      ) : (
+        <>
+          <div class="uc-narzedzia">
+            <label class="szukaj uc-tylko-js">
+              <Znak ikona="search" />
+              <span class="sr-only">{u.szukaj}</span>
+              <input type="search" placeholder={u.szukajPodpowiedz} autocomplete="off" data-szukaj />
+            </label>
+            <div class="k-tryb uc-tylko-js" role="group" aria-label={u.kolejnosc}>
+              <button type="button" aria-pressed="true" data-kolejnosc="nazwisko">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3" />
+                </svg>
+                {u.wedlugNazwiska}
+              </button>
+              <button type="button" aria-pressed="false" data-kolejnosc="afiliacja">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" />
+                </svg>
+                {u.wedlugAfiliacji}
+              </button>
+            </div>
+            <p class="uc-licznik" aria-live="polite" data-licznik>
+              {liczba(osoby.length, napisy.ogolne.osoby)}
+            </p>
+          </div>
+          <ul class="k-siatka" data-lista>
+            {osoby.map((o) => (
+              <li class="k-kafel" data-szukaj={normalizuj(`${o.imie} ${o.nazwisko} ${o.afiliacja}`)} data-afiliacja={miejsce.get(o)}>
+                <span class="inic" aria-hidden="true">
+                  {inicjaly(o.imie, o.nazwisko)}
+                </span>
+                <span class="k-tekst">
+                  <span class="k-n" data-podswietl>{`${o.imie} ${o.nazwisko}`}</span>
+                  <span class:list={['k-a', { 'k-a--brak': !o.afiliacja }]}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                      <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" />
+                    </svg>
+                    {o.afiliacja ? <span data-podswietl>{o.afiliacja}</span> : <span>{u.bezAfiliacji}</span>}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p class="uc-pusto" data-pusto hidden>
+            {u.pusto}
+          </p>
+        </>
+      )
+    }
+  </div>
+</Baza>
+
+<script>
+  import '../scripts/uczestnicy';
+</script>

@@ -1,0 +1,156 @@
+---
+/**
+ * Strona sesji tematycznej (makieta v4): opis z CMS, Organizuje, Kiedy i gdzie, „Kalendarz sesji” –
+ * kolumna na blok, referaty po 20 minut, „+ Cały blok do planu”; pod spodem wybrany referat
+ * (termin, tytuł, prelegent, MSC, „Abstrakt (PDF)”, „Dodaj do mojego planu”).
+ *
+ * Skrypt (src/scripts/program/sesja.ts): blok, z którego przyszedł gość (?blok=0-1130), trwający
+ * blok z czerwoną linią, minione bloki i referaty wyszarzone, wybór referatu bez przeładowania.
+ */
+import Baza from '../layouts/Baza.astro';
+import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Portret from '../components/Portret.astro';
+import Znak from '../components/program/Znak.astro';
+import PrzyciskPlanu from '../components/program/PrzyciskPlanu.astro';
+import '../styles/dzial-program.css';
+import { jezykStrony, sciezka, t } from '../i18n';
+import { adresAbstraktu, minutyZ } from '../lib/dane';
+import { liczba } from '../lib/odmiana';
+import { sesjeProgramu, wstaw } from '../lib/program';
+import { etykietaDnia, godziny, wazneDaty } from '../lib/tresci';
+
+interface Props {
+  id: string;
+}
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const p = napisy.dzialProgram;
+const s = (await sesjeProgramu(jezyk)).find((x) => x.sesja.id === Astro.props.id);
+if (!s) throw new Error(`Brak sesji ${Astro.props.id}`);
+const kal = await wazneDaty(jezyk);
+const { sesja, bloki } = s;
+const podtytul = `${wstaw(p.organizujeKto, { o: sesja.organizator })} · ${sesja.sala}`;
+const referaty = bloki.flatMap((b) => b.referaty);
+const minutRef = referaty[0] ? minutyZ(referaty[0].do) - minutyZ(referaty[0].od) : 20;
+---
+
+<Baza tytul={sesja.nazwa} strona="program/sesje">
+  <NaglowekStrony
+    strona="program/sesje"
+    tytul={sesja.nazwa}
+    podtytul={podtytul}
+    sciezka={[{ nazwa: napisy.strony['program/sesje'], href: sciezka('program/sesje', jezyk) }]}
+  />
+  <div class="kontener pd">
+    {s.opis && <p class="pd-lead">{s.opis}</p>}
+
+    <section class="pd-sek" aria-labelledby="organizuje">
+      <h2 id="organizuje">{p.organizuje}</h2>
+      <ul class="pd-lista">
+        <li class="pd-w pd-wp">
+          <Portret nazwa={sesja.organizator} szerokosc={112} />
+          <span>
+            <span class="pd-v">{sesja.organizator}</span>
+            {sesja.edukacyjna && <span class="pd-d">{p.sesjaEdukacyjnaDuze}</span>}
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="pd-sek" aria-labelledby="kiedy-gdzie">
+      <h2 id="kiedy-gdzie">{p.kiedyIGdzie}</h2>
+      <ul class="pd-lista">
+        <li class="pd-w">
+          <span class="pd-k">{p.sala}</span>
+          <span class="pd-v">{sesja.sala}</span>
+        </li>
+        <li class="pd-w">
+          <span class="pd-k">{p.bloki}</span>
+          <span>
+            <span class="pd-v">{liczba(bloki.length, p.formyBlokow)}</span>
+            <span class="pd-d">{bloki.map((b) => `${napisy.dni.nazwy[b.blok.dzien]} ${godziny(b.blok.od, b.blok.do)}`).join(' · ')}</span>
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="pd-sek ks-sek" aria-labelledby="kalendarz-sesji" data-sesja data-poczatek={kal.poczatekForum} data-minut={minutRef}>
+      <div class="pd-sek-h"><h2 id="kalendarz-sesji">{p.kalendarzSesji}</h2></div>
+      <div class="ks-wrap">
+        <div class="ks" style={`grid-template-columns:repeat(${bloki.length}, minmax(250px, 1fr))`}>
+          {
+            bloki.map((b) => (
+              <div class="ks-kol" data-klucz={b.klucz} data-dzien={b.blok.dzien} data-od={b.odMin} data-do={b.doMin}>
+                <div class="ks-glowa">
+                  <span class="ks-dzien">
+                    {napisy.dni.nazwy[b.blok.dzien]}
+                    <span class="ks-trwa">{` · ${p.trwa}`}</span>
+                  </span>
+                  <span class="ks-czas">{godziny(b.blok.od, b.blok.do)}</span>
+                  {b.referaty.length > 0 && (
+                    <button type="button" class="ks-blok" data-plan-blok={b.referaty.map((r) => r.id).join(' ')} aria-pressed="false">
+                      <span class="gdy-poza-planem">{p.calyBlok}</span>
+                      <span class="gdy-w-planie">{p.usunBlok}</span>
+                    </button>
+                  )}
+                </div>
+                <div class="ks-cialo">
+                  {b.referaty.map((r) => (
+                    <a
+                      class="ks-ref"
+                      href={`#r-${r.id}`}
+                      data-ref={r.id}
+                      data-od={minutyZ(r.od)}
+                      data-do={minutyZ(r.do)}
+                      data-w-planie={r.id}
+                      aria-label={`${godziny(r.od, r.do)}, ${r.tytul}, ${r.prelegent}`}
+                    >
+                      <span class="ks-g">{godziny(r.od, r.do)}</span>
+                      <span class="ks-t">{r.tytul}</span>
+                      <span class="ks-o">{r.prelegent}</span>
+                      <Znak ikona="ok" rozmiar={16} grubosc={2.2} class="ks-ok" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="pd-sek ks-det" aria-live="polite" aria-label={p.kalendarzSesji}>
+      {
+        referaty.map((r, i) => {
+          const pdf = adresAbstraktu(r.pdf);
+          return (
+            <div class:list={['ks-ref-det', { wybrany: i === 0 }]} id={`r-${r.id}`} data-ref={r.id}>
+              <p class="ks-det-k">
+                {`${etykietaDnia(kal, r.dzien, jezyk, napisy.dni.nazwy)}, ${godziny(r.od, r.do)} · ${r.sala}`}
+                <span data-teraz-etykieta hidden>{` · ${p.teraz}`}</span>
+              </p>
+              <h3 class="ks-det-t">{r.tytul}</h3>
+              <p class="ks-det-o">{`${r.prelegent} · ${r.afiliacja}`}</p>
+              {r.msc && <p class="ks-det-o">{`${napisy.sylwetka.msc} ${r.msc}`}</p>}
+              {pdf && (
+                <p class="ks-det-pdf">
+                  <a class="pdf-link" href={pdf} target="_blank" rel="noopener">
+                    <Znak ikona="pdf" />
+                    {p.abstrakt}
+                  </a>
+                </p>
+              )}
+              <PrzyciskPlanu klucz={r.id} wariant="moj-plan" />
+            </div>
+          );
+        })
+      }
+    </section>
+  </div>
+</Baza>
+
+<script>
+  import '../scripts/program/plan';
+  import '../scripts/program/sesja';
+</script>

@@ -1,12 +1,5 @@
 ---
-/** Pobyt › gdansk: treść z CMS (Web-Tresci/strony/gdansk.md). */
-import Baza from '../../layouts/Baza.astro';
-import StronaTresci from '../../components/StronaTresci.astro';
-import { t } from '../../i18n';
-
-const napisy = t();
+import OGdansku from '../../widoki/pobyt/OGdansku.astro';
 ---
 
-<Baza tytul={napisy.strony['pobyt/gdansk']} strona="pobyt/gdansk">
-  <StronaTresci klucz="gdansk" strona="pobyt/gdansk" wiersze />
-</Baza>
+<OGdansku />

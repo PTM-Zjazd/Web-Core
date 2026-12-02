@@ -1,0 +1,66 @@
+---
+/**
+ * „Kod z e-maila” – ostatni krok rejestracji (makieta v4). Sam interfejs: skrypt
+ * (src/scripts/rejestracja/kod.ts) wpisuje adres z formularza, sprawdza, że kod ma 6 cyfr, i otwiera
+ * panel z komunikatem „Rejestracja zakończona”. „Wyślij ponownie” po odliczaniu – bez wysyłki.
+ */
+import Baza from '../../layouts/Baza.astro';
+import NaglowekStrony from '../../components/NaglowekStrony.astro';
+import Znak from '../../components/program/Znak.astro';
+import '../../styles/dzial-rejestracja.css';
+import { jezykStrony, sciezka, t } from '../../i18n';
+import Bok from './Bok.astro';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const r = napisy.dzialRejestracja;
+const strona = 'rejestracja/kod';
+---
+
+<Baza tytul={napisy.strony[strona]} strona={strona}>
+  <NaglowekStrony strona={strona} podtytul={r.podtytuly[strona]} />
+  <div class="kontener pd rf">
+    <div class="rf-waski">
+      <Znak ikona="koperta" rozmiar={44} grubosc={1.3} class="rf-ikona" />
+      <h2 class="rf-h">{r.sprawdzSkrzynke}</h2>
+      <p class="rf-lead" data-kod-lead data-wzor={r.kodLead}>{r.kodLeadBezAdresu}</p>
+      <p class="rf-pom">{r.kodWazny}</p>
+      <p class="rf-blad rf-bez-js">{r.bezJs}</p>
+      <form class="rf-js" novalidate data-kod-rejestracji data-cel={sciezka('panel', jezyk)} data-format={r.kodFormat}>
+        <div class="rf-pole">
+          <label for="rf-kod">{r.kod}</label>
+          <input
+            id="rf-kod"
+            name="kod"
+            class="rf-in rf-kod"
+            inputmode="numeric"
+            maxlength="7"
+            placeholder="••••••"
+            autocomplete="one-time-code"
+            required
+            aria-describedby="rf-kod-blad"
+          />
+          <p class="rf-pole-blad" id="rf-kod-blad"></p>
+        </div>
+        <div class="rf-wyslij">
+          <button type="submit" class="rf-btn">{r.zakoncz}</button>
+        </div>
+      </form>
+      <div class="rf-lista">
+        <p>
+          {r.nieMaKodu}
+          <span class="rf-szary rf-js-inline" data-ponownie-za data-wzor={r.wyslijPonownieZa}></span>
+          <button type="button" class="rf-lnk" data-ponownie hidden>{r.wyslijPonownie}</button>
+        </p>
+        <p>{r.literowka} <a class="rf-lnk" href={sciezka('rejestracja/formularz', jezyk)}>{r.poprawAdres}</a></p>
+      </div>
+      <p class="rf-pom" role="status" data-ponownie-status data-tekst={r.wyslanoPonownie}></p>
+      <p class="rf-pom">{r.kodZamkniesz}</p>
+    </div>
+    <Bok jezyk={jezyk} tytul={r.jakToDziala} pozycje={r.krokiBok} biezacy={1} />
+  </div>
+</Baza>
+
+<script>
+  import '../../scripts/rejestracja/kod';
+</script>
