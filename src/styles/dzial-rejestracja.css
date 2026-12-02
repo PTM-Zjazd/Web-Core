@@ -4,7 +4,7 @@
  * Na razie sam interfejs – zob. src/scripts/rejestracja/.
  */
 [data-dzial='rejestracja'] {
-  --rf-ramka-pola: var(--linia-2);
+  --rf-ramka-pola: var(--ramka-pola);
   --rf-tlo-pola: var(--tlo);
   --rf-ramka-pliku: #8fb4d2;
   --rf-przelew-1: var(--granat);
@@ -506,7 +506,7 @@
 }
 
 .rf-in[aria-invalid='true'] {
-  border-color: var(--czerwien);
+  border-color: var(--blad-ramka);
 }
 
 .rf-in::placeholder {
@@ -722,7 +722,7 @@ select.rf-in {
   margin: 12px 0 0;
   padding: 12px 14px;
   background: var(--blad-tlo);
-  border-left: 3px solid var(--czerwien);
+  border-left: 3px solid var(--blad-ramka);
   font-size: 15px;
   line-height: 1.5;
   color: var(--blad-tekst);
@@ -1158,9 +1158,8 @@ select.rf-in {
   }
 }
 
-/* ------------------------------------------------------------------ tryb ciemny (wstępnie; część 8) */
+/* ------------------------------------------------------------------ tryb ciemny („Granat nocny”) */
 :root[data-motyw='ciemny'] [data-dzial='rejestracja'] {
-  --rf-ramka-pola: #3a4a63;
   --rf-tlo-pola: var(--tlo-1);
   --rf-ramka-pliku: #4d6f8f;
   --rf-przelew-1: #08111f;
@@ -1171,12 +1170,11 @@ select.rf-in {
   --rf-mocny: var(--tekst-mocny);
   --rf-btn-tlo: var(--przycisk-tlo);
   --rf-btn-tekst: var(--przycisk-tekst);
-  --rf-btn-hover: #ffffff;
+  --rf-btn-hover: var(--przycisk-hover);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-motyw='jasny']) [data-dzial='rejestracja'] {
-    --rf-ramka-pola: #3a4a63;
     --rf-tlo-pola: var(--tlo-1);
     --rf-ramka-pliku: #4d6f8f;
     --rf-przelew-1: #08111f;
@@ -1187,6 +1185,6 @@ select.rf-in {
     --rf-mocny: var(--tekst-mocny);
     --rf-btn-tlo: var(--przycisk-tlo);
     --rf-btn-tekst: var(--przycisk-tekst);
-    --rf-btn-hover: #ffffff;
+    --rf-btn-hover: var(--przycisk-hover);
   }
 }

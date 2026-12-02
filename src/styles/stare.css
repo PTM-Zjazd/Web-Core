@@ -347,8 +347,8 @@ textarea {
 }
 
 [aria-invalid='true'] {
-  border-color: var(--czerwien) !important;
-  box-shadow: inset 0 0 0 1px var(--czerwien);
+  border-color: var(--blad-ramka) !important;
+  box-shadow: inset 0 0 0 1px var(--blad-ramka);
 }
 
 .pole {

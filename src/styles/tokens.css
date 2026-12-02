@@ -45,6 +45,15 @@
   --ok: #2f7d4f;
   --czeka: #9a6200;
   --ramka-pusta: #f8fafc;
+  /* Linia „teraz” (kalendarz, karta sesji) i znak na niej; ramka pola z błędem. */
+  --teraz: #c62828;
+  --na-teraz: #ffffff;
+  --blad-ramka: #c62828;
+  /* Ramka pól formularzy i wyszukiwarek. */
+  --ramka-pola: #c9d2de;
+  /* Pasek u góry (półprzezroczysty, z rozmyciem). */
+  --pasek-tlo: rgb(11 22 40 / 0.74);
+  --pasek-ramka: rgb(255 255 255 / 0.1);
 
   /* Kroje */
   --kroj: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -63,6 +72,7 @@
   --blok-tekst: #ffffff;
   --przycisk-tlo: #0b1628;
   --przycisk-tekst: #ffffff;
+  --przycisk-hover: #16294a;
 }
 
 @media (min-width: 600px) {
@@ -75,20 +85,20 @@
 :root[data-motyw='ciemny'] {
   color-scheme: dark;
   --tlo: #0b1628;
-  --tlo-1: #111f36;
+  --tlo-1: #13213a;
   --tlo-2: #0f1d33;
-  --tekst: #e6ecf4;
+  --tekst: #e6edf5;
   --tekst-mocny: #f1f5f9;
   --tekst-2: #c9d4e3;
-  --pomocniczy: #a9b6c8;
+  --pomocniczy: #9dadc3;
   --pomocniczy-2: #94a3b8;
-  --etykieta: #a9b6c8;
-  --linia: #22324a;
+  --etykieta: #9dadc3;
+  --linia: #253651;
   --linia-2: #3a4d68;
   --linia-mocna: #c9d4e3;
-  --link: #9fd8f0;
+  --link: #e6edf5;
   --link-hover: #ffffff;
-  --link-podkreslenie: rgb(159 216 240 / 0.45);
+  --link-podkreslenie: rgb(127 202 238 / 0.6);
   --fokus: #9fd8f0;
   --zaznaczenie: #6b5a14;
   --teraz-tlo: #2a1418;
@@ -100,26 +110,33 @@
   --ramka-pusta: #0f1d33;
   --przycisk-tlo: #9fd8f0;
   --przycisk-tekst: #0b1628;
+  --przycisk-hover: #c9e9f7;
+  --teraz: #ff7a70;
+  --na-teraz: #0b1628;
+  --blad-ramka: #ff7a70;
+  --ramka-pola: #9dadc3;
+  --pasek-tlo: rgb(6 14 27 / 0.9);
+  --pasek-ramka: #253651;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-motyw='jasny']) {
     color-scheme: dark;
     --tlo: #0b1628;
-    --tlo-1: #111f36;
+    --tlo-1: #13213a;
     --tlo-2: #0f1d33;
-    --tekst: #e6ecf4;
+    --tekst: #e6edf5;
     --tekst-mocny: #f1f5f9;
     --tekst-2: #c9d4e3;
-    --pomocniczy: #a9b6c8;
+    --pomocniczy: #9dadc3;
     --pomocniczy-2: #94a3b8;
-    --etykieta: #a9b6c8;
-    --linia: #22324a;
+    --etykieta: #9dadc3;
+    --linia: #253651;
     --linia-2: #3a4d68;
     --linia-mocna: #c9d4e3;
-    --link: #9fd8f0;
+    --link: #e6edf5;
     --link-hover: #ffffff;
-    --link-podkreslenie: rgb(159 216 240 / 0.45);
+    --link-podkreslenie: rgb(127 202 238 / 0.6);
     --fokus: #9fd8f0;
     --zaznaczenie: #6b5a14;
     --teraz-tlo: #2a1418;
@@ -131,12 +148,20 @@
     --ramka-pusta: #0f1d33;
     --przycisk-tlo: #9fd8f0;
     --przycisk-tekst: #0b1628;
+    --przycisk-hover: #c9e9f7;
+    --teraz: #ff7a70;
+    --na-teraz: #0b1628;
+    --blad-ramka: #ff7a70;
+    --ramka-pola: #9dadc3;
+    --pasek-tlo: rgb(6 14 27 / 0.9);
+    --pasek-ramka: #253651;
   }
 }
 
 /*
  * Kolory działów: głęboki (tło banera, grube linie), jasny (światła, znacznik w menu),
- * akcent (detale na jasnym tle, ≥ 4,5:1 na białym), akcent ciemny (detale w trybie ciemnym).
+ * akcent (detale na jasnym tle, ≥ 4,5:1 na białym), akcent ciemny (detale, linki i główny przycisk
+ * w trybie ciemnym; ≥ 4,5:1 na tle #0B1628 i na powierzchni #13213A).
  * Kafelki działów (.pole): jasny gradient --pole-1…3, ramka, opis.
  * <body data-dzial="…"> ustawia Baza.astro; strona główna i strony spoza działów – granat.
  */
@@ -144,7 +169,7 @@
   --dz-gleboki: #0b1628;
   --dz-jasny: #9fd8f0;
   --dz-akcent: #1f5c8a;
-  --dz-akcent-c: #9fd8f0;
+  --dz-akcent-c: #76caee;
   --dz-dol: #0b1628;
   --pole-1: #cfe2f1;
   --pole-2: #e8f2f9;
@@ -157,7 +182,7 @@
   --dz-gleboki: #002e33;
   --dz-jasny: #a3dde4;
   --dz-akcent: #006a75;
-  --dz-akcent-c: #a3dde4;
+  --dz-akcent-c: #7fd3dd;
   --dz-dol: #1f5560;
   --pole-1: #cfe3e4;
   --pole-2: #e9f3f3;
@@ -170,7 +195,7 @@
   --dz-gleboki: #022a3d;
   --dz-jasny: #abd8f3;
   --dz-akcent: #1f5c8a;
-  --dz-akcent-c: #abd8f3;
+  --dz-akcent-c: #82c7f1;
   --dz-dol: #022a3d;
   --pole-1: #cfe2f1;
   --pole-2: #e8f2f9;
@@ -183,7 +208,7 @@
   --dz-gleboki: #192541;
   --dz-jasny: #bed1f9;
   --dz-akcent: #3f5893;
-  --dz-akcent-c: #bed1f9;
+  --dz-akcent-c: #94b4f8;
   --dz-dol: #192541;
   --pole-1: #d5dff5;
   --pole-2: #ebf0fa;
@@ -196,7 +221,7 @@
   --dz-gleboki: #29203e;
   --dz-jasny: #d3caf5;
   --dz-akcent: #5f4e8d;
-  --dz-akcent-c: #d3caf5;
+  --dz-akcent-c: #b4a4f0;
   --dz-dol: #473a68;
   --pole-1: #dcd6ec;
   --pole-2: #eeebf6;
@@ -209,7 +234,7 @@
   --dz-gleboki: #341c35;
   --dz-jasny: #e6c4e7;
   --dz-akcent: #774579;
-  --dz-akcent-c: #e6c4e7;
+  --dz-akcent-c: #dba4dc;
   --dz-dol: #58395b;
   --pole-1: #e8d6e8;
   --pole-2: #f4ebf4;
@@ -229,20 +254,31 @@
   --pole-tekst: var(--dz-gleboki);
   --pole-ikona: var(--dz-akcent);
   --pole-hover: var(--dz-akcent);
+  /* Wciśnięty przełącznik (filtry, sortowanie). */
+  --wcisniety-tlo: var(--dz-gleboki);
+  --wcisniety-tekst: #ffffff;
 }
 
 :root[data-motyw='ciemny'] [data-dzial] {
   --dz-linia: var(--dz-jasny);
   --dz-tekst: var(--dz-akcent-c);
   --dz-podkreslenie: color-mix(in srgb, var(--dz-jasny) 50%, transparent);
-  --pole-1: color-mix(in srgb, var(--dz-gleboki) 70%, var(--dz-akcent) 30%);
-  --pole-2: color-mix(in srgb, var(--dz-gleboki) 82%, var(--dz-akcent) 18%);
-  --pole-3: color-mix(in srgb, var(--dz-gleboki) 90%, var(--dz-akcent) 10%);
-  --pole-ramka: color-mix(in srgb, var(--dz-jasny) 35%, var(--dz-gleboki));
-  --pole-opis: color-mix(in srgb, var(--dz-jasny) 80%, white);
-  --pole-tekst: #ffffff;
-  --pole-ikona: var(--dz-jasny);
-  --pole-hover: var(--dz-jasny);
+  /* Kafelki .pole: powierzchnia z ikoną w akcencie działu. */
+  --pole-1: #13213a;
+  --pole-2: #13213a;
+  --pole-3: #13213a;
+  --pole-ramka: #253651;
+  --pole-opis: #9dadc3;
+  --pole-tekst: #e6edf5;
+  --pole-ikona: var(--dz-akcent-c);
+  --pole-hover: var(--dz-akcent-c);
+  /* Linki: kolor tekstu, podkreślenie w akcencie działu. Główny przycisk: jasny akcent, ciemny tekst. */
+  --link-kreska: var(--dz-akcent-c);
+  --przycisk-tlo: var(--dz-akcent-c);
+  --przycisk-tekst: var(--dz-gleboki);
+  --przycisk-hover: var(--dz-jasny);
+  --wcisniety-tlo: var(--dz-akcent-c);
+  --wcisniety-tekst: var(--dz-gleboki);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -250,13 +286,21 @@
     --dz-linia: var(--dz-jasny);
     --dz-tekst: var(--dz-akcent-c);
     --dz-podkreslenie: color-mix(in srgb, var(--dz-jasny) 50%, transparent);
-    --pole-1: color-mix(in srgb, var(--dz-gleboki) 70%, var(--dz-akcent) 30%);
-    --pole-2: color-mix(in srgb, var(--dz-gleboki) 82%, var(--dz-akcent) 18%);
-    --pole-3: color-mix(in srgb, var(--dz-gleboki) 90%, var(--dz-akcent) 10%);
-    --pole-ramka: color-mix(in srgb, var(--dz-jasny) 35%, var(--dz-gleboki));
-    --pole-opis: color-mix(in srgb, var(--dz-jasny) 80%, white);
-    --pole-tekst: #ffffff;
-    --pole-ikona: var(--dz-jasny);
-    --pole-hover: var(--dz-jasny);
+    /* Kafelki .pole: powierzchnia z ikoną w akcencie działu. */
+    --pole-1: #13213a;
+    --pole-2: #13213a;
+    --pole-3: #13213a;
+    --pole-ramka: #253651;
+    --pole-opis: #9dadc3;
+    --pole-tekst: #e6edf5;
+    --pole-ikona: var(--dz-akcent-c);
+    --pole-hover: var(--dz-akcent-c);
+    /* Linki: kolor tekstu, podkreślenie w akcencie działu. Główny przycisk: jasny akcent, ciemny tekst. */
+    --link-kreska: var(--dz-akcent-c);
+    --przycisk-tlo: var(--dz-akcent-c);
+    --przycisk-tekst: var(--dz-gleboki);
+    --przycisk-hover: var(--dz-jasny);
+    --wcisniety-tlo: var(--dz-akcent-c);
+    --wcisniety-tekst: var(--dz-gleboki);
   }
 }

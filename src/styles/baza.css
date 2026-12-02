@@ -52,6 +52,8 @@ h3 {
 
 a {
   color: var(--link);
+  /* W trybie ciemnym podkreślenie w akcencie działu (--link-kreska), w jasnym w kolorze linku. */
+  text-decoration-color: var(--link-kreska, currentColor);
   text-underline-offset: 3px;
 }
 
@@ -142,10 +144,10 @@ main.bez-banera {
   top: 0;
   z-index: 30;
   min-height: var(--wysokosc-paska);
-  background: rgb(11 22 40 / 0.74);
+  background: var(--pasek-tlo);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-bottom: 1px solid var(--pasek-ramka);
   color: #fff;
 }
 
@@ -240,24 +242,42 @@ main.bez-banera {
   border-bottom-color: var(--kolor-menu, var(--niebo));
 }
 
+/* Tryb ciemny: bieżący dział w menu w akcencie działu (napis i kreska). */
+:root[data-motyw='ciemny'] .pasek__menu a[aria-current='page'] {
+  color: var(--kolor-menu-c, var(--niebo));
+  border-bottom-color: var(--kolor-menu-c, var(--niebo));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) .pasek__menu a[aria-current='page'] {
+    color: var(--kolor-menu-c, var(--niebo));
+    border-bottom-color: var(--kolor-menu-c, var(--niebo));
+  }
+}
+
 [data-kolor='program'] {
   --kolor-menu: #a3dde4;
+  --kolor-menu-c: #7fd3dd;
 }
 
 [data-kolor='rejestracja'] {
   --kolor-menu: #abd8f3;
+  --kolor-menu-c: #82c7f1;
 }
 
 [data-kolor='uczestnicy'] {
   --kolor-menu: #bed1f9;
+  --kolor-menu-c: #94b4f8;
 }
 
 [data-kolor='pobyt'] {
   --kolor-menu: #d3caf5;
+  --kolor-menu-c: #b4a4f0;
 }
 
 [data-kolor='o-forum'] {
   --kolor-menu: #e6c4e7;
+  --kolor-menu-c: #dba4dc;
 }
 
 .pasek__panel {
@@ -910,12 +930,12 @@ a.pd-v:hover {
   margin: 0 -12px;
   padding-left: 9px;
   padding-right: 12px;
-  border-left: 3px solid var(--czerwien);
+  border-left: 3px solid var(--teraz);
   background: var(--teraz-tlo);
 }
 
 .pd-teraz .pd-k {
-  color: var(--czerwien);
+  color: var(--teraz);
   font-weight: 600;
 }
 
@@ -1084,7 +1104,7 @@ a.pd-v:hover {
   min-height: 48px;
   padding: 0 14px;
   background: var(--tlo);
-  border: 1px solid var(--linia-2);
+  border: 1px solid var(--ramka-pola);
   border-radius: var(--promien);
   color: var(--pomocniczy-2);
 }
@@ -1126,9 +1146,9 @@ a.pd-v:hover {
 }
 
 .chip[aria-pressed='true'] {
-  background: var(--dz-gleboki);
-  border-color: var(--dz-gleboki);
-  color: #fff;
+  background: var(--wcisniety-tlo);
+  border-color: var(--wcisniety-tlo);
+  color: var(--wcisniety-tekst);
 }
 
 .meta {

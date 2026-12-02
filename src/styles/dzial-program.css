@@ -417,7 +417,7 @@
 }
 
 .ev.trwa {
-  border: 2px solid var(--czerwien);
+  border: 2px solid var(--teraz);
 }
 
 .ev-g {
@@ -498,7 +498,7 @@
   left: 0;
   right: 0;
   z-index: 3;
-  border-top: 2px solid var(--czerwien);
+  border-top: 2px solid var(--teraz);
   pointer-events: none;
 }
 
@@ -507,10 +507,10 @@
   left: 0;
   top: -10px;
   padding: 2px 6px;
-  background: var(--czerwien);
+  background: var(--teraz);
   font-size: 10px;
   font-weight: 700;
-  color: #fff;
+  color: var(--na-teraz);
   white-space: nowrap;
 }
 
@@ -830,7 +830,7 @@ html:not(.js) .kal-uwaga {
   height: 7px;
   margin-right: 6px;
   border-radius: 50%;
-  background: var(--czerwien);
+  background: var(--teraz);
   vertical-align: 1px;
 }
 
@@ -881,27 +881,27 @@ html:not(.js) .kal-uwaga {
   gap: 8px;
   min-height: 46px;
   padding: 0 16px;
-  background: var(--granat);
-  border: 1px solid var(--granat);
+  background: var(--przycisk-tlo);
+  border: 1px solid var(--przycisk-tlo);
   border-radius: var(--promien);
   font-weight: 600;
   font-size: 15px;
-  color: #fff;
+  color: var(--przycisk-tekst);
   text-decoration: none;
 }
 
 .kp-przyc:hover {
-  color: #fff;
-  background: var(--granat-2);
+  color: var(--przycisk-tekst);
+  background: var(--przycisk-hover);
 }
 
 .kp-przyc--obrys {
   background: var(--tlo);
-  color: var(--granat);
+  color: var(--tekst-mocny);
 }
 
 .kp-przyc--obrys:hover {
-  color: var(--granat);
+  color: var(--tekst-mocny);
   background: var(--tlo-1);
 }
 
@@ -1116,7 +1116,7 @@ html:not(.js) [data-plan-licznik] {
 }
 
 .ks-ref.teraz {
-  border-left-color: var(--czerwien);
+  border-left-color: var(--teraz);
 }
 
 .ks-ref[aria-current='true'] {
@@ -1140,7 +1140,7 @@ html:not(.js) [data-plan-licznik] {
 }
 
 .ks-ref.teraz .ks-g {
-  color: var(--czerwien);
+  color: var(--teraz);
 }
 
 .ks-t,
@@ -1179,7 +1179,7 @@ html:not(.js) [data-plan-licznik] {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--czerwien);
+  background: var(--teraz);
   pointer-events: none;
 }
 
@@ -1191,7 +1191,7 @@ html:not(.js) [data-plan-licznik] {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--czerwien);
+  background: var(--teraz);
 }
 
 .ks-det {
