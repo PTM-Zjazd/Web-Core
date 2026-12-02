@@ -272,6 +272,7 @@ collections:
               - { name: nazwisko, label: Nazwisko, widget: string }
               - { name: afiliacja, label: Afiliacja, widget: string }
               - { name: opis, label: Dziedzina albo zadanie, widget: string, required: false }
+              - { name: opis_en, label: Dziedzina albo zadanie (EN), widget: string, required: false }
       - name: organizacyjny
         label: Komitet organizacyjny
         file: komitety/organizacyjny.yml
@@ -305,24 +306,39 @@ collections:
         fields:
           - { name: wspolorganizatorzy, label: Współorganizatorzy, label_singular: Współorganizator, widget: list, summary: '{{nazwa}}', fields: *partner }
 
-  - name: poprzednie-fora
-    label: Poprzednie Fora
+  - name: os-czasu
+    label: Oś czasu
     files:
-      - name: fora
-        label: Poprzednie Fora
-        file: poprzednie-fora/fora.yml
+      - name: os-czasu
+        label: Fora i zjazdy od 2006 roku
+        file: os-czasu/os-czasu.yml
         fields:
-          - name: fora
-            label: Fora
-            label_singular: Forum
+          - name: wydarzenia
+            label: Wydarzenia
+            label_singular: Wydarzenie
             widget: list
-            summary: '{{numer}}. Forum · {{miasto}}'
+            hint: 'Oś czasu na stronie O Forum. 11. Forum strona dopisuje sama z Ważnych dat (termin „forum”).'
+            summary: '{{data}} – {{krotka}}'
             fields:
-              - { name: numer, label: Numer, widget: number, value_type: int }
-              - { name: miasto, label: Miasto, widget: string, required: false }
-              - { name: daty, label: Daty, widget: string, required: false, hint: 'Np. 8–12 września 2025.' }
-              - { name: gospodarz, label: Gospodarz, widget: string, required: false, hint: 'Tylko potwierdzony.' }
-              - { name: link, label: Strona Forum (adres https://), widget: string, required: false }
+              - { name: data, label: Data, widget: datetime, type: date, format: YYYY-MM-DD, hint: 'Wystarczy przybliżona: wyznacza miejsce na osi i to, czy wydarzenie już było.' }
+              - name: typ
+                label: Rodzaj
+                widget: select
+                default: forum
+                options:
+                  - { label: Forum Matematyków Polskich (duża kulka), value: forum }
+                  - { label: Zjazd, value: zjazd }
+                  - { label: Kongres, value: kongres }
+                  - { label: Zjazd jubileuszowy, value: jubileusz }
+              - { name: nazwa, label: Nazwa, widget: string }
+              - { name: nazwa_en, label: Nazwa (EN), widget: string, required: false }
+              - { name: krotka, label: Krótka nazwa nad kulką, widget: string, hint: 'Np. 9. Forum, Zjazd Polsko-Włoski.' }
+              - { name: krotka_en, label: Krótka nazwa (EN), widget: string, required: false }
+              - { name: kiedy, label: Kiedy, widget: string, required: false, hint: 'Np. Wrzesień 2006. Puste – miesiąc i rok z daty.' }
+              - { name: kiedy_en, label: Kiedy (EN), widget: string, required: false }
+              - { name: miasto, label: Miasto, widget: string }
+              - { name: miasto_en, label: Miasto (EN), widget: string, required: false }
+              - { name: link, label: Strona wydarzenia, widget: string, required: false, hint: 'Adres http:// albo https://.' }
 
   - name: nagrody
     label: Nagrody

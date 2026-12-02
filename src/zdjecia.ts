@@ -60,7 +60,6 @@ export const paski: Partial<Record<KluczStrony, Kadr>> = {
   'o-forum/komitet-naukowy': { plik: 'artus', pozycja: '10% 35%' },
   'o-forum/komitet-organizacyjny': { plik: 'artus', pozycja: '70% 30%' },
   'o-forum/organizatorzy': { plik: 'artus', pozycja: '45% 85%' },
-  'o-forum/historia': { plik: 'artus', pozycja: '100% 60%' },
 };
 
 /** Kafelki „Więcej w programie” i podstrony Pobytu. */
@@ -72,17 +71,6 @@ export const kafelkiProgramu = {
   ksiega: { plik: 'kasjopeja' },
   wydarzenia: { plik: 'gradowa' },
 } satisfies Record<string, Kadr>;
-
-/**
- * Kafelki O Forum: cztery kadry jednego zdjęcia. Zdjęcie ma 220% szerokości i wysokości kafelka,
- * a `x`, `y` przesuwają je (wartości CSS left/top).
- */
-export const kafelkiOForum = {
-  'komitet-naukowy': { plik: 'artus', x: '-8%', y: '-28%' },
-  'komitet-organizacyjny': { plik: 'artus', x: '-112%', y: '-40%' },
-  organizatorzy: { plik: 'artus', x: '-58%', y: '-112%' },
-  historia: { plik: 'artus', x: '-40%', y: '-2%' },
-} satisfies Record<string, { plik: Plik; x: string; y: string }>;
 
 /** Zdjęcia wydarzeń towarzyszących w kolejności programu. */
 export const zdjeciaWydarzen: Plik[] = ['neptun', 'brama', 'gradowa', 'artus'];

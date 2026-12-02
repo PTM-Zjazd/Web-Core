@@ -116,11 +116,6 @@ export async function partnerzy() {
   return { patroni: p?.data.patroni ?? [], sponsorzy: s?.data.sponsorzy ?? [], wspolorganizatorzy: w?.data.wspolorganizatorzy ?? [] };
 }
 
-export async function poprzednieFora() {
-  const [plik] = await getCollection('poprzednie-fora');
-  return [...(plik?.data.fora ?? [])].sort((a, b) => b.numer - a.numer);
-}
-
 /** Zaproszeni prelegenci (plenarny) albo laureaci nagród, w kolejności z CMS. */
 export async function prelegenci(rodzaj: 'plenarny' | 'laureat' = 'plenarny') {
   const lista = await getCollection('prelegenci', (p) => p.data.rodzaj === rodzaj);

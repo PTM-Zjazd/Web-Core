@@ -1,0 +1,36 @@
+---
+/**
+ * O Forum › Kontakt (makieta v4): wstęp i „Adresy” z CMS (Web-Tresci/strony/kontakt.md; adres
+ * e-mail w wartości staje się linkiem mailto) i „Komitety” – linki do składów komitetów.
+ */
+import Podstrona from '../Podstrona.astro';
+import { jezykStrony, sciezka, t } from '../../i18n';
+
+const jezyk = jezykStrony(Astro);
+const napisy = t(jezyk);
+const f = napisy.dzialOForum;
+const komitety = [
+  { k: f.naukowy, v: napisy.strony['o-forum/komitet-naukowy'], href: sciezka('o-forum/komitet-naukowy', jezyk) },
+  { k: f.organizacyjny, v: napisy.strony['o-forum/komitet-organizacyjny'], href: sciezka('o-forum/komitet-organizacyjny', jezyk) },
+];
+---
+
+<Podstrona klucz="kontakt" strona="o-forum/kontakt">
+  <section class="pd-sek" aria-labelledby="komitety" slot="po">
+    <h2 id="komitety">{f.komitety}</h2>
+    <ul class="pd-lista">
+      {
+        komitety.map((w) => (
+          <li class="pd-w pd-klik">
+            <span class="pd-k">{w.k}</span>
+            <span>
+              <a class="pd-l" href={w.href}>
+                {w.v}
+              </a>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Podstrona>

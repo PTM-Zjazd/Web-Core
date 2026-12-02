@@ -189,6 +189,7 @@ const osobaKomitetu = z.object({
   afiliacja: z.string().min(1),
   /** Dziedzina (komitet naukowy) albo zadanie (komitet organizacyjny). */
   opis: opcjonalne(z.string()),
+  opis_en: opcjonalne(z.string()),
 });
 
 /** Komitety: naukowy.yml i organizacyjny.yml. Strona układa osoby alfabetycznie. */
@@ -221,16 +222,23 @@ const wspolorganizatorzy = defineCollection({
 });
 
 /** Poprzednie Fora: numer, miasto, daty, gospodarz (tylko potwierdzony), strona. */
-const poprzednieFora = defineCollection({
-  loader: glob({ pattern: '*.yml', base: folder('poprzednie-fora') }),
+/** Oś czasu „Fora i zjazdy od 2006 roku” (O Forum). 11. Forum dopisuje strona z Ważnych dat. */
+const osCzasu = defineCollection({
+  loader: glob({ pattern: '*.yml', base: folder('os-czasu') }),
   schema: z.object({
-    fora: z
+    wydarzenia: z
       .array(
         z.object({
-          numer: z.number().int().positive(),
-          miasto: opcjonalne(z.string()),
-          daty: opcjonalne(z.string()),
-          gospodarz: opcjonalne(z.string()),
+          data: z.coerce.date(),
+          typ: z.enum(['forum', 'zjazd', 'kongres', 'jubileusz']),
+          nazwa: z.string().min(1),
+          nazwa_en: opcjonalne(z.string()),
+          krotka: z.string().min(1),
+          krotka_en: opcjonalne(z.string()),
+          kiedy: opcjonalne(z.string()),
+          kiedy_en: opcjonalne(z.string()),
+          miasto: z.string().min(1),
+          miasto_en: opcjonalne(z.string()),
           link: opcjonalne(z.url()),
         }),
       )
@@ -400,7 +408,7 @@ export const collections = {
   patroni,
   sponsorzy,
   wspolorganizatorzy,
-  'poprzednie-fora': poprzednieFora,
+  'os-czasu': osCzasu,
   nagrody,
   prelegenci,
   noclegi,

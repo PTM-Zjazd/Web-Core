@@ -810,6 +810,18 @@ main.bez-banera {
   color: var(--tekst-mocny);
 }
 
+/* Wartość-link (np. adres e-mail na stronie Kontakt). */
+a.pd-v {
+  text-decoration: underline;
+  text-decoration-color: var(--dz-podkreslenie);
+  text-underline-offset: 3px;
+}
+
+a.pd-v:hover {
+  color: var(--tekst-mocny);
+  text-decoration-color: var(--dz-tekst);
+}
+
 .pd-d {
   display: block;
   margin-top: 3px;
@@ -905,6 +917,68 @@ main.bez-banera {
 .pd-teraz .pd-k {
   color: var(--czerwien);
   font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ wstęp strony działu (Pobyt, O Forum) */
+/* Pod kafelkami: treść z nagłówkiem z lewej, zestawienie „etykieta – wartość” z prawej. */
+.dz-wstep {
+  margin-top: 48px;
+}
+
+.dz-tresc h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--tekst-mocny);
+}
+
+.dz-tresc p {
+  margin: 12px 0 0;
+  max-width: 58ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--tekst-2);
+}
+
+.dz-tresc h2 + p {
+  margin-top: 14px;
+}
+
+.dz-zestawienie {
+  margin: 0;
+  border-top: 2px solid var(--dz-linia);
+}
+
+.dz-zestawienie div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linia);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.dz-zestawienie dt {
+  color: var(--etykieta);
+}
+
+.dz-zestawienie dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--tekst-mocny);
+  overflow-wrap: anywhere;
+}
+
+/* Link-wezwanie pod treścią podstrony (np. „Kontakt z komitetem”). */
+.pd-cta {
+  margin: 36px 0 0;
+}
+
+.pd-cta .pd-l {
+  font-size: 17px;
 }
 
 /* Wiersz bez etykiety: wartość od lewej krawędzi. */

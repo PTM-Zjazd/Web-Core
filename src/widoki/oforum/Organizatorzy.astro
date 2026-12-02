@@ -1,0 +1,70 @@
+---
+/**
+ * O Forum › Organizatorzy i patronat (makieta v4): organizatorzy (UG i PTM – logo, nazwa, jednostka,
+ * strona; stałe, w kodzie) oraz współorganizatorzy, patronat honorowy i sponsorzy z CMS – logo albo
+ * ramka z nazwą.
+ */
+import { Image } from 'astro:assets';
+import Podstrona from '../Podstrona.astro';
+import '../../styles/dzial-o-forum.css';
+import ugLogo from '../../assets/loga/ug-bez-tla.png';
+import ugBiale from '../../assets/loga/ug-biale.png';
+import ptmLogo from '../../assets/loga/ptm-bez-tla.png';
+import ptmBiale from '../../assets/loga/ptm-biale.png';
+import { jezykStrony, t } from '../../i18n';
+import { partnerzy } from '../../lib/tresci';
+
+const jezyk = jezykStrony(Astro);
+const f = t(jezyk).dzialOForum;
+const { wspolorganizatorzy, patroni, sponsorzy } = await partnerzy(jezyk);
+
+const organizatorzy = [
+  { ...f.ug, link: 'https://ug.edu.pl/', adres: 'ug.edu.pl', logo: ugLogo, logoCiemne: ugBiale, wysokosc: 84 },
+  { ...f.ptm, link: 'https://www.ptm.org.pl/', adres: 'ptm.org.pl', logo: ptmLogo, logoCiemne: ptmBiale, wysokosc: 52 },
+];
+const grupy = [
+  { id: 'wspolorganizatorzy', tytul: f.wspolorganizatorzy, lista: wspolorganizatorzy },
+  { id: 'patronat', tytul: f.patronat, lista: patroni },
+  { id: 'sponsorzy', tytul: f.sponsorzy, lista: sponsorzy },
+].filter((g) => g.lista.length > 0);
+---
+
+<Podstrona klucz="organizatorzy" strona="o-forum/organizatorzy">
+  <section class="pd-sek" aria-labelledby="organizatorzy">
+    <h2 id="organizatorzy">{f.organizatorzy}</h2>
+    <ul class="pd-lista">
+      {
+        organizatorzy.map((o) => (
+          <li class="org-w">
+            <span class="org-logo">
+              <Image class="logo-jasne" src={o.logo} alt="" height={o.wysokosc} />
+              <Image class="logo-ciemne" src={o.logoCiemne} alt="" height={o.wysokosc} />
+            </span>
+            <span>
+              <span class="pd-v">{o.nazwa}</span>
+              <span class="pd-d">{o.opis}</span>
+              <a href={o.link}>{o.adres}</a>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  {
+    grupy.map((g) => (
+      <section class="pd-sek" aria-labelledby={g.id}>
+        <h2 id={g.id}>{g.tytul}</h2>
+        <ul class="pd-ramki">
+          {g.lista.map((p) => {
+            const tresc = p.logo ? <Image src={p.logo} alt={p.nazwa} height={64} /> : p.nazwa;
+            return (
+              <li class:list={['pd-ramka', { 'pd-ramka--logo': p.logo }]}>
+                {p.link ? <a href={p.link}>{tresc}</a> : tresc}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</Podstrona>

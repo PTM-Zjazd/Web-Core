@@ -1,59 +1,7 @@
 /*
- * Dział Pobyt (makieta v4): „Przyjazd na Forum” ze strony działu, galeria O Gdańsku i karta
- * „Teraz” na stronie Na miejscu (w gradiencie kafelków działu).
+ * Dział Pobyt (makieta v4): galeria O Gdańsku i karta „Teraz” na stronie Na miejscu (w gradiencie
+ * kafelków działu).
  */
-
-/* ------------------------------------------------------------------ Przyjazd na Forum */
-.pb-przyjazd {
-  margin-top: 48px;
-}
-
-.pb-tresc h2 {
-  margin: 0;
-  font-weight: 600;
-  font-size: 26px;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--tekst-mocny);
-}
-
-.pb-tresc p {
-  margin: 12px 0 0;
-  max-width: 58ch;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--tekst-2);
-}
-
-.pb-tresc h2 + p {
-  margin-top: 14px;
-}
-
-.pb-zestawienie {
-  margin: 0;
-  border-top: 2px solid var(--dz-linia);
-}
-
-.pb-zestawienie div {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--linia);
-  font-size: 16px;
-  line-height: 1.45;
-}
-
-.pb-zestawienie dt {
-  color: var(--etykieta);
-}
-
-.pb-zestawienie dd {
-  margin: 0;
-  font-weight: 600;
-  color: var(--tekst-mocny);
-  overflow-wrap: anywhere;
-}
 
 /* ------------------------------------------------------------------ O Gdańsku */
 .gd-siatka {

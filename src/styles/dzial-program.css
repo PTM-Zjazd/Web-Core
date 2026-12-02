@@ -1669,14 +1669,6 @@ html:not(.js) .b-filtry {
   margin: 10px 0 0;
 }
 
-.pd-cta {
-  margin: 36px 0 0;
-}
-
-.pd-cta .pd-l {
-  font-size: 17px;
-}
-
 @media (max-width: 760px) {
   .syl {
     grid-template-columns: 1fr;

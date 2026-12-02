@@ -1,0 +1,40 @@
+---
+/**
+ * O Forum › Komitet naukowy / organizacyjny (makieta v4): wstęp z CMS, siatka osób alfabetycznie po
+ * nazwisku (portret, imię i nazwisko, afiliacja, dziedzina albo zadanie) i link do kontaktu.
+ */
+import Podstrona from '../Podstrona.astro';
+import Portret from '../../components/Portret.astro';
+import '../../styles/dzial-o-forum.css';
+import { jezykStrony, sciezka, t } from '../../i18n';
+import type { KluczStrony } from '../../i18n/pl';
+import { komitet } from '../../lib/tresci';
+
+interface Props {
+  nazwa: 'naukowy' | 'organizacyjny';
+}
+
+const jezyk = jezykStrony(Astro);
+const f = t(jezyk).dzialOForum;
+const { nazwa } = Astro.props;
+const klucz = `komitet-${nazwa}` as const;
+const osoby = await komitet(nazwa, jezyk);
+---
+
+<Podstrona klucz={klucz} strona={`o-forum/${klucz}` as KluczStrony}>
+  <ul class="os-siatka">
+    {
+      osoby.map((o) => (
+        <li class="os">
+          <Portret nazwa={o.nazwa} class="os-portret" szerokosc={224} />
+          <span class="os-n">{o.nazwa}</span>
+          <span class="os-a">{o.afiliacja}</span>
+          {o.opis && <span class="os-z">{o.opis}</span>}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="pd-cta" slot="po">
+    <a class="pd-l" href={sciezka('o-forum/kontakt', jezyk)}>{f.kontaktZKomitetem}</a>
+  </p>
+</Podstrona>

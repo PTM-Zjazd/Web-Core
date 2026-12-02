@@ -48,6 +48,11 @@ export const IKONY = {
   lozko: 'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6M6.5 12a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3z',
   wieza: 'M12 3v4M12 3l4 2-4 2M8 21V11l4-4 4 4v10M5 21h14M11 21v-4h2v4',
   wifi: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
+  birret: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',
+  osoby: 'M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM2 21c.8-3.5 3.5-5.5 7-5.5s6.2 2 7 5.5M16 3.5a4 4 0 0 1 0 7.5M18 15.5c2 .7 3.4 2.6 4 5.5',
+  gmach: 'M3 9.5L12 4l9 5.5M4.5 10h15M6 10v8M10 10v8M14 10v8M18 10v8M3.5 18.5h17M2.5 21h19',
+  koperta: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  wstecz: 'M15 6l-6 6 6 6',
 } as const;
 export type Ikona = keyof typeof IKONY;
 

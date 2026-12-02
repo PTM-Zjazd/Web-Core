@@ -165,6 +165,66 @@ export async function partnerzy(jezyk: Jezyk): Promise<{ patroni: Partner[]; spo
   };
 }
 
+/* ---------------------------------------------------------------- O Forum */
+
+export interface CzlonekKomitetu {
+  imie: string;
+  nazwisko: string;
+  nazwa: string;
+  afiliacja: string;
+  opis: string | null;
+}
+
+/** Skład komitetu alfabetycznie po nazwisku (nikt nie jest wyróżniony). */
+export async function komitet(nazwa: 'naukowy' | 'organizacyjny', jezyk: Jezyk): Promise<CzlonekKomitetu[]> {
+  const wpis = await getEntry('komitety', nazwa);
+  const kol = new Intl.Collator('pl', { numeric: true });
+  return [...(wpis?.data.osoby ?? [])]
+    .sort((a, b) => kol.compare(a.nazwisko, b.nazwisko) || kol.compare(a.imie, b.imie))
+    .map((o) => ({ imie: o.imie, nazwisko: o.nazwisko, nazwa: `${o.imie} ${o.nazwisko}`, afiliacja: o.afiliacja, opis: przeklad(o, 'opis', jezyk) ?? null }));
+}
+
+export interface WydarzenieOsi {
+  /** RRRR-MM-DD */
+  data: string;
+  forum: boolean;
+  nazwa: string;
+  krotka: string;
+  kiedy: string;
+  miasto: string;
+  link: string | null;
+}
+
+/**
+ * Oś czasu „Fora i zjazdy od 2006 roku” (Web-Tresci/os-czasu) z 11. Forum na końcu – data i etykieta
+ * z Ważnych dat (termin „forum”).
+ */
+export async function osCzasu(jezyk: Jezyk, forum11: { nazwa: string; krotka: string; miasto: string }): Promise<WydarzenieOsi[]> {
+  const [plik] = await getCollection('os-czasu');
+  const kal = await wazneDaty(jezyk);
+  const forum = kal.terminy.find((x) => x.id === 'forum');
+  const miesiac = (d: string) => {
+    const t = new Intl.DateTimeFormat(locale(jezyk), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+    return t.charAt(0).toLocaleUpperCase(locale(jezyk)) + t.slice(1);
+  };
+  const lista: WydarzenieOsi[] = (plik?.data.wydarzenia ?? []).map((e) => {
+    const data = naDzien(e.data);
+    return {
+      data,
+      forum: e.typ === 'forum',
+      nazwa: przeklad(e, 'nazwa', jezyk),
+      krotka: przeklad(e, 'krotka', jezyk),
+      kiedy: przeklad(e, 'kiedy', jezyk) ?? miesiac(data),
+      miasto: przeklad(e, 'miasto', jezyk),
+      link: e.link ?? null,
+    };
+  });
+  if (forum) {
+    lista.push({ data: forum.data, forum: true, nazwa: forum11.nazwa, krotka: forum11.krotka, kiedy: forum.etykieta, miasto: forum11.miasto, link: null });
+  }
+  return lista.sort((a, b) => a.data.localeCompare(b.data));
+}
+
 /* ---------------------------------------------------------------- strony z CMS */
 
 export async function strona(klucz: string) {

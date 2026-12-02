@@ -2,7 +2,8 @@
 /**
  * Listy z CMS (pole `listy` stron w Web-Tresci/strony, także Noclegi i O Gdańsku): nagłówek, zdanie
  * pod nim i wiersze „etykieta – wartość – dopisek” w układzie podstron v4, z linkiem z prawej
- * (np. „Otwórz w mapach”). Pola *_en – po angielsku. Kotwice: lista i wiersz (np. #sale, #wi-fi).
+ * (np. „Otwórz w mapach”); adres e-mail w wartości – link mailto. Pola *_en – po angielsku.
+ * Kotwice: lista i wiersz (np. #sale, #wi-fi).
  */
 import { jezykStrony, przeklad } from '../i18n';
 import { linkCms } from '../lib/tresci';
@@ -40,6 +41,8 @@ interface Props {
 
 const jezyk = jezykStrony(Astro);
 const { listy, przedrostek = 'lista' } = Astro.props;
+/** Wartość będąca adresem e-mail staje się linkiem mailto (np. Kontakt). */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 ---
 
 {
@@ -53,6 +56,7 @@ const { listy, przedrostek = 'lista' } = Astro.props;
         <ul class="pd-lista">
           {l.wiersze.map((w) => {
             const k = przeklad(w, 'k', jezyk);
+            const v = przeklad(w, 'v', jezyk);
             const d = przeklad(w, 'd', jezyk);
             const d2 = przeklad(w, 'd2', jezyk);
             const href = linkCms(w.link, jezyk);
@@ -61,7 +65,13 @@ const { listy, przedrostek = 'lista' } = Astro.props;
               <li class="pd-w" id={w.kotwica}>
                 {k && <span class="pd-k">{k}</span>}
                 <span class:list={[{ 'pd-bez-k': !k }]}>
-                  <span class="pd-v">{przeklad(w, 'v', jezyk)}</span>
+                  {EMAIL.test(v) ? (
+                    <a class="pd-v" href={`mailto:${v}`}>
+                      {v}
+                    </a>
+                  ) : (
+                    <span class="pd-v">{v}</span>
+                  )}
                   {d && <span class="pd-d">{d}</span>}
                   {d2 && <span class="pd-d">{d2}</span>}
                 </span>
