@@ -1,7 +1,11 @@
 /**
  * Okładka strony głównej i próg (frontend v5). Zachowanie jak funkcja prog() w prototypie
- * (Budowa/v5/prototyp-motyw.html), dotyk jak w IM UWr (Budowa/v5/wzory-im-uwr/przejazd.ts) – ale
- * tutaj kółko na komputerze też działa, przewija się całe okno i nie ma skryptu w linii.
+ * (Budowa/v5/prototyp-motyw.html) – tutaj kółko na komputerze też działa i nie ma skryptu w linii.
+ *
+ * Urządzenia dotykowe (hover: none i pointer: coarse) – osobny moduł src/scripts/okladka-dotyk.ts,
+ * mechanika jak w IM UWr (Budowa/v5/wzory-im-uwr/przejazd.ts): palec przesuwa treść transformem, okno
+ * się nie przewija, a po dojeździe okładka znika z układu. Ten plik niżej to komputer (kółko, gładzik,
+ * klawisze, mysz): przewija się całe okno.
  *
  * Dwa stany: okładka (okno na samej górze, html.na-okladce) i treść (od „O wydarzeniu” w dół).
  * - Kółko, gładzik, przeciąganie myszą i palec na okładce przesuwają widok z oporem 0,55 (za progiem
@@ -18,15 +22,18 @@
  * - Fokus z klawiatury przechodzący między okładką a treścią – skok bez animacji.
  * - prefers-reduced-motion: przesunięcie za kółkiem i palcem zostaje, dojazd i powrót bez animacji.
  * - Okładka nie mieści się w oknie (bardzo niskie okno, telefon w poziomie): bez progu, zwykłe przewijanie.
- * - Zmiana wysokości okna przez pasek adresu telefonu nic nie przesuwa (okładka ma stałe lvh, zawartość
- *   w svh, pod nią ciemny pas); położenie poprawiamy tylko, gdy przesunęła się góra treści.
+ * - Zmiana wysokości okna, która nie przesuwa góry treści, niczego nie poprawia.
  * Na okładce touch-action: pinch-zoom (glowna.css, klasa html.na-okladce), więc palec przesuwa okładkę
  * tylko przez ten skrypt. Bez JavaScriptu: zwykłe przewijanie, „↓ O wydarzeniu” to kotwica.
  */
+import { okladkaDotyk } from './okladka-dotyk';
+
 const okladka = document.querySelector<HTMLElement>('[data-okladka]');
 const zaOkladka = document.querySelector<HTMLElement>('[data-za-okladka]');
+const DOTYK = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-if (okladka && zaOkladka) {
+if (okladka && zaOkladka && DOTYK) okladkaDotyk(okladka, zaOkladka);
+else if (okladka && zaOkladka) {
   const okl: HTMLElement = okladka;
   const cel: HTMLElement = zaOkladka;
   const html = document.documentElement;
@@ -65,11 +72,9 @@ if (okladka && zaOkladka) {
   /** Położenie okna, w którym „O wydarzeniu” zaczyna się tuż pod paskiem. */
   const T0 = () => Math.max(0, krawedz(cel) - (pasek?.offsetHeight ?? 0));
   const Tp = () => PROG * window.innerHeight;
-  /**
-   * Okładka mieści się w oknie – tylko wtedy jest próg. clientHeight, nie offsetHeight: bez ciemnego pasa
-   * pod zawartością (ramka dolna lvh − svh, glowna.css), który przy widocznym pasku adresu jest pod nim.
-   */
-  const czynny = () => okl.clientHeight <= window.innerHeight + 1;
+  const dalej = okl.querySelector<HTMLElement>('[data-dalej]');
+  /** Okładka mieści się w oknie (strzałka „↓ O wydarzeniu” jest widoczna) – tylko wtedy jest próg. */
+  const czynny = () => !dalej || krawedz(dalej) + dalej.offsetHeight <= window.innerHeight + 1;
   const menuOtwarte = () => !!document.querySelector('[data-menu].otwarta');
   const efekt = (d: number) => {
     const p = Tp();
@@ -396,9 +401,7 @@ if (okladka && zaOkladka) {
     }
   }
   window.addEventListener('pageshow', synchronizuj);
-  // Pasek adresu telefonu zmienia wysokość okna przy przewijaniu w dół i w górę. Okładka (lvh, glowna.css)
-  // się wtedy nie zmienia, więc treść stoi w miejscu i nie ma czego poprawiać. Poprawka położenia tylko
-  // wtedy, gdy góra treści naprawdę się przesunęła (obrót telefonu, zmiana rozmiaru okna na komputerze).
+  // Poprawka położenia tylko wtedy, gdy góra treści naprawdę się przesunęła (zmiana rozmiaru okna).
   let ostatnieT0 = T0();
   window.addEventListener('resize', () => {
     html.classList.toggle('na-okladce', naOkl && czynny());

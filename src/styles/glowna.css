@@ -10,30 +10,45 @@
  * (min(44vw, 100svh − 190px, 640px)), więc mapa i tekst nie skaczą między szerokościami.
  * Telefon (< 700 px): tekst u góry, Żuraw na dole, tarcza nieba wschodzi zza Żurawia, bez podpisów.
  * Wysokość bez dvh: dvh zmienia się, gdy na telefonie chowa się albo wraca pasek adresu, więc okładka
- * rosła i malała w trakcie przewijania, a treść pod nią skakała. Teraz okładka ma stałe 100lvh (okno ze
- * schowanym paskiem): zawartość jest ułożona w górnych 100svh (okno z widocznym paskiem), a pod nią jest
- * ciemny pas --pas (lvh − svh, ramka dolna – nie wchodzi w układ zawartości). Przy widocznym pasku adresu
- * pas jest pod nim, przy schowanym okładka wypełnia cały ekran; nic nie wystaje i nic nie skacze.
- * Na komputerze lvh = svh, więc pasa nie ma.
- * Próg okładki (kółko, przeciąganie, dotyk, klawisze): src/scripts/okladka.ts – na okładce dotyk
- * nie przewija strony (touch-action), przesuwa ją skrypt z oporem.
+ * rosła i malała w trakcie przewijania, a treść pod nią skakała. Okładka ma stałe 100lvh (okno ze schowanym
+ * paskiem adresu): zdjęcie i tło sięgają do dołu ekranu także przy schowanym pasku, a przy widocznym ich
+ * dół (--pas = lvh − svh) jest pod paskiem. Tekst, mapa i „↓ O wydarzeniu” są w górnych 100svh, więc
+ * zawsze widać je w całości. Na komputerze lvh = svh, więc --pas = 0.
+ * Próg okładki: src/scripts/okladka.ts (komputer) i src/scripts/okladka-dotyk.ts (dotyk: treść przesuwa
+ * transform, po dojeździe okładka znika z układu – html.bez-okladki). Na okładce dotyk nie przewija strony
+ * (touch-action), przesuwa ją skrypt z oporem.
  */
 .okl {
   --m: clamp(20px, 4.5vw, 72px);
   --postep: 0;
   --pas: calc(100lvh - 100svh);
   position: relative;
-  height: calc(100svh + var(--pas));
+  height: 100vh;
+  height: 100lvh;
   min-height: calc(520px + var(--pas));
   margin-top: calc(-1 * var(--wysokosc-paska) - 1px);
   overflow: hidden;
-  border-bottom: var(--pas) solid #0b1628;
   background: radial-gradient(circle at 72% 45%, #16294a 0%, #0b1628 60%);
   color: #fff;
 }
 
-:root.na-okladce .okl {
+:root.na-okladce .okl,
+:root.okl-dotyk.na-okladce .pasek {
   touch-action: pinch-zoom;
+}
+
+/* Dotyk (okladka-dotyk.ts): po dojeździe okładki nie ma w układzie; na górze treści bez gumki iOS i bez
+   „przeciągnij, by odświeżyć”, bo palec w dół wysuwa wtedy okładkę. Dojazd i powrót – przejście transformu. */
+:root.bez-okladki .okl {
+  display: none;
+}
+
+:root.bez-okladki {
+  overscroll-behavior-y: none;
+}
+
+:root.okl-jedzie #tresc {
+  transition: transform var(--okl-czas, 400ms) cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .okl.ciagnie {
@@ -75,7 +90,7 @@
   gap: clamp(24px, 4vw, 72px);
   max-width: 1440px;
   margin-inline: auto;
-  padding: 0 var(--m) clamp(56px, 8svh, 84px);
+  padding: 0 var(--m) calc(clamp(56px, 8svh, 84px) + var(--pas));
 }
 
 .okl__org {
@@ -181,7 +196,7 @@
 .okl__dalej {
   position: absolute;
   left: 50%;
-  bottom: clamp(10px, 2.2svh, 22px);
+  bottom: calc(clamp(10px, 2.2svh, 22px) + var(--pas));
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -303,7 +318,7 @@
   .okl__dalej {
     left: auto;
     right: 12px;
-    bottom: 18px;
+    bottom: calc(18px + var(--pas));
     flex-direction: row-reverse;
     gap: 6px;
     padding: 8px 12px;

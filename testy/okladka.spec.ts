@@ -1,5 +1,5 @@
 /**
- * Okładka strony głównej i próg (frontend v5, src/scripts/okladka.ts): kółko, przeciąganie myszą,
+ * Okładka strony głównej i próg (frontend v5, src/scripts/okladka.ts; dotyk: okladka-dotyk.ts): kółko, przeciąganie myszą,
  * dotyk, klawisze, „↓ O wydarzeniu” i przewinięcie „z zewnątrz”. Przed progiem (1/3 wysokości okna)
  * widok wraca, za progiem dojeżdża do „O wydarzeniu” (góra sekcji pod paskiem) albo na okładkę –
  * nigdy nie zostaje w połowie.
@@ -145,9 +145,31 @@ test.describe('komputer', () => {
 });
 
 test.describe('telefon', () => {
-  test('dotyk na okładce: przed progiem wraca, za progiem jedzie', async ({ page }) => {
+  // Dotyk (src/scripts/okladka-dotyk.ts): okno się nie przewija, treść przesuwa transform, po dojeździe
+  // okładka znika z układu (html.bez-okladki), a „O wydarzeniu” zostaje dokładnie pod paskiem – bez skoku.
+  const celTop = (page: Page) =>
+    page.evaluate(() => Math.round(document.querySelector<HTMLElement>('[data-za-okladka]')!.getBoundingClientRect().top));
+  const pasek = (page: Page) => page.evaluate(() => document.querySelector<HTMLElement>('.pasek')!.offsetHeight);
+  /** Położenia „O wydarzeniu” w kolejnych klatkach, aż do końca jazdy. */
+  const nagrywaj = (page: Page) =>
+    page.evaluate(() => {
+      const w = window as unknown as { __probki: number[] };
+      w.__probki = [];
+      const cel = document.querySelector<HTMLElement>('[data-za-okladka]')!;
+      const klatka = () => {
+        w.__probki.push(Math.round(cel.getBoundingClientRect().top));
+        if (w.__probki.length < 120) requestAnimationFrame(klatka);
+      };
+      requestAnimationFrame(klatka);
+    });
+  const probki = (page: Page) => page.evaluate(() => (window as unknown as { __probki: number[] }).__probki);
+  const stoiDotyk = async (page: Page) => {
+    await expect(page.locator('html')).not.toHaveClass(/okl-jedzie/);
+    await expect.poll(() => page.evaluate(() => document.getElementById('tresc')!.style.transform)).toBe('');
+  };
+
+  test('dotyk: przed progiem wraca, za progiem jedzie, z góry treści palcem w dół – z powrotem na okładkę', async ({ page }) => {
     await page.goto('');
-    const t0 = await gora(page);
     const cdp = await page.context().newCDPSession(page);
     const ciagnij = async (od: number, doY: number) => {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: od }] });
@@ -156,11 +178,52 @@ test.describe('telefon', () => {
       }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
+    const html = page.locator('html');
+    await expect(html).toHaveClass(/okl-dotyk/);
     const prog = await page.evaluate(() => window.innerHeight / 3);
+    const p = await pasek(page);
+
+    // przed progiem – powrót, okno stoi
     await ciagnij(760, 760 - prog / 2);
-    await stoi(page, 0);
+    await stoiDotyk(page);
+    expect(await y(page)).toBe(0);
+    await expect(html).not.toHaveClass(/bez-okladki/);
+
+    // za progiem – dojazd; „O wydarzeniu” jedzie tylko w górę i staje pod paskiem
+    await nagrywaj(page);
     await ciagnij(800, 800 - prog * 1.4);
-    await stoi(page, t0);
-    await expect(page.locator('html')).not.toHaveClass(/na-okladce/);
+    await expect(html).toHaveClass(/bez-okladki/);
+    await stoiDotyk(page);
+    expect(await celTop(page)).toBe(p);
+    const jazda = await probki(page);
+    for (let i = 1; i < jazda.length; i++) expect(jazda[i]!).toBeLessThanOrEqual(jazda[i - 1]! + 1);
+    await expect(html).not.toHaveClass(/na-okladce/);
+
+    // z góry treści palcem w dół przed progiem – okładka chowa się z powrotem, nic się nie przesuwa
+    await ciagnij(300, 300 + prog / 2);
+    await stoiDotyk(page);
+    await expect(html).toHaveClass(/bez-okladki/);
+    expect(await celTop(page)).toBe(p);
+
+    // za progiem – okładka na całym ekranie, okno na górze
+    await ciagnij(250, 250 + prog * 1.4);
+    await expect(html).not.toHaveClass(/bez-okladki/);
+    await stoiDotyk(page);
+    expect(await y(page)).toBe(0);
+    await expect(html).toHaveClass(/na-okladce/);
+  });
+
+  test('dotyk: zmiana wysokości okna (pasek adresu) niczego nie przesuwa', async ({ page }) => {
+    await page.goto('');
+    await page.locator('[data-dalej]').click();
+    await expect(page.locator('html')).toHaveClass(/bez-okladki/);
+    await stoiDotyk(page);
+    await przewinZZewnatrz(page, 500);
+    const przed = await celTop(page);
+    const { width, height } = page.viewportSize()!;
+    await page.setViewportSize({ width, height: height - 56 });
+    await page.waitForTimeout(400);
+    expect(await y(page)).toBe(500);
+    expect(await celTop(page)).toBe(przed);
   });
 });
