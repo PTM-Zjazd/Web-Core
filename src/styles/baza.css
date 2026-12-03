@@ -664,20 +664,104 @@ main.bez-banera {
     linear-gradient(180deg, transparent 45%, var(--baner-dol, var(--dz-dol)) 100%);
 }
 
+/*
+ * Gwiazdozbiór Heweliusza w banerze (src/lib/niebo.ts – banerNieba, BANERY_GW w prototypie).
+ * Komputer: viewBox 1440 × 300 dosunięty do prawego dołu (xMaxYMax meet), więc gwiazdozbiór stoi
+ * zawsze pod paskiem; przy obiektach ich nazwy, w rogu nazwa gwiazdozbioru. Telefon: drugi, mały SVG
+ * w pasie 96 px przy prawej krawędzi, bez podpisów.
+ */
 .baner-dzialu__niebo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
+  overflow: visible;
 }
 
-/* Na wąskim ekranie gwiazdozbiór wchodzi pod tytuł – przygaszony, żeby linie nie przecinały liter. */
-@media (max-width: 700px) {
-  .baner-dzialu__niebo {
-    opacity: 0.4;
+.baner-dzialu__niebo--tel {
+  display: none;
+}
+
+/* Kafelki działu wchodzą na dół banera (−52 px) – gwiazdozbiór kończy się nad nimi. */
+@media (min-width: 700px) {
+  .baner-dzialu--kafelki .baner-dzialu__niebo {
+    bottom: auto;
+    height: calc(100% - 52px);
   }
 }
+
+.baner-dzialu__tlo {
+  fill: #e6edf5;
+}
+
+.baner-dzialu__niebo .linie {
+  fill: none;
+  stroke: var(--dz-jasny);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+
+.baner-dzialu__niebo .kropka {
+  fill: #eef6fb;
+}
+
+.baner-dzialu__niebo--tel .ob__blask {
+  fill: url(#blask-tel);
+}
+
+.ban-et {
+  font-size: 14px;
+  font-weight: 500;
+  fill: #fff;
+  fill-opacity: 0.88;
+  paint-order: stroke;
+  stroke: var(--baner-tlo, var(--dz-gleboki));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.ban-gw {
+  font-size: 13px;
+  font-style: italic;
+  fill: var(--dz-jasny);
+  fill-opacity: 0.62;
+  paint-order: stroke;
+  stroke: var(--baner-tlo, var(--dz-gleboki));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* Obiekty matematyczne (src/lib/glify.ts); wspólne z banerami działów. */
+.ob__blask {
+  fill: url(#blask);
+}
+
+.ob__rdzen {
+  fill: #fff;
+}
+
+.ob__tlo {
+  fill: #0b1628;
+  fill-opacity: 0;
+  stroke: none;
+}
+
+.ob__s {
+  fill: none;
+  stroke: #d6eefa;
+  stroke-opacity: 0.62;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ob__f {
+  fill: #d6eefa;
+  fill-opacity: 0.62;
+}
+
 
 .baner-dzialu__tresc {
   position: relative;
@@ -713,6 +797,52 @@ main.bez-banera {
 
   .baner-dzialu__podtytul {
     font-size: 19px;
+  }
+}
+
+/* Telefon: baner niski (ok. 160 px razem z paskiem), bez ścieżki; tytuł i opis kończą się przed pasem
+   z gwiazdozbiorem. */
+@media (max-width: 699px) {
+  .baner-dzialu {
+    min-height: calc(160px + 1px);
+  }
+
+  .baner-dzialu__niebo {
+    display: none;
+  }
+
+  .baner-dzialu__niebo--tel {
+    display: block;
+    top: calc(var(--wysokosc-paska) + 2px);
+    right: 4px;
+    bottom: 4px;
+    left: auto;
+    width: 96px;
+    height: auto;
+    opacity: 0.55;
+  }
+
+  .baner-dzialu__tresc,
+  .baner-dzialu--kafelki .baner-dzialu__tresc {
+    padding-top: calc(var(--wysokosc-paska) + 14px);
+    padding-right: 108px;
+    padding-bottom: 16px;
+  }
+
+  .baner-dzialu .okruszki {
+    display: none;
+  }
+
+  .baner-dzialu h1 {
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .baner-dzialu__podtytul {
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 1.35;
   }
 }
 
@@ -763,6 +893,13 @@ main.bez-banera {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 10px;
   margin-top: -52px;
+}
+
+/* Telefon: baner jest niski, kafelki stoją pod nim, nie na nim. */
+@media (max-width: 699px) {
+  .kafelki-dzialu {
+    margin-top: 20px;
+  }
 }
 
 .pole {

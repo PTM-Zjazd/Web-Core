@@ -24,6 +24,8 @@ export const en: Napisy = {
     szczegoly: 'Details',
     sciezka: 'Breadcrumb',
     stronaGlowna: 'Home',
+    gwiazdozbiorHeweliusza: 'constellation of Hevelius',
+    dawnyGwiazdozbiorHeweliusza: 'former constellation of Hevelius',
     wymagaJs: 'This feature needs a browser with JavaScript turned on.',
     trybCiemny: 'Dark mode',
     drugiJezyk: 'Wersja polska',

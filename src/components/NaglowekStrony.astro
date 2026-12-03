@@ -1,7 +1,8 @@
 ---
 /**
- * Baner działu i jego podstron (makieta v4): zdjęcie działu z prawej, przyciemnione kolorem działu
- * (z prawej widoczne, z lewej ciemno), gwiazdozbiór Heweliusza poniżej paska, ścieżka
+ * Baner działu i jego podstron (makieta v4, motyw v5): zdjęcie działu z prawej, przyciemnione kolorem
+ * działu (z prawej widoczne, z lewej ciemno), gwiazdozbiór Heweliusza z obiektami matematycznymi
+ * poniżej paska (src/lib/niebo.ts – banerNieba; na telefonie mały, w pasie przy prawej krawędzi), ścieżka
  * „← Strona główna › Dział › Podstrona”, tytuł i podtytuł w jasnym kolorze działu.
  *
  * Baner zaczyna się pod paskiem (pasek jest półprzezroczysty). Strona działu z kafelkami pod banerem
@@ -10,10 +11,10 @@
  * z gwiazdozbiorem Lutni.
  */
 import { Image } from 'astro:assets';
-import { BANERY, kluczGwiazdozbioru, type Dzial } from '../banery';
+import { BANERY, kluczBanera, type Dzial } from '../banery';
 import { jezykStrony, sciezka, t } from '../i18n';
 import type { KluczStrony } from '../i18n/pl';
-import { gwiazdozbior } from '../lib/niebo';
+import { banerNieba } from '../lib/niebo';
 import { dzialStrony } from '../nawigacja';
 
 interface Ogniwo {
@@ -55,7 +56,11 @@ if (!stronaDzialu) {
   ogniwa.push({ nazwa: tytul });
 }
 const zdjecie = dzial ? BANERY[dzial] : null;
-const niebo = gwiazdozbior(kluczGwiazdozbioru(dzial));
+const niebo = banerNieba(kluczBanera(strona, dzial), {
+  jezyk,
+  heweliusz: napisy.ogolne.gwiazdozbiorHeweliusza,
+  dawny: napisy.ogolne.dawnyGwiazdozbiorHeweliusza,
+});
 ---
 
 <section class:list={['baner-dzialu', { 'baner-dzialu--kafelki': kafelki, 'baner-dzialu--foto': zdjecie }]}>
@@ -75,12 +80,7 @@ const niebo = gwiazdozbior(kluczGwiazdozbioru(dzial));
       </>
     )
   }
-  <svg class="baner-dzialu__niebo" viewBox="0 0 1440 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
-    <g fill="#fff">{niebo.tlo.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}</g>
-    <polyline points={niebo.linia} fill="none" stroke="var(--dz-jasny)" stroke-width="1.5"></polyline>
-    <g fill="#fff">{niebo.gwiazdy.map((s) => <circle cx={s.x} cy={s.y} r="3.2" />)}</g>
-    <text x={niebo.lx} y={niebo.ly} font-style="italic" font-size="17" fill="var(--dz-jasny)">{niebo.nazwa}</text>
-  </svg>
+  <Fragment set:html={niebo.komputer + niebo.telefon} />
   <div class="kontener baner-dzialu__tresc">
     <nav class="okruszki" aria-label={napisy.ogolne.sciezka}>
       <ol>

@@ -12,7 +12,8 @@ import kamienice from './assets/zdjecia/baner-uczestnicy-kamienice.jpg';
 import panoramaNoca from './assets/zdjecia/baner-pobyt-panorama.jpg';
 import neptun from './assets/zdjecia/baner-oforum-neptun-hd.jpg';
 import zuraw from './assets/zdjecia/zuraw-noc-1600.jpg';
-import type { KluczGwiazdozbioru } from './lib/niebo';
+import type { KluczStrony } from './i18n/pl';
+import type { KluczBanera } from './lib/niebo';
 
 export type Dzial = 'program' | 'rejestracja' | 'uczestnicy' | 'pobyt' | 'o-forum';
 
@@ -40,7 +41,11 @@ export const BANERY: Record<Dzial, ZdjecieBanera> = {
   'o-forum': ZDJECIA.neptun,
 };
 
-/** Gwiazdozbiór banera: dział albo granat stron spoza działów. */
-export function kluczGwiazdozbioru(dzial: Dzial | null): KluczGwiazdozbioru {
+/**
+ * Gwiazdozbiór banera: dział, Panel uczestnika i jego podstrony (Trójkąt Mniejszy – kolor i zdjęcie
+ * zostają z Rejestracji) albo strony tekstowe spoza działów (Lutnia).
+ */
+export function kluczBanera(strona: KluczStrony, dzial: Dzial | null): KluczBanera {
+  if (strona === 'panel' || strona.startsWith('panel/')) return 'panel';
   return dzial ?? 'info';
 }

@@ -423,77 +423,315 @@ export function mapaNieba(o: OpcjeMapy): string {
 
 /* ---------------------------------------------------------------- pomocnicze (banery) */
 
-type Gwiazda = [ra: number, dec: number];
+/* ---------------------------------------------------------------- banery działów */
 
-const f1 = (x: number) => x.toFixed(1);
+/** Baner: dział, Panel uczestnika (Trójkąt Mniejszy) albo strony tekstowe spoza działów (Lutnia). */
+export type KluczBanera = 'program' | 'rejestracja' | 'panel' | 'uczestnicy' | 'pobyt' | 'o-forum' | 'info';
 
-export interface Punkt {
-  x: string;
-  y: string;
+/** Obiekt na banerze: glif i jego nazwa po polsku i po angielsku. */
+type ObiektBanera = [NazwaGlifu, string, string];
+
+interface GwiazdozbiorBanera {
+  gw: string;
+  /** Jaki to gwiazdozbiór (podpis w rogu): Heweliusza, dawny Heweliusza albo klasyczny (Lutnia). */
+  rodzaj: 'heweliusz' | 'dawny' | 'klasyczny';
+  s: GwiazdaKatalogu[];
+  l: [number, number][];
+  /** Obiekty z dziedziny działu, od najjaśniejszej gwiazdy (Lutnia – bez obiektów). */
+  ob: ObiektBanera[];
+  /** Ziarno 80 gwiazdek tła (jak w prototypie). */
+  ziarno: number;
 }
 
-export interface PunktTla extends Punkt {
-  r: string;
-  o: string;
-}
+const zNieba = (gw: string) => {
+  const d = NIEBO.find((x) => x.gw === gw) ?? KLASYCZNE.find((x) => x.gw === gw);
+  if (!d) throw new Error(`Brak gwiazdozbioru ${gw}`);
+  return { s: d.s, l: d.l };
+};
 
-/* ---------------------------------------------------------------- gwiazdozbiory banerów */
+/**
+ * Gwiazdozbiory banerów – wyłącznie Heweliusza (wprowadzone w „Firmamentum Sobiescianum”, Gdańsk 1690),
+ * obiekty z dziedziny działu (tej samej co na mapie). BANERY_GW w prototypie.
+ */
+export const BANERY_GW: Record<KluczBanera, GwiazdozbiorBanera> = {
+  program: {
+    gw: 'Jaszczurka',
+    rodzaj: 'heweliusz',
+    ...zNieba('Jaszczurka'),
+    ob: [
+      ['punktStaly', 'Punkt stały cos x = x', 'Fixed point cos x = x'],
+      ['lorenz', 'Atraktor Lorenza', 'Lorenz attractor'],
+      ['lissajous', 'Krzywa Lissajous', 'Lissajous curve'],
+      ['kardioida', 'Kardioida z cięciw', 'Cardioid from chords'],
+    ],
+    ziarno: 137,
+  },
+  rejestracja: {
+    gw: 'Psy Gończe',
+    rodzaj: 'heweliusz',
+    ...zNieba('Psy Gończe'),
+    ob: [
+      ['petersen', 'Graf Petersena', 'Petersen graph'],
+      ['mosty', 'Mosty Królewca', 'Bridges of Königsberg'],
+      ['k5', 'Graf pełny K₅', 'Complete graph K₅'],
+      ['hiperkostka', 'Hiperkostka Q₄', 'Hypercube Q₄'],
+    ],
+    ziarno: 46,
+  },
+  uczestnicy: {
+    gw: 'Ryś',
+    rodzaj: 'heweliusz',
+    ...zNieba('Ryś'),
+    ob: [
+      ['sito', 'Sito Eratostenesa', 'Sieve of Eratosthenes'],
+      ['fibonacci', 'Spirala Fibonacciego', 'Fibonacci spiral'],
+      ['kardioida', 'Mnożenie przez 2 mod 36', 'Multiplication by 2 mod 36'],
+      ['krata', 'Krata w ℤ²', 'Lattice in ℤ²'],
+    ],
+    ziarno: 46,
+  },
+  pobyt: {
+    gw: 'Tarcza',
+    rodzaj: 'heweliusz',
+    s: [[18.587, -8.24, 3.85], [18.786, -4.75, 4.22], [18.487, -14.57, 4.67], [18.705, -9.05, 4.72], [18.725, -8.28, 4.88]],
+    l: [[1, 0], [0, 2], [2, 3], [3, 1], [3, 4]],
+    ob: [
+      ['dwudziestoscian', 'Dwudziestościan foremny', 'Regular icosahedron'],
+      ['epicykloida', 'Epicykloida', 'Epicycloid'],
+      ['reuleaux', 'Trójkąt Reuleaux', 'Reuleaux triangle'],
+      ['szescian', 'Sześcian', 'Cube'],
+    ],
+    ziarno: 85,
+  },
+  panel: {
+    gw: 'Trójkąt Mniejszy',
+    rodzaj: 'dawny',
+    ...zNieba('Trójkąt Mniejszy'),
+    ob: [
+      ['gauss', 'Rozkład normalny', 'Normal distribution'],
+      ['galton', 'Deska Galtona', 'Galton board'],
+      ['bladzenie', 'Błądzenie losowe', 'Random walk'],
+      ['pierwiastki', 'Pierwiastki z jedności', 'Roots of unity'],
+    ],
+    ziarno: 98,
+  },
+  'o-forum': {
+    gw: 'Sekstant',
+    rodzaj: 'heweliusz',
+    s: [[10.132, -0.37, 4.49], [9.875, -8.11, 5.05], [10.505, -0.64, 5.07], [10.491, -2.74, 5.21], [10.294, -8.07, 5.24]],
+    l: [[1, 0], [0, 2], [2, 3], [3, 4], [4, 1]],
+    ob: [
+      ['mobius', 'Wstęga Möbiusa', 'Möbius strip'],
+      ['koniczyna', 'Węzeł koniczyny', 'Trefoil knot'],
+      ['torus', 'Torus', 'Torus'],
+      ['osemka', 'Węzeł ósemkowy', 'Figure-eight knot'],
+    ],
+    ziarno: 111,
+  },
+  /** Strony tekstowe spoza działów (polityka prywatności, deklaracja dostępności, o stronie): Lutnia bez obiektów. */
+  info: { gw: 'Lutnia', rodzaj: 'klasyczny', ...zNieba('Lutnia'), ob: [], ziarno: 59 },
+};
 
-/** Gwiazdozbiór każdego działu (z atlasu Heweliusza „Firmamentum Sobiescianum”). */
-export const GWIAZDOZBIORY = {
-  program: { nazwa: 'Ryś', gwiazdy: [[6.33, 59.0], [6.95, 58.4], [7.45, 49.2], [8.38, 43.2], [9.31, 36.8], [9.35, 34.4]] },
-  rejestracja: { nazwa: 'Jaszczurka', gwiazdy: [[22.39, 52.2], [22.52, 50.3], [22.41, 49.5], [22.49, 47.7], [22.35, 46.5], [22.51, 43.1], [22.27, 37.7]] },
-  uczestnicy: { nazwa: 'Tarcza Sobieskiego', gwiazdy: [[18.49, -14.57], [18.7, -9.05], [18.73, -8.28], [18.79, -4.75], [18.59, -8.24], [18.49, -14.57]] },
-  pobyt: { nazwa: 'Lisek', gwiazdy: [[19.27, 21.39], [19.48, 24.67], [19.89, 24.08], [20.02, 27.75], [20.25, 27.81]] },
-  'o-forum': { nazwa: 'Mały Lew', gwiazdy: [[9.57, 36.4], [10.12, 35.24], [10.43, 33.8], [10.46, 36.71], [10.89, 34.21]] },
-  /** Strony tekstowe spoza działów (polityka prywatności, deklaracja dostępności, o stronie). */
-  info: { nazwa: 'Lutnia', gwiazdy: [[18.74, 39.67], [18.615, 38.78], [18.746, 37.6], [18.908, 36.9], [18.982, 32.69], [18.835, 33.36], [18.746, 37.6]] },
-} satisfies Record<string, { nazwa: string; gwiazdy: Gwiazda[] }>;
-
-export type KluczGwiazdozbioru = keyof typeof GWIAZDOZBIORY;
-
-export interface Gwiazdozbior {
-  nazwa: string;
-  gwiazdy: Punkt[];
-  linia: string;
-  tlo: PunktTla[];
-  lx: string;
-  ly: string;
+interface PunktBanera {
+  x: number;
+  y: number;
+  g?: NazwaGlifu;
+  /** Nazwa obiektu (podpis). */
+  n?: string;
 }
 
 /**
- * Gwiazdozbiór w SVG 1440 × 360, wpisany w prostokąt przy prawej krawędzi, poniżej paska
- * (y od 112 px). Tło: 90 drobnych gwiazd w prawej części banera.
+ * Gwiazdozbiór w prostokącie: rzut gnomoniczny wokół środka gwiazdozbioru (wschód w lewo, północ
+ * w górę), obrót z listy kątów dobrany tak, żeby figura była jak największa; dosunięta do prawej.
  */
-export function gwiazdozbior(klucz: KluczGwiazdozbioru): Gwiazdozbior {
-  const { nazwa, gwiazdy } = GWIAZDOZBIORY[klucz];
-  const ziarno = 101 + Object.keys(GWIAZDOZBIORY).indexOf(klucz) * 37;
-  const box = { x2: 1380, w: 460, y1: 112, h: 180 };
-  const dec0 = gwiazdy.reduce((a, q) => a + q[1], 0) / gwiazdy.length;
-  const cs = Math.cos((dec0 * Math.PI) / 180);
-  const xy = gwiazdy.map(([ra, dec]) => [-ra * 15 * cs, -dec] as const);
-  const xs = xy.map((p) => p[0]);
-  const ys = xy.map((p) => p[1]);
-  const minx = Math.min(...xs);
-  const maxx = Math.max(...xs);
-  const miny = Math.min(...ys);
-  const maxy = Math.max(...ys);
-  const sc = Math.min(box.w / Math.max(maxx - minx, 1), box.h / Math.max(maxy - miny, 1));
-  const ox = box.x2 - (maxx - minx) * sc;
-  const oy = box.y1 + (box.h - (maxy - miny) * sc) / 2;
-  const punkty = xy.map(([x, y]) => ({ x: f1(ox + (x - minx) * sc), y: f1(oy + (y - miny) * sc) }));
-  const rnd = losowe(ziarno);
-  const tlo: PunktTla[] = [];
-  for (let i = 0; i < 90; i++) {
-    tlo.push({ x: f1(560 + rnd() * 880), y: f1(76 + rnd() * 284), r: (0.5 + rnd() * 1.1).toFixed(2), o: (0.15 + rnd() * 0.45).toFixed(2) });
+function gwiazdozbiorWProstokacie(s: GwiazdaKatalogu[], box: { x: number; y: number; w: number; h: number }, katy: number[]): PunktBanera[] {
+  const v = s.map(([ra, dec]) => {
+    const a = (ra * 15 * Math.PI) / 180;
+    const b = (dec * Math.PI) / 180;
+    return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)] as const;
+  });
+  const c = v.reduce((acc, q) => [acc[0] + q[0], acc[1] + q[1], acc[2] + q[2]] as const, [0, 0, 0] as const);
+  const cl = Math.hypot(...c);
+  const cc = [c[0] / cl, c[1] / cl, c[2] / cl] as const;
+  const el = Math.hypot(cc[1], cc[0]) || 1;
+  const e = [-cc[1] / el, cc[0] / el, 0] as const;
+  const n = [cc[1] * e[2] - cc[2] * e[1], cc[2] * e[0] - cc[0] * e[2], cc[0] * e[1] - cc[1] * e[0]] as const;
+  const dot = (p: readonly number[], q: readonly number[]) => p[0]! * q[0]! + p[1]! * q[1]! + p[2]! * q[2]!;
+  const pl = v.map((p) => {
+    const w = dot(p, cc);
+    return [-dot(p, e) / w, -dot(p, n) / w] as const;
+  });
+  let naj: { sk: number; r: (readonly [number, number])[]; x0: number; x1: number; y0: number; y1: number } | null = null;
+  for (const kat of katy) {
+    const co = Math.cos((kat * Math.PI) / 180);
+    const si = Math.sin((kat * Math.PI) / 180);
+    const r = pl.map(([x, y]) => [x * co - y * si, x * si + y * co] as const);
+    const xs = r.map((q) => q[0]);
+    const ys = r.map((q) => q[1]);
+    const x0 = Math.min(...xs);
+    const x1 = Math.max(...xs);
+    const y0 = Math.min(...ys);
+    const y1 = Math.max(...ys);
+    const sk = Math.min(box.w / Math.max(x1 - x0, 1e-6), box.h / Math.max(y1 - y0, 1e-6));
+    if (!naj || sk > naj.sk * 1.04) naj = { sk, r, x0, x1, y0, y1 };
   }
-  return {
-    nazwa,
-    gwiazdy: punkty,
-    linia: punkty.map((p) => `${p.x},${p.y}`).join(' '),
-    tlo,
-    // Podpis pod lewym skrajem figury, ale tak, żeby zmieścił się przed prawą krawędzią (17 px kursywą ≈ 8,5 px na znak).
-    lx: f1(Math.min(Math.min(...punkty.map((p) => Number(p.x))) - 10, 1425 - nazwa.length * 8.5)),
-    ly: f1(Math.max(...punkty.map((p) => Number(p.y))) + 34),
+  const { sk, r, x0, x1, y0, y1 } = naj!;
+  const ox = box.x + box.w - (x1 - x0) * sk;
+  const oy = box.y + (box.h - (y1 - y0) * sk) / 2;
+  return r.map(([x, y]) => ({ x: Number(f(ox + (x - x0) * sk)), y: Number(f(oy + (y - y0) * sk)) }));
+}
+
+/**
+ * Obiekty tylko tam, gdzie gwiazda ma wokół siebie miejsce: od najjaśniejszej, dopóki starczy obiektów
+ * dziedziny. Obiekt musi być ≥ 2R + odstępG od innych obiektów i ≥ R + odstępK od każdej innej gwiazdy.
+ */
+function zObiektami(pkt: PunktBanera[], d: GwiazdozbiorBanera, jezyk: 'pl' | 'en', R: number, odstepG: number, odstepK: number): PunktBanera[] {
+  const kolejnosc = pkt.map((_, i) => i).sort((p, q) => d.s[p]![2] - d.s[q]![2]);
+  const glify: number[] = [];
+  const wynik = pkt.map((p) => ({ ...p }));
+  let k = 0;
+  for (const i of kolejnosc) {
+    if (k >= d.ob.length) break;
+    const { x, y } = pkt[i]!;
+    const okG = glify.every((j) => Math.hypot(x - pkt[j]!.x, y - pkt[j]!.y) >= 2 * R + odstepG);
+    const okK = pkt.every((q, j) => j === i || Math.hypot(x - q.x, y - q.y) >= R + odstepK);
+    if (okG && okK) {
+      const [g, pl, en] = d.ob[k++]!;
+      wynik[i]!.g = g;
+      wynik[i]!.n = jezyk === 'en' ? en : pl;
+      glify.push(i);
+    }
+  }
+  return wynik;
+}
+
+function linieBanera(l: [number, number][], pkt: PunktBanera[], rGlif: number, rKropka: number): string {
+  return l
+    .map(([i, j]) => {
+      const a = pkt[i]!;
+      const b = pkt[j]!;
+      return odcinek({ x: a.x, y: a.y, m: 0 }, { x: b.x, y: b.y, m: 0 }, a.g ? rGlif : rKropka, b.g ? rGlif : rKropka);
+    })
+    .join('');
+}
+
+/**
+ * Podpisy na banerze (tylko komputer): nazwa przy każdym obiekcie bez kolizji i dyskretnie w rogu nazwa
+ * gwiazdozbioru. Jak w prototypie: pierwsze wolne z sześciu miejsc (pod, nad, z prawej, z lewej, niżej,
+ * wyżej). Gdy żadne nie jest wolne (ciasno, np. dwa obiekty Rysia obok siebie), dochodzą miejsca
+ * ukośne i pole o 8 px wyższe, a na końcu wybór miejsca o najmniejszym nachodzeniu na zajęte – prototyp
+ * dawał wtedy podpis pod obiektem, nawet na innym podpisie.
+ */
+function podpisyBanera(pkt: PunktBanera[], podpisGw: string, skala: number): string {
+  const R = 9 * skala;
+  type Pudlo = { x0: number; x1: number; y0: number; y1: number };
+  const zajete: Pudlo[] = pkt.map((p) => {
+    const r = p.g ? R : 4;
+    return { x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r };
+  });
+  const koliduje = (b: Pudlo) => zajete.some((z) => !(b.x1 < z.x0 || b.x0 > z.x1 || b.y1 < z.y0 || b.y0 > z.y1));
+  const nachodzi = (b: Pudlo) =>
+    zajete.reduce((s, z) => s + Math.max(0, Math.min(b.x1, z.x1) - Math.max(b.x0, z.x0)) * Math.max(0, Math.min(b.y1, z.y1) - Math.max(b.y0, z.y0)), 0);
+  const pudlo = (x: number, y: number, a: string, w: number, h: number): Pudlo => {
+    const x0 = a === 'middle' ? x - w / 2 : a === 'start' ? x : x - w;
+    return { x0, x1: x0 + w, y0: y - h + 3, y1: y + 4 };
   };
+  // Pole podpisów; `gora` 56 w drugiej próbie – nadal pod paskiem (przy banerze 360 px skala viewBoxu ≤ 1,2).
+  const wPolu = (b: Pudlo, gora = 64) => b.x0 >= 600 && b.x1 <= 1436 && b.y0 >= gora && b.y1 <= 297;
+  let wynik = '';
+  for (const p of pkt.filter((q) => q.g && q.n)) {
+    const w = p.n!.length * 7.4 + 4;
+    const opcje: [number, number, string][] = [
+      [0, R + 18, 'middle'],
+      [0, -R - 9, 'middle'],
+      [R + 9, 5, 'start'],
+      [-R - 9, 5, 'end'],
+      [0, R + 34, 'middle'],
+      [0, -R - 25, 'middle'],
+      [R + 9, -12, 'start'],
+      [-R - 9, -12, 'end'],
+      [R + 9, 22, 'start'],
+      [-R - 9, 22, 'end'],
+    ];
+    let wyb: { x: number; y: number; a: string; b: Pudlo } | null = null;
+    let zapas: { x: number; y: number; a: string; b: Pudlo; n: number } | null = null;
+    for (const gora of [64, 56]) {
+      for (const [dx, dy, a] of opcje) {
+        const x = p.x + dx;
+        const y = p.y + dy;
+        const b = pudlo(x, y, a, w, 15);
+        if (!wPolu(b, gora)) continue;
+        if (!koliduje(b)) {
+          wyb = { x, y, a, b };
+          break;
+        }
+        const n = nachodzi(b);
+        if (!zapas || n < zapas.n) zapas = { x, y, a, b, n };
+      }
+      if (wyb) break;
+    }
+    wyb ??= zapas ?? { x: p.x, y: p.y + R + 18, a: 'middle', b: pudlo(p.x, p.y + R + 18, 'middle', w, 15) };
+    zajete.push(wyb.b);
+    wynik += `<text class="ban-et" x="${f(wyb.x)}" y="${f(wyb.y)}" text-anchor="${wyb.a}">${esc(p.n!)}</text>`;
+  }
+  const wg = podpisGw.length * 6.4;
+  let pg: [number, number, string] = [1428, 290, 'end'];
+  for (const m of [[1428, 290, 'end'], [1428, 80, 'end'], [620, 290, 'start']] as [number, number, string][]) {
+    if (!koliduje(pudlo(m[0], m[1], m[2], wg, 14))) {
+      pg = m;
+      break;
+    }
+  }
+  wynik += `<text class="ban-gw" x="${pg[0]}" y="${pg[1]}" text-anchor="${pg[2]}">${esc(podpisGw)}</text>`;
+  return wynik;
+}
+
+const katy = (od: number, doK: number, krok: number) => Array.from({ length: Math.floor((doK - od) / krok) + 1 }, (_, i) => od + i * krok);
+
+export interface OpcjeBanera {
+  jezyk: 'pl' | 'en';
+  /** Dopisek do nazwy w rogu: „gwiazdozbiór Heweliusza”, „dawny gwiazdozbiór Heweliusza”. */
+  heweliusz: string;
+  dawny: string;
+}
+
+/**
+ * Gwiazdozbiór banera jako dwa SVG (BANERY_GW, banerSVG w prototypie):
+ * - komputer: viewBox 1440 × 300 (xMaxYMax meet), prostokąt x 860, y 82, w 480, h 180 (zawsze pod
+ *   paskiem), obrót −90…90° co 5°, 80 gwiazdek tła, linie w jasnym kolorze działu, obiekty w skali 1,7
+ *   (odstępy 12/9) z nazwami i nazwą gwiazdozbioru w rogu;
+ * - telefon: pas 96 × 104 przy prawej krawędzi, prostokąt 84 × 84, obrót 0–165° co 15°, obiekty w skali
+ *   0,72, bez podpisów.
+ * Oba dekoracyjne (aria-hidden).
+ */
+export function banerNieba(klucz: KluczBanera, o: OpcjeBanera): { komputer: string; telefon: string } {
+  const d = BANERY_GW[klucz];
+  const rnd = losowe(d.ziarno);
+  let tlo = '';
+  for (let i = 0; i < 80; i++) {
+    tlo += `<circle cx="${f(600 + rnd() * 840)}" cy="${f(64 + rnd() * 230)}" r="${f(0.5 + rnd() * 1.1)}" opacity="${f(0.15 + rnd() * 0.45)}"/>`;
+  }
+  const podpisGw = d.rodzaj === 'klasyczny' ? d.gw : `${d.gw} · ${d.rodzaj === 'dawny' ? o.dawny : o.heweliusz}`;
+
+  const pc = zObiektami(gwiazdozbiorWProstokacie(d.s, { x: 860, y: 82, w: 480, h: 180 }, katy(-90, 90, 5)), d, o.jezyk, 9 * 1.7, 12, 9);
+  const komputer =
+    `<svg class="baner-dzialu__niebo" viewBox="0 0 1440 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">` +
+    `<defs>${BLASK('blask')}</defs><g class="baner-dzialu__tlo">${tlo}</g>` +
+    `<path class="linie" d="${linieBanera(d.l, pc, 17, 5)}"/>` +
+    pc.filter((q) => !q.g).map((q) => gwiazdaSVG(q, 1.7)).join('') +
+    pc.filter((q) => q.g).map((q) => gwiazdaSVG(q, 1.7)).join('') +
+    podpisyBanera(pc, podpisGw, 1.7) +
+    `</svg>`;
+
+  const tel = zObiektami(gwiazdozbiorWProstokacie(d.s, { x: 6, y: 12, w: 84, h: 84 }, katy(0, 165, 15)), d, o.jezyk, 9 * 0.72, 3, 3);
+  const telefon =
+    `<svg class="baner-dzialu__niebo baner-dzialu__niebo--tel" viewBox="0 0 96 104" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false">` +
+    // Własny gradient blasku: SVG komputera jest na telefonie ukryty (display: none), a gradient
+    // z ukrytego SVG nie zawsze się rysuje.
+    `<defs>${BLASK('blask-tel')}</defs>` +
+    `<path class="linie" d="${linieBanera(d.l, tel, 7.5, 2.5)}"/>` +
+    tel.filter((q) => !q.g).map((q) => `<circle class="kropka" cx="${f(q.x)}" cy="${f(q.y)}" r="1.3"/>`).join('') +
+    tel.filter((q) => q.g).map((q) => gwiazdaSVG(q, 0.72)).join('') +
+    `</svg>`;
+  return { komputer, telefon };
 }

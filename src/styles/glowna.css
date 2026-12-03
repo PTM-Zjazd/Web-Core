@@ -392,36 +392,7 @@
   opacity: 0.85;
 }
 
-/* Obiekty matematyczne (src/lib/glify.ts); wspólne z banerami działów. */
-.ob__blask {
-  fill: url(#blask);
-}
-
-.ob__rdzen {
-  fill: #fff;
-}
-
-.ob__tlo {
-  fill: #0b1628;
-  fill-opacity: 0;
-  stroke: none;
-}
-
-.ob__s {
-  fill: none;
-  stroke: #d6eefa;
-  stroke-opacity: 0.62;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.ob__f {
-  fill: #d6eefa;
-  fill-opacity: 0.62;
-}
-
+/* Obiekty działów na mapie – białe (wspólna podstawa .ob__* w baza.css). */
 .ob--dzial .ob__s {
   stroke: #fff;
   stroke-opacity: 0.95;

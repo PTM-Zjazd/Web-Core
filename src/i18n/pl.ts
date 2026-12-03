@@ -23,6 +23,10 @@ export const pl = {
     szczegoly: 'Szczegóły',
     sciezka: 'Ścieżka',
     stronaGlowna: 'Strona główna',
+    /** Podpis w rogu banera działu: „Jaszczurka · gwiazdozbiór Heweliusza”. */
+    gwiazdozbiorHeweliusza: 'gwiazdozbiór Heweliusza',
+    /** Podpis w rogu banera Panelu uczestnika: „Trójkąt Mniejszy · dawny gwiazdozbiór Heweliusza”. */
+    dawnyGwiazdozbiorHeweliusza: 'dawny gwiazdozbiór Heweliusza',
     wymagaJs: 'Ta funkcja działa w przeglądarce z włączonym JavaScriptem.',
     trybCiemny: 'Tryb ciemny',
     /** Przełącznik języka w pasku: nazwa drugiej wersji w jej języku i skrót. */
