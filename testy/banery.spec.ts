@@ -1,7 +1,8 @@
 /**
  * Banery działów (frontend v5, część 5): gwiazdozbiór Heweliusza z obiektami matematycznymi, przy
  * obiektach ich nazwy, w rogu nazwa gwiazdozbioru; Panel uczestnika – Trójkąt Mniejszy, strony
- * tekstowe – Lutnia bez obiektów. Telefon: baner niski, bez ścieżki i podpisów, mały gwiazdozbiór.
+ * tekstowe – Lutnia bez obiektów. Zdjęcie na 64 % szerokości, gwiazdozbiór w kontenerze 1440 px
+ * bez powiększania. Telefon: baner niski, bez ścieżki i podpisów, mały gwiazdozbiór.
  */
 import { devices, expect, test } from '@playwright/test';
 
@@ -29,6 +30,50 @@ test.describe('komputer', () => {
       const dolPaska = await page.locator('.pasek').evaluate((el) => el.getBoundingClientRect().bottom);
       const gora = await niebo.evaluate((svg) => Math.min(...[...svg.querySelectorAll('.ob, .ban-et, .ban-gw')].map((el) => el.getBoundingClientRect().top)));
       expect(gora).toBeGreaterThan(dolPaska);
+    });
+  }
+
+  // Zdjęcie na 64 % szerokości, gwiazdozbiór w kontenerze 1440 px i bez powiększania: podpisy w banerze,
+  // na ekranie 14 px (obiekty) i 13 px (nazwa gwiazdozbioru), bez nachodzenia na siebie i na tytuł.
+  for (const szerokosc of [1440, 1920, 2560]) {
+    test(`${szerokosc} px: zdjęcie od 36 %, podpisy w banerze, 14 i 13 px, bez nachodzenia`, async ({ page }) => {
+      await page.setViewportSize({ width: szerokosc, height: 900 });
+      for (const adres of ['program/abstrakty/', 'uczestnicy/', 'rejestracja/formularz/', 'pobyt/', 'o-forum/', 'panel/', 'en/program/abstrakty/', 'en/uczestnicy/', 'en/rejestracja/formularz/', 'en/pobyt/', 'en/o-forum/', 'en/panel/']) {
+        await page.goto(adres);
+        const r = await page.evaluate((PC) => {
+          const ban = document.querySelector('.baner-dzialu')!.getBoundingClientRect();
+          const foto = document.querySelector('.baner-dzialu__foto')!.getBoundingClientRect();
+          const svg = document.querySelector<SVGSVGElement>(PC)!;
+          const skala = svg.getScreenCTM()!.a;
+          const zakres = document.createRange();
+          zakres.selectNodeContents(document.querySelector('.baner-dzialu h1')!);
+          const h1 = zakres.getBoundingClientRect();
+          const et = [...svg.querySelectorAll('.ban-et')].map((e) => e.getBoundingClientRect());
+          const gw = svg.querySelector('.ban-gw')!.getBoundingClientRect();
+          const zachodzi = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          return {
+            foto: (foto.left - ban.left) / ban.width,
+            prawaSvg: Math.round(innerWidth - svg.getBoundingClientRect().right),
+            skala,
+            poza: [...et, gw].filter((e) => e.left < ban.left || e.right > ban.right || e.top < ban.top || e.bottom > ban.bottom).length,
+            odstepGw: ban.right - gw.right,
+            pxEt: [...new Set([...svg.querySelectorAll('.ban-et')].map((e) => parseFloat(getComputedStyle(e).fontSize) * skala))],
+            pxGw: parseFloat(getComputedStyle(svg.querySelector('.ban-gw')!).fontSize) * skala,
+            naSiebie: et.filter((a, i) => et.some((b, j) => j > i && zachodzi(a, b))).length,
+            naTytul: [...et, gw].filter((e) => zachodzi(e, h1)).length,
+          };
+        }, PC);
+        expect(r.foto, adres).toBeGreaterThanOrEqual(0.35);
+        expect(r.foto, adres).toBeLessThanOrEqual(0.55);
+        expect(r.prawaSvg, adres).toBe(Math.max(0, (szerokosc - 1440) / 2));
+        expect(r.skala, adres).toBeLessThanOrEqual(1);
+        expect(r.poza, adres).toBe(0);
+        expect(r.odstepGw, adres).toBeGreaterThanOrEqual(16);
+        expect(r.pxEt, adres).toEqual([14]);
+        expect(r.pxGw, adres).toBe(13);
+        expect(r.naSiebie, adres).toBe(0);
+        expect(r.naTytul, adres).toBe(0);
+      }
     });
   }
 

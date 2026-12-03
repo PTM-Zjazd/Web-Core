@@ -617,30 +617,35 @@ function linieBanera(l: [number, number][], pkt: PunktBanera[], rGlif: number, r
 
 /**
  * Podpisy na banerze (tylko komputer): nazwa przy każdym obiekcie bez kolizji i dyskretnie w rogu nazwa
- * gwiazdozbioru. Jak w prototypie: pierwsze wolne z sześciu miejsc (pod, nad, z prawej, z lewej, niżej,
- * wyżej). Gdy żadne nie jest wolne (ciasno, np. dwa obiekty Rysia obok siebie), dochodzą miejsca
- * ukośne i pole o 8 px wyższe, a na końcu wybór miejsca o najmniejszym nachodzeniu na zajęte – prototyp
- * dawał wtedy podpis pod obiektem, nawet na innym podpisie.
+ * gwiazdozbioru (podpisyBanera w prototypie). Najpierw pierwsze wolne miejsce (pod, nad, z prawej,
+ * z lewej, niżej, wyżej, ukośnie) w polu x ≥ 600, y 64–297 (zawsze pod paskiem). Gdy żadne nie jest
+ * wolne, miejsce o najmniejszym nachodzeniu na zajęte; wyjście poza pole w poziomie kosztuje 40 razy
+ * więcej, w pionie (pod pasek, pod kafelki) i za prawą krawędź – nie wolno.
+ * `tytul` – szacowane pudło tytułu banera w układzie viewBoxu: podpisy go omijają (długi tytuł,
+ * np. „Abstrakty i prelegenci”, sięga w pole gwiazdozbioru).
  */
-function podpisyBanera(pkt: PunktBanera[], podpisGw: string, skala: number): string {
+type Pudlo = { x0: number; x1: number; y0: number; y1: number };
+
+function podpisyBanera(pkt: PunktBanera[], podpisGw: string, skala: number, tytul: Pudlo | null): string {
   const R = 9 * skala;
-  type Pudlo = { x0: number; x1: number; y0: number; y1: number };
   const zajete: Pudlo[] = pkt.map((p) => {
     const r = p.g ? R : 4;
     return { x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r };
   });
+  if (tytul) zajete.push(tytul);
   const koliduje = (b: Pudlo) => zajete.some((z) => !(b.x1 < z.x0 || b.x0 > z.x1 || b.y1 < z.y0 || b.y0 > z.y1));
   const nachodzi = (b: Pudlo) =>
     zajete.reduce((s, z) => s + Math.max(0, Math.min(b.x1, z.x1) - Math.max(b.x0, z.x0)) * Math.max(0, Math.min(b.y1, z.y1) - Math.max(b.y0, z.y0)), 0);
+  // Pudło tekstu jak na ekranie: nad linią pisma litera z kropką (Ż) i obwódka, pod nią ogonki.
   const pudlo = (x: number, y: number, a: string, w: number, h: number): Pudlo => {
     const x0 = a === 'middle' ? x - w / 2 : a === 'start' ? x : x - w;
-    return { x0, x1: x0 + w, y0: y - h + 3, y1: y + 4 };
+    return { x0, x1: x0 + w, y0: y - h + 1, y1: y + 5 };
   };
-  // Pole podpisów; `gora` 56 w drugiej próbie – nadal pod paskiem (przy banerze 360 px skala viewBoxu ≤ 1,2).
-  const wPolu = (b: Pudlo, gora = 64) => b.x0 >= 600 && b.x1 <= 1436 && b.y0 >= gora && b.y1 <= 297;
+  const wPolu = (b: Pudlo) => b.x0 >= 600 && b.x1 <= 1436 && b.y0 >= 64 && b.y1 <= 297;
+  const dozwolone = (b: Pudlo) => b.x1 <= 1436 && b.y0 >= 64 && b.y1 <= 297;
   let wynik = '';
   for (const p of pkt.filter((q) => q.g && q.n)) {
-    const w = p.n!.length * 7.4 + 4;
+    const w = p.n!.length * 7.8 + 6;
     const opcje: [number, number, string][] = [
       [0, R + 18, 'middle'],
       [0, -R - 9, 'middle'],
@@ -654,29 +659,40 @@ function podpisyBanera(pkt: PunktBanera[], podpisGw: string, skala: number): str
       [-R - 9, 22, 'end'],
     ];
     let wyb: { x: number; y: number; a: string; b: Pudlo } | null = null;
-    let zapas: { x: number; y: number; a: string; b: Pudlo; n: number } | null = null;
-    for (const gora of [64, 56]) {
-      for (const [dx, dy, a] of opcje) {
-        const x = p.x + dx;
-        const y = p.y + dy;
-        const b = pudlo(x, y, a, w, 15);
-        if (!wPolu(b, gora)) continue;
-        if (!koliduje(b)) {
-          wyb = { x, y, a, b };
-          break;
-        }
-        const n = nachodzi(b);
-        if (!zapas || n < zapas.n) zapas = { x, y, a, b, n };
+    for (const [dx, dy, a] of opcje) {
+      const b = pudlo(p.x + dx, p.y + dy, a, w, 15);
+      if (wPolu(b) && !koliduje(b)) {
+        wyb = { x: p.x + dx, y: p.y + dy, a, b };
+        break;
       }
-      if (wyb) break;
     }
-    wyb ??= zapas ?? { x: p.x, y: p.y + R + 18, a: 'middle', b: pudlo(p.x, p.y + R + 18, 'middle', w, 15) };
+    if (!wyb) {
+      let naj = Infinity;
+      const dodatkowe: [number, number, string][] = [
+        [-R - 9, -9, 'end'],
+        [-R - 9, 19, 'end'],
+        [R + 9, -9, 'start'],
+        [R + 9, 19, 'start'],
+      ];
+      for (const [dx, dy, a] of [...opcje, ...dodatkowe]) {
+        const b = pudlo(p.x + dx, p.y + dy, a, w, 15);
+        if (!dozwolone(b)) continue;
+        const koszt = nachodzi(b) + Math.max(0, 600 - b.x0) * 40;
+        if (koszt < naj) {
+          naj = koszt;
+          wyb = { x: p.x + dx, y: p.y + dy, a, b };
+        }
+      }
+    }
+    wyb ??= { x: p.x, y: p.y + R + 18, a: 'middle', b: pudlo(p.x, p.y + R + 18, 'middle', w, 15) };
     zajete.push(wyb.b);
     wynik += `<text class="ban-et" x="${f(wyb.x)}" y="${f(wyb.y)}" text-anchor="${wyb.a}">${esc(p.n!)}</text>`;
   }
-  const wg = podpisGw.length * 6.4;
-  let pg: [number, number, string] = [1428, 290, 'end'];
-  for (const m of [[1428, 290, 'end'], [1428, 80, 'end'], [620, 290, 'start']] as [number, number, string][]) {
+  // Nazwa gwiazdozbioru (13 px, kursywa): szerokość z zapasem na kursywę; koniec 24 jednostki od prawej
+  // krawędzi viewBoxu – co najmniej 16 px od krawędzi banera także przy skali 0,7 (okno 1024 px).
+  const wg = podpisGw.length * 6.9 + 6;
+  let pg: [number, number, string] = [1416, 290, 'end'];
+  for (const m of [[1416, 290, 'end'], [1416, 80, 'end'], [620, 290, 'start']] as [number, number, string][]) {
     if (!koliduje(pudlo(m[0], m[1], m[2], wg, 14))) {
       pg = m;
       break;
@@ -686,6 +702,17 @@ function podpisyBanera(pkt: PunktBanera[], podpisGw: string, skala: number): str
   return wynik;
 }
 
+/**
+ * Szacowane pudło tytułu banera w viewBoxie (okno ≥ 1440 px: skala 1, tytuł od x 128; 64 px,
+ * ok. 31 jednostek na znak). Pionowo pas 60–222 obejmuje tytuł na banerach z kafelkami i bez nich
+ * (zmierzone na 1280–2560 px); tytuł dłuższy niż kontener (1184 px) łamie się – drugi wiersz niżej.
+ */
+function pudloTytulu(tytul: string): Pudlo {
+  const szer = tytul.length * 31 + 10;
+  const wiersze = Math.ceil(szer / 1184);
+  return { x0: 120, x1: 128 + Math.min(szer, 1184), y0: 60, y1: 222 + (wiersze - 1) * 64 };
+}
+
 const katy = (od: number, doK: number, krok: number) => Array.from({ length: Math.floor((doK - od) / krok) + 1 }, (_, i) => od + i * krok);
 
 export interface OpcjeBanera {
@@ -693,13 +720,15 @@ export interface OpcjeBanera {
   /** Dopisek do nazwy w rogu: „gwiazdozbiór Heweliusza”, „dawny gwiazdozbiór Heweliusza”. */
   heweliusz: string;
   dawny: string;
+  /** Tytuł banera – podpisy obiektów go omijają. */
+  tytul?: string;
 }
 
 /**
  * Gwiazdozbiór banera jako dwa SVG (BANERY_GW, banerSVG w prototypie):
  * - komputer: viewBox 1440 × 300 (xMaxYMax meet), prostokąt x 860, y 82, w 480, h 180 (zawsze pod
  *   paskiem), obrót −90…90° co 5°, 80 gwiazdek tła, linie w jasnym kolorze działu, obiekty w skali 1,7
- *   (odstępy 12/9) z nazwami i nazwą gwiazdozbioru w rogu;
+ *   (odstępy 12/9) z nazwami (omijają tytuł banera) i nazwą gwiazdozbioru w rogu;
  * - telefon: pas 96 × 104 przy prawej krawędzi, prostokąt 84 × 84, obrót 0–165° co 15°, obiekty w skali
  *   0,72, bez podpisów.
  * Oba dekoracyjne (aria-hidden).
@@ -720,7 +749,7 @@ export function banerNieba(klucz: KluczBanera, o: OpcjeBanera): { komputer: stri
     `<path class="linie" d="${linieBanera(d.l, pc, 17, 5)}"/>` +
     pc.filter((q) => !q.g).map((q) => gwiazdaSVG(q, 1.7)).join('') +
     pc.filter((q) => q.g).map((q) => gwiazdaSVG(q, 1.7)).join('') +
-    podpisyBanera(pc, podpisGw, 1.7) +
+    podpisyBanera(pc, podpisGw, 1.7, o.tytul ? pudloTytulu(o.tytul) : null) +
     `</svg>`;
 
   const tel = zObiektami(gwiazdozbiorWProstokacie(d.s, { x: 6, y: 12, w: 84, h: 84 }, katy(0, 165, 15)), d, o.jezyk, 9 * 0.72, 3, 3);
