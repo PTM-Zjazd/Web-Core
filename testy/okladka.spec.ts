@@ -145,8 +145,9 @@ test.describe('komputer', () => {
 });
 
 test.describe('telefon', () => {
-  // Dotyk (src/scripts/okladka-dotyk.ts): okno się nie przewija, okładkę i „O wydarzeniu” przesuwa transform,
-  // po dojeździe okładka znika z układu (html.bez-okladki), a „O wydarzeniu” zostaje dokładnie pod paskiem.
+  // Dotyk (src/scripts/okladka-dotyk.ts): okno się nie przewija; palec przewija samą okładkę (jej wnętrze,
+  // pod spodem ciemne przedłużenie), „O wydarzeniu” stoi; za progiem okładka i „O wydarzeniu” dojeżdżają
+  // transformem, okładka znika z układu (html.bez-okladki), a „O wydarzeniu” zostaje dokładnie pod paskiem.
   const celTop = (page: Page) =>
     page.evaluate(() => Math.round(document.querySelector<HTMLElement>('[data-za-okladka]')!.getBoundingClientRect().top));
   const pasek = (page: Page) => page.evaluate(() => document.querySelector<HTMLElement>('.pasek')!.offsetHeight);
@@ -164,7 +165,8 @@ test.describe('telefon', () => {
     });
   const probki = (page: Page) => page.evaluate(() => (window as unknown as { __probki: number[] }).__probki);
   const stoiDotyk = async (page: Page) => {
-    await expect(page.locator('html')).not.toHaveClass(/okl-jedzie/);
+    await expect(page.locator('html')).not.toHaveClass(/okl-jedzie|okl-ruch/);
+    await expect.poll(() => page.evaluate(() => document.querySelector<HTMLElement>('[data-okladka]')!.scrollTop)).toBe(0);
     await expect
       .poll(() =>
         page.evaluate(
@@ -192,18 +194,24 @@ test.describe('telefon', () => {
     const prog = await page.evaluate(() => window.innerHeight / 3);
     const p = await pasek(page);
 
-    // w ruchu przesuwa się tylko to, co może się pojawić na ekranie (okładka, „O wydarzeniu” przycięte do
-    // wysokości okna – Firefox płynnie przesuwa tylko warstwy niewiele większe od okna), mapa nieba stoi
+    // w ruchu palca przewija się tylko wnętrze okładki (nic nie jest przesuwane transformem), „O wydarzeniu”
+    // stoi poza ekranem; okładka i „O wydarzeniu” mają już warstwy na dojazd („O wydarzeniu” przycięte do
+    // wysokości okna), mapa nieba stoi, pasek bez rozmycia
+    const celPrzed = await celTop(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 700 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 640 }] });
     const wRuchu = await page.evaluate(() => ({
-      przesuniete: [...document.querySelectorAll<HTMLElement>('#tresc > *')]
-        .filter((e) => e.style.transform)
-        .map((e) => (e.matches('[data-okladka]') ? 'okladka' : e.matches('[data-za-okladka]') ? 'o-wydarzeniu' : e.className)),
+      przesuniete: [...document.querySelectorAll<HTMLElement>('#tresc > *')].filter((e) => e.style.transform).length,
+      przewiniecie: Math.round(document.querySelector<HTMLElement>('[data-okladka]')!.scrollTop),
+      warstwy: [...document.querySelectorAll<HTMLElement>('.okl-ruchome')].map((e) =>
+        e.matches('[data-okladka]') ? 'okladka' : e.matches('[data-za-okladka]') ? 'o-wydarzeniu' : e.className,
+      ),
       mapa: getComputedStyle(document.querySelector('.okl .niebo .obrot')!).animationPlayState,
+      rozmycie: getComputedStyle(document.querySelector('.pasek')!).backdropFilter,
       przycieta: document.querySelector<HTMLElement>('[data-za-okladka]')!.offsetHeight <= window.innerHeight,
     }));
-    expect(wRuchu).toEqual({ przesuniete: ['okladka', 'o-wydarzeniu'], mapa: 'paused', przycieta: true });
+    expect(wRuchu).toEqual({ przesuniete: 0, przewiniecie: 33, warstwy: ['okladka', 'o-wydarzeniu'], mapa: 'paused', rozmycie: 'none', przycieta: true });
+    expect(await celTop(page)).toBe(celPrzed);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await stoiDotyk(page);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.okl .niebo .obrot')!).animationPlayState)).toBe('running');

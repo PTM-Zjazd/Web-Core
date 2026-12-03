@@ -1,13 +1,15 @@
 /**
  * Okładka strony głównej na urządzeniach dotykowych (telefon, tablet: hover: none i pointer: coarse).
- * Mechanika jak w IM UWr (Budowa/v5/wzory-im-uwr/przejazd.ts): palec nie przewija okna, tylko przesuwa
- * transformem okładkę i sekcję pod nią; po dojeździe okładka znika z układu (html.bez-okladki) i dalej
- * strona przewija się zupełnie zwyczajnie. Okno nie jest przewijane skryptem w trakcie gestu ani po nim,
- * więc nic nie walczy z rozpędem palca i z paskiem adresu.
+ * Próg jak w IM UWr (Budowa/v5/wzory-im-uwr/przejazd.ts); okno nie jest przewijane skryptem w trakcie
+ * gestu ani po nim, więc nic nie walczy z rozpędem palca i z paskiem adresu.
  *
- * - Z okładki do treści: palec w górę na okładce albo na pasku przesuwa ją z oporem 0,55 (za progiem
- *   połowa oporu), strzałka jaśnieje i podjeżdża (--postep). Próg: 1/3 wysokości okna drogi palca.
- *   Puszczenie za progiem – dojazd (400 ms) do „O wydarzeniu” pod paskiem, przed progiem – powrót (300 ms).
+ * - Palec w górę na okładce albo na pasku przesuwa samą okładkę: jej zawartość przewija się w środku
+ *   (.okl ma na dotyku własne przewijanie, scrollTop ze skryptu), a spod niej wychodzi ciemne przedłużenie
+ *   okładki (.okl__przedluzenie, glowna.css). „O wydarzeniu” stoi i nie jest widoczne. Opór 0,55 (za
+ *   progiem połowa oporu). Próg: 1/3 wysokości okna drogi palca.
+ * - Puszczenie za progiem – „O wydarzeniu” się odpala: okładka i sekcja pod nią dojeżdżają (400 ms, przejście
+ *   transformu jak po „↓ O wydarzeniu”) aż „O wydarzeniu” stanie pod paskiem; potem okładka znika z układu
+ *   (html.bez-okladki) i strona przewija się zupełnie zwyczajnie. Przed progiem – okładka wraca (300 ms).
  *   Nigdy nie zatrzymuje się w połowie.
  * - Z treści na okładkę przewijaniem się nie wraca (jak w IM): przewijanie w górę kończy się na górze
  *   „O wydarzeniu”. Okładka jest znowu po wejściu na stronę główną (logo w pasku, odświeżenie strony).
@@ -17,12 +19,13 @@
  *   dopiero na krawędzi treści, w spoczynku.
  * - prefers-reduced-motion: przesunięcie za palcem zostaje, dojazd i powrót bez animacji.
  *
- * Płynność w Firefoksie: przesuwane są tylko sekcje, które w ruchu mogą się pojawić na ekranie (.okl-ruchome:
- * okładka i „O wydarzeniu”), a sekcja pod okładką jest na ten czas przycięta do wysokości okna
- * (.okl-przyciete). Firefox prowadzi przejście transformu poza głównym wątkiem w całości tylko dla warstw
- * nie większych niż ok. 1,125 okna – większe dorysowuje w trakcie jazdy, co widać jako szarpnięcia
- * (sama „O wydarzeniu” ma na telefonie ok. 1,3 okna). Mapa nieba na czas ruchu stoi (glowna.css).
- * Wysokości okładki (glowna.css): 100lvh, zawartość w 100svh, więc pasek adresu niczego nie przesuwa.
+ * Płynność (Firefox): w ruchu palca nie zmienia się żaden styl – tylko przewinięcie okładki, które
+ * przeglądarka przesuwa bez przerysowywania (transform z palca kazał Firefoksowi rysować całą okładkę z mapą
+ * nieba w każdej klatce). Strzałka jaśnieje przejściem na początku ruchu i obraca grot za progiem. Od
+ * dotknięcia do końca jazdy (html.okl-ruch, .okl-ruchome): mapa nieba stoi, pasek bez rozmycia tła,
+ * okładka i „O wydarzeniu” mają własne warstwy, a „O wydarzeniu” jest przycięte do wysokości okna
+ * (.okl-przyciete) – Firefox prowadzi dojazd w wątku kompozytora tylko dla warstw nie większych niż
+ * ok. 1,125 okna. Wysokości okładki (glowna.css): 100lvh, zawartość w 100svh.
  */
 export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
   const html = document.documentElement;
@@ -39,10 +42,10 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
 
   let schowana = html.classList.contains('bez-okladki');
   let animacja = false;
-  let ciag: { y0: number; d: number; ruszyl: boolean } | null = null;
-  let D = 0; // droga (px) w bieżącym ruchu: od okładki do „O wydarzeniu” pod paskiem
+  let ciag: { y0: number; d: number; ruszyl: boolean; zaProgiem: boolean } | null = null;
+  let D = 0; // droga (px) dojazdu: od okładki do „O wydarzeniu” pod paskiem
   let straz = 0;
-  let ruchome: HTMLElement[] = []; // sekcje przesuwane w bieżącym ruchu
+  let ruchome: HTMLElement[] = []; // sekcje z własną warstwą w bieżącym ruchu
 
   /** Górna krawędź w układzie strony – bez transformów (offsetTop je pomija). */
   const krawedz = (el: HTMLElement) => {
@@ -60,22 +63,24 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
     const e = d <= p ? d * OPOR : p * OPOR + (d - p) * OPOR * 0.5;
     return Math.min(e, D);
   };
+  const wygladz = (p: number) => 1 - (1 - p) ** 3; // jak cubic-bezier(0.33, 1, 0.68, 1)
 
   const ustawKlasy = () => html.classList.toggle('na-okladce', !schowana && czynny());
-  /** --postep na samej strzałce: zmiana na całej okładce przeliczałaby co klatkę styl całej mapy nieba. */
-  const postep = (d: number) => {
-    (dalej ?? okl).style.setProperty('--postep', Math.max(0, Math.min(1, d / Tp())).toFixed(3));
-    okl.classList.toggle('za-progiem', d >= Tp());
+  /** Strzałka: jaśnieje i podjeżdża, gdy palec rusza; za progiem obraca grot (przejścia w glowna.css). */
+  const strzalka = (ciagnie: boolean, zaProgiem: boolean) => {
+    dalej?.classList.toggle('ciagnie', ciagnie);
+    dalej?.classList.toggle('za-progiem', zaProgiem);
   };
 
   /**
-   * Początek ruchu: sekcje, które mogą się pojawić na ekranie aż do dojazdu (góra w układzie wyżej niż dół
-   * okna z „O wydarzeniu” pod paskiem), dostają .okl-ruchome – własną warstwę (will-change) i stojącą mapę
-   * nieba. Sekcja sięgająca poniżej tego dołu jest przycięta do niego (.okl-przyciete), więc żadna warstwa
-   * nie jest większa od okna. Dalsze sekcje nie są w tym czasie widoczne, więc ich przesunięcie w układzie
-   * niczego nie zmienia na ekranie.
+   * Początek ruchu: mapa nieba stoi, pasek bez rozmycia (html.okl-ruch); sekcje, które mogą się pojawić
+   * na ekranie aż do dojazdu (góra w układzie wyżej niż dół okna z „O wydarzeniu” pod paskiem), dostają
+   * .okl-ruchome – własną warstwę gotową na dojazd. Sekcja sięgająca niżej jest przycięta do tego dołu
+   * (.okl-przyciete), więc żadna warstwa nie jest większa od okna. Dalsze sekcje nie są w tym czasie
+   * widoczne, więc ich przesunięcie w układzie niczego nie zmienia na ekranie.
    */
   function przygotuj() {
+    html.classList.add('okl-ruch');
     if (ruchome.length) return;
     const dol = krawedz(cel) + window.innerHeight;
     for (const el of tresc.children) {
@@ -90,7 +95,7 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
       }
     }
   }
-  /** Koniec ruchu: bez transformu, bez przycięcia i bez osobnych warstw. */
+  /** Koniec ruchu: bez transformu, bez przycięcia, bez osobnych warstw; mapa i rozmycie paska wracają. */
   function zwolnij() {
     for (const el of ruchome) {
       el.style.transform = '';
@@ -98,25 +103,26 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
       el.classList.remove('okl-ruchome', 'okl-przyciete');
     }
     ruchome = [];
+    strzalka(false, false);
+    html.classList.remove('okl-ruch');
   }
   const przesun = (px: number) => {
     const t = px ? `translateY(${px.toFixed(1)}px)` : '';
     for (const el of ruchome) el.style.transform = t;
   };
 
-  /** Dojście transformem (przejście CSS, html.okl-jedzie), zapasowo zegar. */
-  function dojedz(px: number, ms: number, potem: () => void) {
-    if (BEZ_RUCHU.matches || ms <= 0) {
-      przesun(px);
-      potem();
+  /** Dojazd do „O wydarzeniu”: przejście transformu (html.okl-jedzie), zapasowo zegar. */
+  function doTresci() {
+    if (BEZ_RUCHU.matches) {
+      schowaj();
       return;
     }
     animacja = true;
     const pierwsza = ruchome[0];
-    html.style.setProperty('--okl-czas', `${ms}ms`);
+    html.style.setProperty('--okl-czas', `${ODJAZD}ms`);
     void pierwsza?.offsetWidth; // styl bieżącego położenia, zanim zmieni się wartość – przejście rusza stąd
     html.classList.add('okl-jedzie');
-    przesun(px);
+    przesun(-D);
     let zrobione = false;
     const skoncz = () => {
       if (zrobione) return;
@@ -124,13 +130,43 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
       pierwsza?.removeEventListener('transitionend', koniec);
       html.classList.remove('okl-jedzie');
       animacja = false;
-      potem();
+      schowaj();
     };
     const koniec = (e: TransitionEvent) => {
       if (e.target === pierwsza && e.propertyName === 'transform') skoncz();
     };
     pierwsza?.addEventListener('transitionend', koniec);
-    window.setTimeout(skoncz, ms + 120);
+    window.setTimeout(skoncz, ODJAZD + 120);
+  }
+
+  /** Powrót na okładkę przed progiem: przewinięcie okładki z powrotem do zera (300 ms), zapasowo zegar. */
+  function wrocNaOkladke() {
+    const s0 = okl.scrollTop;
+    strzalka(false, false);
+    let zrobione = false;
+    const skoncz = () => {
+      if (zrobione) return;
+      zrobione = true;
+      okl.scrollTop = 0;
+      animacja = false;
+      zwolnij();
+      ustawKlasy();
+    };
+    if (BEZ_RUCHU.matches || s0 <= 0) {
+      skoncz();
+      return;
+    }
+    animacja = true;
+    const t0 = performance.now();
+    const krok = (t: number) => {
+      if (zrobione) return;
+      const p = Math.min(1, Math.max(0, (t - t0) / POWROT));
+      okl.scrollTop = s0 * (1 - wygladz(p));
+      if (p < 1) requestAnimationFrame(krok);
+      else skoncz();
+    };
+    requestAnimationFrame(krok);
+    window.setTimeout(skoncz, POWROT + 300);
   }
 
   /**
@@ -139,20 +175,13 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
    */
   function schowaj() {
     const top = cel.getBoundingClientRect().top;
+    okl.scrollTop = 0; // na następny raz (powrót „wstecz”); okładka i tak znika w tej klatce
     html.classList.add('bez-okladki');
     zwolnij();
-    postep(0);
     schowana = true;
     window.scrollTo({ top: Math.max(0, krawedz(cel) - top), behavior: 'instant' });
     ustawKlasy();
   }
-  const doTresci = () => dojedz(-D, ODJAZD, schowaj);
-  const wrocNaOkladke = () =>
-    dojedz(0, POWROT, () => {
-      zwolnij();
-      postep(0);
-      ustawKlasy();
-    });
 
   /* ---------------------------------------------------------------- palec */
   function anuluj() {
@@ -175,9 +204,10 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
       const dotyk = e.touches[0];
       if (!t || !dotyk || t.closest('[data-menu], input, textarea, select, [contenteditable]')) return;
       if (!t.closest('[data-okladka], .pasek') || !czynny()) return;
+      ustawKlasy();
       D = Math.max(0, cel.getBoundingClientRect().top - wysPaska());
-      ciag = { y0: dotyk.clientY, d: 0, ruszyl: false };
-      przygotuj(); // warstwy gotowe, zanim palec ruszy
+      ciag = { y0: dotyk.clientY, d: 0, ruszyl: false, zaProgiem: false };
+      przygotuj(); // warstwy i zamrożone efekty gotowe, zanim palec ruszy
     },
     { passive: true },
   );
@@ -193,10 +223,12 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
       }
       const d = Math.max(0, ciag.y0 - dotyk.clientY); // droga palca w górę
       if (!ciag.ruszyl && d <= 2) return;
-      ciag.ruszyl = true;
       ciag.d = d;
-      przesun(-efekt(d));
-      postep(d);
+      okl.scrollTop = efekt(d); // jedyna zmiana w ruchu palca – bez zmian stylu
+      const zaProgiem = d >= Tp();
+      if (!ciag.ruszyl || zaProgiem !== ciag.zaProgiem) strzalka(true, zaProgiem);
+      ciag.ruszyl = true;
+      ciag.zaProgiem = zaProgiem;
     },
     { passive: true },
   );

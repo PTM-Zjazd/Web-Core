@@ -60,6 +60,7 @@ const plenarneHref = sciezka('program/plenarne', jezyk);
 
 <Baza tytul={napisy.strony['']} strona="" pierwszyEkran>
   <section class="okl" aria-labelledby="tytul-strony" data-okladka>
+    <div class="okl__plotno">
     <Image
       class="okl__foto"
       src={zuraw}
@@ -103,6 +104,8 @@ const plenarneHref = sciezka('program/plenarne', jezyk);
       >
       <span>{tytulO}</span>
     </a>
+    </div>
+    <div class="okl__przedluzenie" aria-hidden="true"></div>
   </section>
 
   <section class="kontener glowna-o" aria-labelledby="o-wydarzeniu" data-za-okladka>

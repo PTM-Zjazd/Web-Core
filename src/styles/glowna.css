@@ -28,8 +28,49 @@
   min-height: calc(520px + var(--pas));
   margin-top: calc(-1 * var(--wysokosc-paska) - 1px);
   overflow: hidden;
-  background: radial-gradient(circle at 72% 45%, #16294a 0%, #0b1628 60%);
+  background: var(--granat);
   color: #fff;
+}
+
+/* Płótno okładki: to samo pudełko co .okl (odniesienie dla zdjęcia, nakładki, wnętrza i strzałki).
+   Dotyk na okładce (okladka-dotyk.ts): .okl przewija się w środku (scrollTop ze skryptu, palcem nie da
+   się go przewinąć – touch-action), a pod płótnem jest ciemne przedłużenie okładki. Palec przesuwa więc
+   samą okładkę, „O wydarzeniu” stoi i rusza dopiero za progiem. Przewijanie zawartości przeglądarka
+   wykonuje bez przerysowywania okładki (Firefox: przesunięcie w wątku kompozytora), a przesuwanie
+   transformem wymagało w Firefoksie przerysowania całej okładki w każdej klatce. */
+.okl__plotno {
+  position: relative;
+  height: 100%;
+  min-height: inherit;
+  background: radial-gradient(circle at 72% 45%, #16294a 0%, #0b1628 60%);
+}
+
+.okl__przedluzenie {
+  display: none;
+}
+
+:root.okl-dotyk.na-okladce .okl {
+  overflow: hidden scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+
+:root.okl-dotyk.na-okladce .okl::-webkit-scrollbar {
+  display: none;
+}
+
+:root.okl-dotyk.na-okladce .okl__przedluzenie {
+  display: block;
+  height: 100lvh;
+  background: var(--granat);
+}
+
+/* Dotyk w ruchu (html.okl-ruch, od dotknięcia do końca jazdy): pasek bez rozmycia tła, z tym samym kolorem,
+   jaki ma nad okładką (jej góra pod paskiem jest jednolicie granatowa) – rozmycie liczyłoby się co klatkę. */
+:root.okl-ruch .pasek {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(var(--pasek-tlo), var(--pasek-tlo)), var(--granat);
 }
 
 :root.na-okladce .okl,
@@ -248,7 +289,21 @@
   transform: translateY(calc(-8px * var(--postep)));
 }
 
-.okl.za-progiem .okl__strz {
+/* Dotyk: strzałka nie zmienia się w każdej klatce (żadnej zmiany stylu w ruchu palca, okladka-dotyk.ts) –
+   jaśnieje i podjeżdża przejściem, gdy palec rusza (.ciagnie), za progiem obraca grot. */
+:root.okl-dotyk .okl__strz {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+:root.okl-dotyk .okl__dalej.ciagnie .okl__strz {
+  opacity: 1;
+  transform: translateY(-8px);
+}
+
+.okl.za-progiem .okl__strz,
+.okl__dalej.za-progiem .okl__strz {
   transform: translateY(-8px) rotate(180deg);
 }
 
@@ -631,6 +686,10 @@
 
   .gwz.wyroz {
     transform: none;
+  }
+
+  :root.okl-dotyk .okl__strz {
+    transition: none;
   }
 }
 
