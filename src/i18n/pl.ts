@@ -728,12 +728,16 @@ export const pl = {
     licznik: 'Prelegenci: {p} · Wystąpienia: {w}',
     typWystapienia: 'Typ wystąpienia',
     wszystkieTypy: 'Wszystkie typy',
+    /** n – wystąpienie, g – filtr (komputer), f – filtr na telefonie, k – etykieta w wierszu na telefonie. */
     typyWystapien: {
-      plen: { n: 'Wykład plenarny', g: 'Wykłady plenarne' },
-      nagrody: { n: 'Wykład laureata', g: 'Wykłady laureatów' },
-      sesje: { n: 'Referat w sesji tematycznej', g: 'Sesje tematyczne' },
-      edu: { n: 'Edukacja i panele', g: 'Edukacja i panele' },
+      plen: { n: 'Wykład plenarny', g: 'Wykłady plenarne', f: 'Plenarne', k: 'Plenarny' },
+      nagrody: { n: 'Wykład laureata', g: 'Wykłady laureatów', f: 'Laureaci', k: 'Laureat' },
+      sesje: { n: 'Referat w sesji tematycznej', g: 'Sesje tematyczne', f: 'Sesje', k: 'Sesja' },
+      edu: { n: 'Edukacja i panele', g: 'Edukacja i panele', f: 'Edukacja', k: 'Edukacja' },
     },
+    /** Telefon: pierwszy filtr („Wszystkie 200”) i linijka pod filtrami. */
+    wszystkieKrotko: 'Wszystkie',
+    dotknijOsoby: 'dotknij osoby, by rozwinąć',
     prelegenci: 'Prelegenci',
     wybranyPrelegent: 'Wybrany prelegent',
     pusto: 'Nic nie pasuje do wyszukiwania. Spróbuj nazwiska, słowa z tytułu albo kodu MSC.',

@@ -82,7 +82,7 @@ const CIEMNE = [
   'polityka-prywatnosci/',
 ];
 // Telefon 360 px (najwęższy, który obsługujemy): strona główna, strona każdego działu i strona tekstowa.
-const WASKIE = ['', 'program/', 'rejestracja/', 'uczestnicy/', 'pobyt/', 'o-forum/', 'polityka-prywatnosci/'];
+const WASKIE = ['', 'program/', 'program/abstrakty/', 'rejestracja/', 'uczestnicy/', 'pobyt/', 'o-forum/', 'polityka-prywatnosci/'];
 const TELEFON = { width: 360, height: 740 };
 // Karuzele (oś czasu na głównej, bloki na stronie sesji) mają slajdy poza widokiem. axe nie mierzy
 // kontrastu tekstu przyciętego przez przewijany kontener i zgłasza go jako „do sprawdzenia”, a pa11y
@@ -114,6 +114,12 @@ const PANEL = [
     actions: ['click element form[data-referat] button[type="submit"]', 'wait for element #rf-rt[aria-invalid="true"] to be visible'],
     viewport: TELEFON,
   },
+  // Abstrakty na telefonie (frontend v5, część 7): osoba rozwinięta w miejscu, jasny i ciemny motyw.
+  ...['#rozwinieta', '?motyw=ciemny#rozwinieta'].map((dopisek) => ({
+    url: `${adres('program/abstrakty/')}${dopisek}`,
+    actions: ['click element .b-lista li:nth-child(2) .bm-os', 'wait for element .bm-otwarty .bm-szcz to be visible'],
+    viewport: TELEFON,
+  })),
 ];
 
 // A11Y_TYLKO=panel npm run test:a11y – tylko adresy pasujące do wyrażenia (szybkie sprawdzenie).

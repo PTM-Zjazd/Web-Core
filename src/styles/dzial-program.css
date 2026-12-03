@@ -1576,6 +1576,253 @@ html:not(.js) .b-filtry {
   }
 }
 
+/*
+ * Abstrakty na telefonie (frontend v5, plansza AbstraktyA): filtry w jednym przewijanym rzędzie,
+ * zwarte wiersze z inicjałami, osoba rozwijana w miejscu (akordeon). Bez JavaScriptu i na komputerze
+ * – lista z kartami jak dotąd.
+ */
+.b-wszystkie,
+.b-chip-kr,
+.b-chip-n,
+.bm-licznik,
+.bm-os,
+.bm-szcz {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  html.js [data-abstrakty] {
+    padding-top: 16px;
+  }
+
+  html.js .b-os,
+  html.js .b-karty,
+  html.js .b-licznik,
+  html.js .b-filtry .b-bez,
+  html.js .b-filtry .znak-typu,
+  html.js .b-chip-dl {
+    display: none;
+  }
+
+  html.js .b-wszystkie,
+  html.js .b-chip-kr,
+  html.js .b-chip-n {
+    display: inline;
+  }
+
+  html.js .b-filtry {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 8px calc(-1 * var(--margines)) 0;
+    padding: 0 var(--margines) 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  html.js .b-filtry::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.js .b-filtry .chip,
+  html.js .b-filtry .chip[data-typ],
+  html.js .b-filtry .b-wszystkie {
+    flex: none;
+    display: inline-flex;
+    gap: 5px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 12px;
+    background: var(--tlo);
+    border: 1px solid var(--linia-2);
+    border-radius: 16px;
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--tekst-mocny);
+    white-space: nowrap;
+    opacity: 1;
+  }
+
+  html.js .b-filtry .chip[aria-pressed='true'],
+  html.js .b-filtry .chip[data-typ][aria-pressed='true'] {
+    background: var(--wcisniety-tlo);
+    border-color: var(--wcisniety-tlo);
+    color: var(--wcisniety-tekst);
+  }
+
+  /* Liczba przy filtrze przygaszona; na wciśniętym filtrze w kolorze tekstu (kontrast w trybie ciemnym). */
+  .b-chip-n {
+    color: var(--pomocniczy);
+  }
+
+  .chip[aria-pressed='true'] .b-chip-n {
+    color: inherit;
+  }
+
+  html.js .bm-licznik {
+    display: block;
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--pomocniczy);
+  }
+
+  html.js .b-uklad {
+    margin-top: 8px;
+  }
+
+  html.js .b-lista {
+    max-height: none;
+    overflow: visible;
+    margin: 0 calc(-1 * var(--margines));
+    border-top: 1px solid var(--linia);
+    border-bottom: 0;
+  }
+
+  html.js .b-lista li {
+    border-bottom: 1px solid var(--linia);
+  }
+
+  html.js .bm-os {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto 14px;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px var(--margines);
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--tekst-mocny);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  html.js .bm-otwarty {
+    background: var(--tlo-2);
+  }
+
+  .bm-ini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--t-tlo);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--t-tekst);
+  }
+
+  .bm-t {
+    min-width: 0;
+  }
+
+  .bm-n {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .bm-a {
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--pomocniczy);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .bm-et {
+    padding: 2px 7px;
+    background: var(--p-przyciemnij);
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--tekst);
+    white-space: nowrap;
+  }
+
+  .bm-strz {
+    color: var(--pomocniczy);
+    transition: transform 0.15s;
+  }
+
+  .bm-os[aria-expanded='true'] .bm-strz {
+    transform: rotate(180deg);
+  }
+
+  html.js .bm-szcz {
+    display: block;
+    padding: 2px var(--margines) 12px calc(var(--margines) + 44px);
+  }
+
+  html.js .bm-szcz[hidden] {
+    display: none;
+  }
+
+  .bm-w {
+    padding: 8px 0;
+    border-top: 1px solid var(--linia);
+    transition: opacity 0.12s;
+  }
+
+  .bm-w.poza-filtrem {
+    opacity: 0.4;
+  }
+
+  .bm-w-k {
+    margin: 0;
+    font-size: 12px;
+    color: var(--tekst);
+  }
+
+  .bm-w-t {
+    margin: 2px 0 2px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .bm-akcje {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 14px;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .bm-akcje a,
+  .bm-akcje .lnk {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-weight: 400;
+    font-size: 13px;
+  }
+
+  .bm-akcje .lnk .ik-plus {
+    display: none;
+  }
+
+  .bm-akcje .lnk .gdy-poza-planem::before {
+    content: '+ ';
+  }
+
+  .bm-w .mono {
+    margin: 0;
+    font-size: 11px;
+    color: var(--pomocniczy);
+  }
+
+  .bm-syl {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 12px;
+  }
+}
+
 /* ------------------------------------------------------------------ Mój plan */
 .mp-dzien[hidden],
 .mp-w[hidden],

@@ -5,6 +5,11 @@
  * (typ, termin, sala, tytuł, sesja lub nagroda, „Abstrakt (PDF)”, MSC, „Pokaż w programie”,
  * „Dodaj do mojego planu”), „Sylwetka” przy prelegentach plenarnych i laureatach.
  *
+ * Telefon (< 700 px, plansza AbstraktyA): najpierw lista – wyszukiwarka, filtry w jednym przewijanym
+ * rzędzie z liczbami („Wszystkie 200 · Plenarne 5 …”), linijka „N prelegentów · M wystąpień”; wiersz
+ * z kółkiem inicjałów, uczelnią i etykietą typu rozwija osobę w miejscu (akordeon, aria-expanded,
+ * jedna naraz), bez karty z prawej. Adres #os-… otwiera tę osobę.
+ *
  * Bez JavaScriptu: lista prowadzi kotwicami do kart (:target). Skrypt: src/scripts/program/abstrakty.ts.
  */
 import Baza from '../layouts/Baza.astro';
@@ -15,18 +20,33 @@ import PrzyciskPlanu from '../components/program/PrzyciskPlanu.astro';
 import '../styles/dzial-program.css';
 import { jezykStrony, t } from '../i18n';
 import { liczba } from '../lib/odmiana';
-import { IKONA_TYPU, TYPY_WYSTAPIEN, abstrakty, wstaw } from '../lib/program';
+import { IKONA_TYPU, TYPY_WYSTAPIEN, abstrakty, krotko, wstaw } from '../lib/program';
 
 const jezyk = jezykStrony(Astro);
 const napisy = t(jezyk);
 const p = napisy.dzialProgram;
 const { prelegenci, domyslny } = await abstrakty(jezyk);
 const wystapien = prelegenci.reduce((n, o) => n + o.wystapienia.length, 0);
+/** Ile osób ma wystąpienie danego typu (liczby przy filtrach na telefonie). */
+const osobTypu = (typ: string) => prelegenci.filter((o) => o.wystapienia.some((w) => w.typ === typ)).length;
+/** „Prelegent testowy 1” → „P1”, „Jan Kowalski” → „JK”. */
+const inicjaly = (nazwa: string) => {
+  const slowa = nazwa.trim().split(/\s+/);
+  return `${slowa[0]?.charAt(0) ?? ''}${slowa.length > 1 ? (slowa.at(-1)?.charAt(0) ?? '') : ''}`.toLocaleUpperCase(jezyk);
+};
+const licznikTel = (osob: number, wyst: number) => `${liczba(osob, p.formyPrelegentow)} · ${liczba(wyst, p.formyWystapien)} · ${p.dotknijOsoby}`;
 ---
 
 <Baza tytul={napisy.strony['program/abstrakty']} strona="program/abstrakty">
   <NaglowekStrony strona="program/abstrakty" podtytul={p.kafelki.abstrakty.o} />
-  <div class="kontener pd" data-abstrakty data-licznik={p.licznik}>
+  <div
+    class="kontener pd"
+    data-abstrakty
+    data-licznik={p.licznik}
+    data-formy-p={p.formyPrelegentow.join('|')}
+    data-formy-w={p.formyWystapien.join('|')}
+    data-dopisek={p.dotknijOsoby}
+  >
     <div class="b-szukaj">
       <label class="szukaj">
         <Znak ikona="search" />
@@ -36,16 +56,23 @@ const wystapien = prelegenci.reduce((n, o) => n + o.wystapienia.length, 0);
       <p class="b-licznik" data-licznik-wynik aria-live="polite">{wstaw(p.licznik, { p: prelegenci.length, w: wystapien })}</p>
     </div>
     <div class="b-filtry" role="group" aria-label={p.typWystapienia}>
+      <button type="button" class="chip b-wszystkie" data-filtr-bez aria-pressed="true">
+        {p.wszystkieKrotko}
+        <span class="b-chip-n">{prelegenci.length}</span>
+      </button>
       {
         TYPY_WYSTAPIEN.map((typ) => (
           <button type="button" class="chip" data-typ={typ} data-filtr-typ={typ} aria-pressed="false">
             <Znak ikona={IKONA_TYPU[typ]} rozmiar={16} class="znak-typu" />
-            {p.typyWystapien[typ].g}
+            <span class="b-chip-dl">{p.typyWystapien[typ].g}</span>
+            <span class="b-chip-kr">{p.typyWystapien[typ].f}</span>
+            <span class="b-chip-n">{osobTypu(typ)}</span>
           </button>
         ))
       }
       <button type="button" class="chip b-bez" data-filtr-bez>{p.wszystkieTypy}</button>
     </div>
+    <p class="bm-licznik" data-licznik-tel aria-live="polite">{licznikTel(prelegenci.length, wystapien)}</p>
 
     <div class="b-uklad">
       <nav aria-label={p.prelegenci}>
@@ -67,6 +94,49 @@ const wystapien = prelegenci.reduce((n, o) => n + o.wystapienia.length, 0);
                     ))}
                   </span>
                 </a>
+                {/* Telefon: wiersz akordeonu i wystąpienia osoby rozwijane w miejscu. */}
+                <button type="button" class="bm-os" aria-expanded="false" aria-controls={`bm-${o.id}`} data-typ={o.wystapienia[0]?.typ}>
+                  <span class="bm-ini" aria-hidden="true">
+                    {inicjaly(o.nazwa)}
+                  </span>
+                  <span class="bm-t">
+                    <span class="bm-n">{o.nazwa}</span>
+                    <span class="bm-a">{o.afiliacja}</span>
+                  </span>
+                  {o.wystapienia[0] && (
+                    <span class="bm-et">
+                      {p.typyWystapien[o.wystapienia[0].typ].k}
+                      {o.wystapienia.length > 1 && ` +${o.wystapienia.length - 1}`}
+                    </span>
+                  )}
+                  <svg class="bm-strz" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M5 8h14l-7 9z" />
+                  </svg>
+                </button>
+                <div class="bm-szcz" id={`bm-${o.id}`} hidden>
+                  {o.wystapienia.map((w) => (
+                    <div class="bm-w" data-typ={w.typ}>
+                      <p class="bm-w-k">{`${p.typyWystapien[w.typ].n} · ${krotko(w.referat.dzien, w.referat.od, jezyk)} · ${w.referat.sala}`}</p>
+                      <h3 class="bm-w-t">{w.referat.tytul}</h3>
+                      <p class="bm-akcje">
+                        {w.pdf && (
+                          <a href={w.pdf} target="_blank" rel="noopener">
+                            {p.abstrakt}
+                          </a>
+                        )}
+                        <a href={w.wProgramie}>{p.wProgramie}</a>
+                        <PrzyciskPlanu klucz={w.referat.id} wariant="krotki" />
+                      </p>
+                      {w.referat.msc && <p class="mono">{`${napisy.sylwetka.msc} ${w.referat.msc}`}</p>}
+                    </div>
+                  ))}
+                  {o.sylwetka && (
+                    <a class="bm-syl" href={o.sylwetka}>
+                      {p.sylwetka}
+                      <span aria-hidden="true">{'\u00a0→'}</span>
+                    </a>
+                  )}
+                </div>
               </li>
             ))
           }

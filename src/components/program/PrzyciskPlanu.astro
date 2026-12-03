@@ -2,7 +2,8 @@
 /**
  * Przełącznik „Mój plan” (src/scripts/program/plan.ts). Bez JavaScriptu ukryty – plan żyje tylko
  * w przeglądarce. Warianty: ikona (wiersz listy), moj-plan (jasny przycisk), panel (ciemny przycisk
- * w panelu kalendarza), lnk (link-przycisk przy abstrakcie).
+ * w panelu kalendarza), lnk (link-przycisk przy abstrakcie), krotki (link-przycisk „+ Mój plan” na
+ * telefonie, lista abstraktów).
  */
 import { t, jezykStrony } from '../../i18n';
 import { wstaw } from '../../lib/program';
@@ -13,13 +14,15 @@ interface Props {
   klucz: string;
   /** Tytuł (do etykiety przycisku z samą ikoną). */
   nazwa?: string;
-  wariant?: 'ikona' | 'moj-plan' | 'panel' | 'lnk';
+  wariant?: 'ikona' | 'moj-plan' | 'panel' | 'lnk' | 'krotki';
 }
 
 const { klucz, nazwa = '', wariant = 'ikona' } = Astro.props;
 const p = t(jezykStrony(Astro)).dzialProgram;
-const klasa = { ikona: 'pd-plan', 'moj-plan': 'moj-plan', panel: 'kp-przyc', lnk: 'lnk' }[wariant];
-const rozmiar = wariant === 'lnk' ? 15 : wariant === 'panel' ? 16 : 18;
+const klasa = { ikona: 'pd-plan', 'moj-plan': 'moj-plan', panel: 'kp-przyc', lnk: 'lnk', krotki: 'lnk' }[wariant];
+const rozmiar = wariant === 'lnk' || wariant === 'krotki' ? 15 : wariant === 'panel' ? 16 : 18;
+const napisy =
+  wariant === 'krotki' ? { poza: p.mojPlan, w: p.wPlanie } : { poza: p.dodaj, w: wariant === 'lnk' ? p.usun : p.wPlanieUsun };
 ---
 
 <button type="button" class={klasa} data-plan={klucz} aria-pressed="false" aria-label={wariant === 'ikona' ? wstaw(p.dodajCo, { t: nazwa }) : undefined}>
@@ -28,8 +31,8 @@ const rozmiar = wariant === 'lnk' ? 15 : wariant === 'panel' ? 16 : 18;
   {
     wariant !== 'ikona' && (
       <span>
-        <span class="gdy-poza-planem">{p.dodaj}</span>
-        <span class="gdy-w-planie">{wariant === 'lnk' ? p.usun : p.wPlanieUsun}</span>
+        <span class="gdy-poza-planem">{napisy.poza}</span>
+        <span class="gdy-w-planie">{napisy.w}</span>
       </span>
     )
   }
