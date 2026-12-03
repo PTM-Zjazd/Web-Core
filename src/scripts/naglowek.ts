@@ -14,7 +14,7 @@ if (menu && otworz) {
   const panel: HTMLElement = menu;
   const przycisk: HTMLAnchorElement = otworz;
   const zamykajace = [...document.querySelectorAll<HTMLElement>('[data-menu-zamknij]')];
-  const tlo = () => [...document.body.children].filter((el) => el !== panel && !el.matches('.zaslona, dialog, script')) as HTMLElement[];
+  const tlo = () => [...document.body.children].filter((el) => el !== panel && !el.matches('.menu-zaslona, dialog, script')) as HTMLElement[];
 
   const ustaw = (otwarte: boolean, fokusNaPrzycisk = true) => {
     panel.classList.toggle('otwarta', otwarte);
