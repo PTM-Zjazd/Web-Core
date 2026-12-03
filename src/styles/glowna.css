@@ -37,19 +37,20 @@
   touch-action: pinch-zoom;
 }
 
-/* Dotyk (okladka-dotyk.ts): po dojeździe okładki nie ma w układzie; na górze treści bez gumki iOS i bez
-   „przeciągnij, by odświeżyć”, bo palec w dół wysuwa wtedy okładkę. W ruchu przesuwane sekcje mają własną
-   warstwę (.okl-ruchome), dojazd i powrót – przejście transformu. */
+/* Dotyk (okladka-dotyk.ts): po dojeździe okładki nie ma w układzie (przewijaniem się do niej nie wraca).
+   W ruchu przesuwane sekcje mają własną warstwę (.okl-ruchome), sekcja pod okładką jest przycięta do
+   wysokości okna (.okl-przyciete, wysokość ze skryptu), dojazd i powrót – przejście transformu. */
 :root.bez-okladki .okl {
   display: none;
 }
 
-:root.bez-okladki {
-  overscroll-behavior-y: none;
-}
-
 .okl-ruchome {
   will-change: transform;
+}
+
+.okl-przyciete {
+  overflow: hidden;
+  overflow: clip;
 }
 
 :root.okl-jedzie .okl-ruchome {

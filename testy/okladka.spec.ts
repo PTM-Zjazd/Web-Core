@@ -167,13 +167,17 @@ test.describe('telefon', () => {
     await expect(page.locator('html')).not.toHaveClass(/okl-jedzie/);
     await expect
       .poll(() =>
-        page.evaluate(() => document.querySelectorAll('.okl-ruchome').length + (document.getElementById('tresc')!.style.transform ? 1 : 0)),
+        page.evaluate(
+          () => document.querySelectorAll('.okl-ruchome, .okl-przyciete').length + (document.getElementById('tresc')!.style.transform ? 1 : 0),
+        ),
       )
       .toBe(0);
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#tresc > *')].some((e) => e.style.transform))).toBe(false);
+    await expect
+      .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#tresc > *')].some((e) => e.style.transform || e.style.height)))
+      .toBe(false);
   };
 
-  test('dotyk: przed progiem wraca, za progiem jedzie, z góry treści palcem w dół – z powrotem na okładkę', async ({ page }) => {
+  test('dotyk: przed progiem wraca, za progiem jedzie, z treści przewijaniem na okładkę się nie wraca', async ({ page }) => {
     await page.goto('');
     const cdp = await page.context().newCDPSession(page);
     const ciagnij = async (od: number, doY: number) => {
@@ -188,7 +192,8 @@ test.describe('telefon', () => {
     const prog = await page.evaluate(() => window.innerHeight / 3);
     const p = await pasek(page);
 
-    // w ruchu przesuwa się tylko to, co może się pojawić na ekranie (okładka, „O wydarzeniu”), mapa nieba stoi
+    // w ruchu przesuwa się tylko to, co może się pojawić na ekranie (okładka, „O wydarzeniu” przycięte do
+    // wysokości okna – Firefox płynnie przesuwa tylko warstwy niewiele większe od okna), mapa nieba stoi
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 700 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 640 }] });
     const wRuchu = await page.evaluate(() => ({
@@ -196,8 +201,9 @@ test.describe('telefon', () => {
         .filter((e) => e.style.transform)
         .map((e) => (e.matches('[data-okladka]') ? 'okladka' : e.matches('[data-za-okladka]') ? 'o-wydarzeniu' : e.className)),
       mapa: getComputedStyle(document.querySelector('.okl .niebo .obrot')!).animationPlayState,
+      przycieta: document.querySelector<HTMLElement>('[data-za-okladka]')!.offsetHeight <= window.innerHeight,
     }));
-    expect(wRuchu).toEqual({ przesuniete: ['okladka', 'o-wydarzeniu'], mapa: 'paused' });
+    expect(wRuchu).toEqual({ przesuniete: ['okladka', 'o-wydarzeniu'], mapa: 'paused', przycieta: true });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await stoiDotyk(page);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.okl .niebo .obrot')!).animationPlayState)).toBe('running');
@@ -218,18 +224,13 @@ test.describe('telefon', () => {
     for (let i = 1; i < jazda.length; i++) expect(jazda[i]!).toBeLessThanOrEqual(jazda[i - 1]! + 1);
     await expect(html).not.toHaveClass(/na-okladce/);
 
-    // z góry treści palcem w dół przed progiem – okładka chowa się z powrotem, nic się nie przesuwa
-    await ciagnij(300, 300 + prog / 2);
+    // z góry treści palcem w dół, nawet daleko za próg – okładka nie wraca, nic się nie przesuwa
+    await ciagnij(250, 250 + prog * 1.4);
+    await page.waitForTimeout(500);
     await stoiDotyk(page);
     await expect(html).toHaveClass(/bez-okladki/);
-    expect(await celTop(page)).toBe(p);
-
-    // za progiem – okładka na całym ekranie, okno na górze
-    await ciagnij(250, 250 + prog * 1.4);
-    await expect(html).not.toHaveClass(/bez-okladki/);
-    await stoiDotyk(page);
     expect(await y(page)).toBe(0);
-    await expect(html).toHaveClass(/na-okladce/);
+    expect(await celTop(page)).toBe(p);
   });
 
   test('dotyk: zmiana wysokości okna (pasek adresu) niczego nie przesuwa', async ({ page }) => {
