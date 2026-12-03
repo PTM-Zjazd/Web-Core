@@ -1,7 +1,8 @@
 ---
 /**
- * Strona główna (makieta v4): pierwszy ekran z Żurawiem nocą i obracającą się mapą nieba
- * Heweliusza, „O wydarzeniu” z „Ważnymi datami”, granatowy pas „Zaproszeni prelegenci” (tylko
+ * Strona główna (makieta v4, motyw v5): pierwszy ekran z Żurawiem nocą i obracającą się mapą nieba
+ * Heweliusza (src/lib/niebo.ts – gwiazdozbiory działów prowadzą do działów, najechanie:
+ * src/scripts/niebo.ts), „O wydarzeniu” z „Ważnymi datami”, granatowy pas „Zaproszeni prelegenci” (tylko
  * wykłady plenarne) z „Laureatami nagród”, „Organizatorzy, patroni i sponsorzy”.
  * Osoba prowadzi na swoją sylwetkę. Treści: CMS (o-wydarzeniu, wazne-daty, prelegenci, patroni,
  * sponsorzy). Język z adresu (/en/ – angielski).
@@ -15,7 +16,7 @@ import zuraw from '../assets/zdjecia/zuraw-noc-1600.jpg';
 import ugKolor from '../assets/loga/ug-bez-tla.png';
 import ptmKolor from '../assets/loga/ptm-bez-tla.png';
 import '../styles/glowna.css';
-import { jezykStrony, przeklad, t } from '../i18n';
+import { jezykStrony, przeklad, sciezka, t } from '../i18n';
 import { mapaNieba } from '../lib/niebo';
 import { akapity, osoby, partnerzy, strona, wazneDaty } from '../lib/tresci';
 
@@ -33,7 +34,20 @@ const tytulO = przeklad(oWydarzeniu.data, 'tytul', jezyk);
 const plenarni = await osoby(jezyk, 'plenarny');
 const laureaci = await osoby(jezyk, 'laureat');
 const { patroni, sponsorzy } = await partnerzy(jezyk);
-const niebo = mapaNieba();
+const dzialMapy = (k: 'program' | 'rejestracja' | 'uczestnicy' | 'pobyt' | 'o-forum') => ({ nazwa: napisy.menu[k].nazwa, href: sciezka(k, jezyk) });
+const mapa = mapaNieba({
+  dziedziny: g.dziedziny,
+  dzialy: {
+    program: dzialMapy('program'),
+    rejestracja: dzialMapy('rejestracja'),
+    uczestnicy: dzialMapy('uczestnicy'),
+    pobyt: dzialMapy('pobyt'),
+    'o-forum': dzialMapy('o-forum'),
+    panel: { nazwa: napisy.pasek.panelUczestnika, href: sciezka('panel/logowanie', jezyk) },
+  },
+  gwiazdozbior: g.gwiazdozbior,
+  opis: g.mapaNieba,
+});
 const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.slice(1);
 ---
 
@@ -67,28 +81,10 @@ const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.sli
           )
         }
       </div>
-      <svg class="hero__niebo" viewBox="0 0 640 640" role="img" aria-label={g.mapaNieba}>
-        <circle cx="320" cy="320" r="304" fill="#0D1B33" fill-opacity="0.55" stroke="rgba(167,182,203,0.45)" stroke-width="1"></circle>
-        <g class="hero__obrot">
-          <g fill="none" stroke="rgba(167,182,203,0.16)" stroke-width="1">
-            {niebo.okregi.map((r) => <circle cx="320" cy="320" r={r} />)}
-            <path d={niebo.szprychy}></path>
-          </g>
-          <g fill="#C9D4E3">{niebo.tlo.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}</g>
-          <g fill="none" stroke="#4E6688" stroke-width="1">{niebo.slabe.map((l) => <polyline points={l} />)}</g>
-          <g fill="none" stroke="#9FD8F0" stroke-width="1.5">{niebo.heweliusz.map((h) => <polyline points={h.linia} />)}</g>
-          <g fill="#fff">{niebo.gwiazdy.map((s) => <circle cx={s.x} cy={s.y} r={s.r} />)}</g>
-          <g font-style="italic" font-size="15" fill="#9FD8F0">
-            {
-              niebo.heweliusz.map((h) => (
-                <text x={h.lx} y={h.ly}>
-                  {h.nazwa}
-                </text>
-              ))
-            }
-          </g>
-        </g>
-      </svg>
+      <figure class="hero__niebo">
+        <Fragment set:html={mapa} />
+        <figcaption class="hero__podpis">{g.podpisMapy}</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -193,3 +189,5 @@ const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.sli
     }
   </section>
 </Baza>
+
+<script src="../scripts/niebo.ts"></script>

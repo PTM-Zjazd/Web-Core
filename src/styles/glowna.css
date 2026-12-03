@@ -94,24 +94,304 @@
   display: block;
   width: 100%;
   max-width: 600px;
+  margin: 0;
   justify-self: center;
 }
 
-.hero__obrot {
-  transform-box: view-box;
-  transform-origin: 320px 320px;
-  animation: hero-obrot 480s linear infinite;
+.hero__podpis {
+  margin: 6px 0 0;
+  text-align: center;
+  font-family: var(--kroj-mono);
+  font-size: 12px;
+  color: var(--na-granacie-bardzo-slaby);
 }
 
-@keyframes hero-obrot {
+/* ------------------------------------------------------------------ mapa nieba (motyw v5) */
+/*
+ * SVG z src/lib/niebo.ts. Obrót: CSS, 480 s na obrót, przeciwnie do wskazówek zegara; obiekty
+ * i podpisy stoją poziomo (grupy .kontra obracają się w przeciwną stronę, ten sam czas).
+ * --kat0 – kąt startowy (telefon: +45°, żeby nad Żurawiem było widać Sekstant).
+ * Najechanie (src/scripts/niebo.ts): .jest-wyroz na <svg>, .wyroz na elementach działu.
+ */
+.niebo {
+  --kat0: 0deg;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.niebo .tarcza {
+  fill: #0d1b33;
+  fill-opacity: 0.55;
+}
+
+.niebo .pierscien {
+  fill: none;
+  stroke: rgb(167 182 203 / 0.45);
+  stroke-width: 1;
+}
+
+.niebo .siatka {
+  fill: none;
+  stroke: rgb(167 182 203 / 0.15);
+  stroke-width: 1;
+}
+
+.niebo .rownik {
+  stroke-dasharray: 2 4;
+}
+
+.niebo-tlo circle {
+  fill: #c9d4e3;
+}
+
+.niebo .linie-kl {
+  fill: none;
+  stroke: #7d8fa8;
+  stroke-opacity: 0.42;
+  stroke-width: 1;
+}
+
+.niebo .kropka-kl {
+  fill: #c9d4e3;
+  opacity: 0.6;
+}
+
+.niebo .linie {
+  fill: none;
+  stroke: #9fd8f0;
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.niebo .linie--dzial {
+  stroke: #fff;
+  stroke-opacity: 0.82;
+  stroke-width: 1.4;
+}
+
+.niebo .kropka--dzial {
+  fill: #fff;
+}
+
+.niebo .kropka--hew {
+  fill: #9fd8f0;
+  opacity: 0.85;
+}
+
+/* Obiekty matematyczne (src/lib/glify.ts); wspólne z banerami działów. */
+.ob__blask {
+  fill: url(#blask);
+}
+
+.ob__rdzen {
+  fill: #fff;
+}
+
+.ob__tlo {
+  fill: #0b1628;
+  fill-opacity: 0;
+  stroke: none;
+}
+
+.ob__s {
+  fill: none;
+  stroke: #d6eefa;
+  stroke-opacity: 0.62;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ob__f {
+  fill: #d6eefa;
+  fill-opacity: 0.62;
+}
+
+.ob--dzial .ob__s {
+  stroke: #fff;
+  stroke-opacity: 0.95;
+}
+
+.ob--dzial .ob__f {
+  fill: #fff;
+  fill-opacity: 0.95;
+}
+
+/* Pola trafienia: koło r 30 wokół gwiazd i pas 58 wzdłuż linii (niewidoczne). */
+.gwz__traf {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 58;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
+.gwz__traf-k circle,
+.podpis__traf {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.gwz-odn:focus {
+  outline: none;
+}
+
+.gwz-odn:focus-visible .gwz__traf-k circle {
+  stroke: var(--niebo);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.gwz {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.3s var(--rytm),
+    opacity 0.25s;
+}
+
+.gwz.wyroz {
+  transform: scale(1.45);
+}
+
+.gwz.wyroz .linie {
+  stroke: #fff;
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.gwz.wyroz .ob__s {
+  stroke-opacity: 1;
+}
+
+.gwz.wyroz .ob__f {
+  fill-opacity: 1;
+}
+
+.niebo .kl,
+.niebo .podpis {
+  transition: opacity 0.25s;
+}
+
+.jest-wyroz .gwz:not(.wyroz),
+.jest-wyroz .kl,
+.jest-wyroz .podpis:not(.wyroz) {
+  opacity: 0.3;
+}
+
+/* Podpisy dziedzin: działów białe (14 px, 500), pozostałych kursywą w błękicie. */
+.niebo .et {
+  font-family: var(--kroj);
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: #0b1628;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.niebo .dz-et {
+  font-size: 14px;
+  font-style: italic;
+  fill: #9fd8f0;
+  fill-opacity: 0.9;
+}
+
+.niebo .dz-et--dzial {
+  font-style: normal;
+  font-weight: 500;
+  fill: #fff;
+  fill-opacity: 0.95;
+}
+
+.niebo .podpis--dzial,
+.niebo .gwz-odn {
+  cursor: pointer;
+}
+
+/* Wyróżniony dział: zamiast dziedziny „Program →”, pod nią nazwa gwiazdozbioru. */
+.niebo .dz-cel {
+  visibility: hidden;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 15px;
+  fill: #fff;
+}
+
+.niebo .dz-cel--gw {
+  font-size: 12px;
+  font-weight: 400;
+  font-style: italic;
+  fill: #c9d4e3;
+}
+
+.podpis.wyroz .dz-nazwa {
+  visibility: hidden;
+}
+
+.podpis.wyroz .dz-cel {
+  visibility: visible;
+}
+
+.niebo .obrot {
+  transform-box: view-box;
+  transform-origin: 320px 320px;
+  transform: rotate(var(--kat0));
+}
+
+.niebo .kontra {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: rotate(calc(-1 * var(--kat0)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .niebo .obrot {
+    animation: niebo-obrot 480s linear infinite;
+  }
+
+  .niebo .kontra {
+    animation: niebo-kontra 480s linear infinite;
+  }
+
+  .niebo.jest-wyroz .obrot,
+  .niebo.jest-wyroz .kontra {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes niebo-obrot {
+  from {
+    transform: rotate(var(--kat0));
+  }
+
   to {
-    transform: rotate(-360deg);
+    transform: rotate(calc(var(--kat0) - 360deg));
+  }
+}
+
+@keyframes niebo-kontra {
+  from {
+    transform: rotate(calc(-1 * var(--kat0)));
+  }
+
+  to {
+    transform: rotate(calc(360deg - var(--kat0)));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__obrot {
-    animation: none;
+  .gwz {
+    transition: none;
+  }
+
+  .gwz.wyroz {
+    transform: none;
   }
 }
 

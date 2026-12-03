@@ -1,20 +1,413 @@
 /**
- * Niebo Heweliusza: obracająca się mapa wokół bieguna (strona główna) i gwiazdozbiory w banerach
- * działów. Liczone przy buildzie (deterministycznie) – w przeglądarce jest tylko gotowy SVG.
+ * Niebo Heweliusza (frontend v5, motyw „Gwiazdy jako obiekty”; źródło prawdy:
+ * Budowa/v5/prototyp-motyw.html): obracająca się mapa nieba na stronie głównej i gwiazdozbiory
+ * w banerach działów. Liczone przy buildzie (deterministycznie) – w przeglądarce jest gotowy SVG,
+ * a JS (src/scripts/niebo.ts) służy tylko do najechania.
  *
- * Współrzędne gwiazd: rektascensja w godzinach, deklinacja w stopniach (przybliżone, do rysunku).
+ * Mapa: wszystkie 10 gwiazdozbiorów Heweliusza na tle 20 klasycznych (szarych). Sześć z nich to
+ * działy strony (klikalne, białe, w miejscu gwiazd obiekty matematyczne z src/lib/glify.ts),
+ * cztery pozostałe są błękitne, bez obiektów. Każdy ma podpis dziedziny matematyki.
+ *
+ * Współrzędne gwiazd: [rektascensja h, deklinacja °, jasność mag] – przybliżone, z katalogu.
  */
+import { BLASK, f, gwiazdaSVG, losowe, TAU, type NazwaGlifu } from './glify';
+
+export { losowe };
+
+/* ---------------------------------------------------------------- dane */
+
+/** Dział, do którego prowadzi gwiazdozbiór na mapie (panel – „Panel uczestnika”). */
+export type DzialNieba = 'program' | 'rejestracja' | 'uczestnicy' | 'pobyt' | 'o-forum' | 'panel';
+
+/** Dziedzina matematyki w podpisie gwiazdozbioru (napisy: glowna.dziedziny w src/i18n). */
+export type Dziedzina =
+  | 'analiza'
+  | 'kombinatoryka'
+  | 'teoria-liczb'
+  | 'geometria'
+  | 'topologia'
+  | 'probabilistyka'
+  | 'logika'
+  | 'statystyka'
+  | 'algebra'
+  | 'rownania';
+
+type GwiazdaKatalogu = [ra: number, dec: number, mag: number];
+type Obiekt = [NazwaGlifu, string];
+
+export interface GwiazdozbiorNieba {
+  /** Nazwa gwiazdozbioru (po polsku także w wersji angielskiej). */
+  gw: string;
+  dziedzina: Dziedzina;
+  dzial?: DzialNieba;
+  s: GwiazdaKatalogu[];
+  /** Linie: pary numerów gwiazd. */
+  l: [number, number][];
+  /** Obiekty dziedziny (glif, nazwa) – w kolejności od najjaśniejszej gwiazdy. */
+  ob: Obiekt[];
+}
+
+/** Wszystkie 10 gwiazdozbiorów Heweliusza (7 uznawanych dziś i 3 dawne: Cerber, Góra Menalus, Trójkąt Mniejszy). */
+export const NIEBO: GwiazdozbiorNieba[] = [
+  {
+    gw: 'Jaszczurka',
+    dziedzina: 'analiza',
+    dzial: 'program',
+    s: [[22.393, 52.23, 4.43], [22.521, 50.28, 3.77], [22.408, 49.48, 4.57], [22.492, 47.71, 4.36], [22.35, 46.54, 4.57], [22.508, 43.12, 4.51], [22.266, 37.75, 4.13]],
+    l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]],
+    ob: [['punktStaly', 'Punkt stały cos x = x'], ['lorenz', 'Atraktor Lorenza'], ['lissajous', 'Krzywa Lissajous']],
+  },
+  {
+    // Jak w atlasach (IAU): dwie gwiazdy, Cor Caroli i Chara, połączone jedną linią.
+    gw: 'Psy Gończe',
+    dziedzina: 'kombinatoryka',
+    dzial: 'rejestracja',
+    s: [[12.934, 38.32, 2.89], [12.563, 41.36, 4.24]],
+    l: [[0, 1]],
+    ob: [['petersen', 'Graf Petersena'], ['mosty', 'Mosty Królewca'], ['k5', 'Graf pełny K₅']],
+  },
+  {
+    gw: 'Ryś',
+    dziedzina: 'teoria-liczb',
+    dzial: 'uczestnicy',
+    s: [[9.351, 34.39, 3.13], [9.314, 36.8, 3.82], [8.381, 43.19, 4.25], [7.445, 49.21, 4.64], [6.954, 58.42, 4.35], [6.327, 59.01, 4.45]],
+    l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
+    ob: [['sito', 'Sito Eratostenesa'], ['fibonacci', 'Spirala Fibonacciego'], ['kardioida', 'Mnożenie przez 2 mod 36']],
+  },
+  {
+    gw: 'Tarcza',
+    dziedzina: 'geometria',
+    dzial: 'pobyt',
+    s: [[18.587, -8.24, 3.85], [18.786, -4.75, 4.22], [18.487, -14.57, 4.67], [18.705, -9.05, 4.72], [18.725, -8.28, 4.88]],
+    l: [[1, 0], [0, 2], [2, 3], [3, 1], [3, 4]],
+    ob: [['dwudziestoscian', 'Dwudziestościan foremny'], ['epicykloida', 'Epicykloida'], ['reuleaux', 'Trójkąt Reuleaux']],
+  },
+  {
+    gw: 'Sekstant',
+    dziedzina: 'topologia',
+    dzial: 'o-forum',
+    s: [[10.132, -0.37, 4.49], [9.875, -8.11, 5.05], [10.505, -0.64, 5.07], [10.491, -2.74, 5.21], [10.294, -8.07, 5.24]],
+    l: [[1, 0], [0, 2], [2, 3], [3, 4], [4, 1]],
+    ob: [['mobius', 'Wstęga Möbiusa'], ['koniczyna', 'Węzeł koniczyny'], ['torus', 'Torus']],
+  },
+  {
+    // Dawny gwiazdozbiór: ι (6), 10 i 12 Trójkąta.
+    gw: 'Trójkąt Mniejszy',
+    dziedzina: 'probabilistyka',
+    dzial: 'panel',
+    s: [[2.206, 30.3, 4.7], [2.316, 28.64, 5.03], [2.469, 29.67, 5.3]],
+    l: [[0, 1], [1, 2], [2, 0]],
+    ob: [['gauss', 'Rozkład normalny'], ['galton', 'Deska Galtona'], ['bladzenie', 'Błądzenie losowe']],
+  },
+  {
+    gw: 'Mały Lew',
+    dziedzina: 'logika',
+    s: [[9.57, 36.4, 4.55], [10.124, 35.24, 4.48], [10.465, 36.71, 4.21], [10.889, 34.21, 3.83], [10.432, 33.8, 4.74]],
+    l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]],
+    ob: [['koch', 'Płatek Kocha'], ['sierpinski', 'Trójkąt Sierpińskiego']],
+  },
+  {
+    gw: 'Lisek',
+    dziedzina: 'statystyka',
+    s: [[19.478, 24.67, 4.44], [19.891, 24.08, 4.57], [20.018, 27.75, 4.64], [20.264, 27.81, 4.52]],
+    l: [[0, 1], [1, 2], [2, 3]],
+    ob: [['gauss', 'Rozkład normalny'], ['galton', 'Deska Galtona'], ['bladzenie', 'Błądzenie losowe']],
+  },
+  {
+    gw: 'Cerber',
+    dziedzina: 'algebra',
+    s: [[18.001, 16.75, 4.67], [18.025, 21.6, 4.26], [18.146, 20.81, 4.37], [18.395, 21.77, 3.84]],
+    l: [[0, 1], [1, 2], [2, 3]],
+    ob: [['pierwiastki', 'Pierwiastki z jedności'], ['eliptyczna', 'Krzywa eliptyczna'], ['krata', 'Krata w ℤ²']],
+  },
+  {
+    gw: 'Góra Menalus',
+    dziedzina: 'rownania',
+    s: [[13.335, 10.82, 5.65], [14.172, 12.96, 5.54], [14.204, 10.1, 5.29], [14.322, 13.0, 5.41], [14.686, 8.16, 4.86]],
+    l: [[0, 1], [1, 3], [3, 4], [1, 2]],
+    ob: [['hiperkostka', 'Hiperkostka Q₄']],
+  },
+];
+
+/** Klasyczne gwiazdozbiory tła (szare: linie i gwiazdy, bez obiektów i bez podpisów). */
+export const KLASYCZNE: { gw: string; s: GwiazdaKatalogu[]; l: [number, number][] }[] = [
+  { gw: 'Mała Niedźwiedzica', s: [[2.53, 89.26, 2.0], [17.537, 86.59, 4.36], [16.766, 82.04, 4.21], [15.734, 77.79, 4.32], [14.845, 74.16, 2.08], [15.345, 71.83, 3.05], [16.292, 75.76, 4.95]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
+  { gw: 'Wielka Niedźwiedzica', s: [[11.062, 61.75, 1.79], [11.031, 56.38, 2.37], [11.897, 53.69, 2.44], [12.257, 57.03, 3.31], [12.9, 55.96, 1.77], [13.399, 54.93, 2.27], [13.792, 49.31, 1.86]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]] },
+  { gw: 'Smok', s: [[11.523, 69.33, 3.84], [12.558, 69.79, 3.87], [14.073, 64.38, 3.65], [15.415, 58.97, 3.29], [16.031, 58.57, 4.01], [16.4, 61.51, 2.73], [17.146, 65.71, 3.17], [18.351, 72.73, 3.57], [19.803, 70.27, 3.83], [19.209, 67.66, 3.07], [17.892, 56.87, 3.75], [17.943, 51.49, 2.23], [17.507, 52.3, 2.79], [17.536, 55.18, 4.88]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 13], [13, 12], [12, 11], [11, 10]] },
+  { gw: 'Kasjopeja', s: [[0.153, 59.15, 2.27], [0.675, 56.54, 2.24], [0.945, 60.72, 2.47], [1.43, 60.24, 2.68], [1.907, 63.67, 3.38]], l: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+  { gw: 'Cefeusz', s: [[21.31, 62.59, 2.45], [21.478, 70.56, 3.23], [23.656, 77.63, 3.21], [22.828, 66.2, 3.52], [22.181, 58.2, 3.35]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]] },
+  { gw: 'Łabędź', s: [[20.69, 45.28, 1.25], [20.37, 40.26, 2.23], [19.938, 35.08, 3.89], [19.512, 27.96, 3.05], [19.75, 45.13, 2.87], [20.77, 33.97, 2.48], [21.216, 30.23, 3.21]], l: [[0, 1], [1, 2], [2, 3], [4, 1], [1, 5], [5, 6]] },
+  { gw: 'Perseusz', s: [[2.845, 55.9, 3.76], [3.08, 53.51, 2.91], [3.405, 49.86, 1.79], [3.715, 47.79, 3.01], [3.964, 40.01, 2.89], [3.902, 31.88, 2.84], [3.136, 40.96, 2.12], [3.738, 32.29, 3.83]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 7], [2, 6]] },
+  { gw: 'Woźnica', s: [[5.278, 46.0, 0.08], [5.992, 44.95, 1.9], [5.995, 37.21, 2.65], [5.438, 28.61, 1.65], [4.95, 33.17, 2.69]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]] },
+  { gw: 'Lutnia', s: [[18.616, 38.78, 0.03], [18.746, 37.61, 4.36], [18.908, 36.9, 4.3], [18.982, 32.69, 3.24], [18.835, 33.36, 3.52]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]] },
+  { gw: 'Herkules', s: [[17.251, 36.81, 3.16], [16.715, 38.92, 3.48], [16.688, 31.6, 2.81], [17.005, 30.93, 3.92], [16.504, 21.49, 2.77], [17.25, 24.84, 3.14], [17.244, 14.39, 3.1]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [2, 4], [3, 5], [5, 6]] },
+  { gw: 'Korona Północna', s: [[15.549, 31.36, 4.13], [15.464, 29.11, 3.66], [15.578, 26.71, 2.23], [15.713, 26.3, 3.81], [15.826, 26.07, 4.59], [15.96, 26.88, 4.14], [16.024, 29.85, 4.98]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
+  { gw: 'Wolarz', s: [[14.261, 19.18, -0.05], [14.75, 27.07, 2.35], [15.258, 33.31, 3.47], [15.032, 40.39, 3.5], [14.535, 38.31, 3.03], [14.531, 30.37, 3.57], [13.911, 18.4, 2.68]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6]] },
+  { gw: 'Andromeda', s: [[0.14, 29.09, 2.06], [0.656, 30.86, 3.27], [1.162, 35.62, 2.05], [2.065, 42.33, 2.1]], l: [[0, 1], [1, 2], [2, 3]] },
+  { gw: 'Trójkąt', s: [[1.885, 29.58, 3.41], [2.159, 34.99, 3.0], [2.289, 33.85, 4.01]], l: [[0, 1], [1, 2], [2, 0]] },
+  { gw: 'Pegaz', s: [[23.079, 15.21, 2.49], [23.063, 28.08, 2.42], [0.14, 29.09, 2.06], [0.221, 15.18, 2.83], [22.691, 10.83, 3.4], [22.17, 6.2, 3.53], [21.736, 9.88, 2.39]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6]] },
+  { gw: 'Bliźnięta', s: [[7.577, 31.89, 1.58], [7.755, 28.03, 1.14], [6.732, 25.13, 2.98], [6.383, 22.51, 2.87], [6.248, 22.51, 3.28], [7.335, 21.98, 3.53], [6.629, 16.4, 1.92]], l: [[0, 1], [0, 2], [2, 3], [3, 4], [1, 5], [5, 6]] },
+  { gw: 'Byk', s: [[4.599, 16.51, 0.85], [4.33, 15.63, 3.65], [4.011, 12.49, 3.47], [4.477, 19.18, 3.53], [5.438, 28.61, 1.65], [5.627, 21.14, 3.0], [3.791, 24.11, 2.87]], l: [[5, 0], [0, 1], [1, 2], [1, 3], [3, 4]] },
+  { gw: 'Lew', s: [[10.14, 11.97, 1.4], [10.122, 16.76, 3.48], [10.333, 19.84, 2.01], [10.278, 23.42, 3.43], [9.879, 26.01, 3.88], [9.764, 23.77, 2.98], [11.235, 20.52, 2.56], [11.237, 15.43, 3.33], [11.818, 14.57, 2.13]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 8], [8, 7], [7, 0]] },
+  { gw: 'Orion', s: [[5.919, 7.41, 0.5], [5.419, 6.35, 1.64], [5.533, -0.3, 2.23], [5.604, -1.2, 1.69], [5.679, -1.94, 1.77], [5.796, -9.67, 2.06], [5.242, -8.2, 0.13], [5.585, 9.93, 3.39]], l: [[7, 0], [7, 1], [0, 4], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6]] },
+  { gw: 'Orzeł', s: [[19.846, 8.87, 0.76], [19.771, 10.61, 2.72], [19.922, 6.41, 3.71], [19.425, 3.11, 3.36], [19.09, 13.86, 2.99], [20.188, -0.82, 3.23], [19.104, -4.88, 3.43]], l: [[1, 0], [0, 2], [0, 3], [3, 6], [3, 4], [2, 5]] },
+];
+
+/* ---------------------------------------------------------------- mapa nieba (strona główna) */
+
+/**
+ * Rzut stereograficzny wokół bieguna, brzeg tarczy na deklinacji −18° (jak obrotowa mapa nieba dla
+ * Gdańska: mieszczą się wszystkie gwiazdozbiory Heweliusza). SVG 640 × 640, środek (320, 320).
+ */
+const KMAP = 300 / Math.tan((54 * Math.PI) / 180);
+export const naMape = (ra: number, dec: number): [number, number] => {
+  const r = KMAP * Math.tan((((90 - dec) / 2) * Math.PI) / 180);
+  const a = (ra * 15 * Math.PI) / 180;
+  return [320 - r * Math.sin(a), 320 + r * Math.cos(a)];
+};
+
+/** Promień kropki gwiazdy z jasności. */
+const promienMag = (m: number) => Math.max(0.8, Math.min(2.7, 2.6 - 0.38 * m));
+
+/** Skala obiektów w gwiazdozbiorach działów. */
+const SK_DZ = 1.05;
+const R_DZ = 9 * SK_DZ;
+
+interface GwiazdaMapy {
+  x: number;
+  y: number;
+  m: number;
+  g?: NazwaGlifu;
+  /** Promień obiektu (gdy jest glif). */
+  R?: number;
+  /** Gwiazda schowana pod obiektem sąsiada (bez kropki i bez linii). */
+  ukryta?: boolean;
+}
+
+interface Uklad {
+  heweliusz: { d: GwiazdozbiorNieba; pkt: GwiazdaMapy[] }[];
+  klasyczne: { l: [number, number][]; pkt: GwiazdaMapy[] }[];
+  wszystkie: GwiazdaMapy[];
+}
+
+let uklad: Uklad | null = null;
+
+/**
+ * Położenia gwiazd i obiekty (raz na build). Reguła obiektów: w każdym gwiazdozbiorze działu od
+ * najjaśniejszej gwiazdy; obiekt stoi tylko tam, gdzie jest ≥ R + R′ + 4 od innych obiektów
+ * i ≥ R + 4 od każdej innej gwiazdy na mapie – reszta zostaje kropkami. Gdy w gwiazdozbiorze działu
+ * nie zmieści się żaden obiekt (Trójkąt Mniejszy, Psy Gończe), obiekt dostaje najjaśniejsza
+ * gwiazda, a sąsiednie gwiazdy bliżej niż R + 3 się chowają.
+ */
+function ukladMapy(): Uklad {
+  if (uklad) return uklad;
+  const wszystkie: GwiazdaMapy[] = [];
+  const naPunkty = (s: GwiazdaKatalogu[]) =>
+    s.map(([ra, dec, m]) => {
+      const [x, y] = naMape(ra, dec);
+      const p: GwiazdaMapy = { x: Number(f(x)), y: Number(f(y)), m };
+      wszystkie.push(p);
+      return p;
+    });
+  const heweliusz = NIEBO.map((d) => ({ d, pkt: naPunkty(d.s) }));
+  const klasyczne = KLASYCZNE.map((d) => ({ l: d.l, pkt: naPunkty(d.s) }));
+
+  const wybrane: GwiazdaMapy[] = [];
+  const odstep = 4;
+  const daleko = (p: GwiazdaMapy) => wybrane.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= R_DZ + (q.R ?? 0) + odstep);
+  for (const { d, pkt } of heweliusz) {
+    if (!d.dzial) continue;
+    const kolejnosc = pkt.map((_, i) => i).sort((a, b) => d.s[a]![2] - d.s[b]![2]);
+    let k = 0;
+    for (const i of kolejnosc) {
+      if (k >= d.ob.length) break;
+      const p = pkt[i]!;
+      const wolne = wszystkie.every((q) => q === p || Math.hypot(p.x - q.x, p.y - q.y) >= R_DZ + odstep);
+      if (daleko(p) && wolne) {
+        p.g = d.ob[k]![0];
+        p.R = R_DZ;
+        wybrane.push(p);
+        k++;
+      }
+    }
+    if (k === 0) {
+      const p = pkt[kolejnosc[0]!]!;
+      if (daleko(p)) {
+        p.g = d.ob[0]![0];
+        p.R = R_DZ;
+        wybrane.push(p);
+        for (const q of pkt) if (q !== p && Math.hypot(p.x - q.x, p.y - q.y) < R_DZ + 3) q.ukryta = true;
+      }
+    }
+  }
+  uklad = { heweliusz, klasyczne, wszystkie };
+  return uklad;
+}
+
+/** Odcinek skrócony na obu końcach (o promień obiektu albo kropki). */
+function odcinek(a: GwiazdaMapy, b: GwiazdaMapy, pa: number, pb: number): string {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const L = Math.hypot(dx, dy);
+  if (L <= pa + pb + 1) return '';
+  const ux = dx / L;
+  const uy = dy / L;
+  return `M${f(a.x + ux * pa)} ${f(a.y + uy * pa)}L${f(b.x - ux * pb)} ${f(b.y - uy * pb)}`;
+}
+
+function linie(l: [number, number][], pkt: GwiazdaMapy[]): string {
+  return l
+    .map(([i, j]) => {
+      const a = pkt[i]!;
+      const b = pkt[j]!;
+      if (a.ukryta || b.ukryta) return '';
+      return odcinek(a, b, a.g ? (a.R ?? 0) + 2 : 3, b.g ? (b.R ?? 0) + 2 : 3);
+    })
+    .join('');
+}
+
+interface Podpis {
+  x: number;
+  y: number;
+  pol: number;
+}
+
+/** Miejsce podpisu: blisko gwiazdozbioru, z dala od gwiazd i od innych podpisów (podpis obraca się w miejscu). */
+function miejscePodpisu(pkt: GwiazdaMapy[], pol: number, zajete: Podpis[], wszystkie: GwiazdaMapy[], dMax = 95): Podpis {
+  const cx = pkt.reduce((a, o) => a + o.x, 0) / pkt.length;
+  const cy = pkt.reduce((a, o) => a + o.y, 0) / pkt.length;
+  let naj: (Podpis & { s: number }) | null = null;
+  for (let x = Math.max(20, cx - dMax); x <= Math.min(620, cx + dMax); x += 5) {
+    for (let y = Math.max(20, cy - dMax); y <= Math.min(620, cy + dMax); y += 5) {
+      if (Math.hypot(x - 320, y - 320) + pol > 298) continue;
+      const dc = Math.hypot(x - cx, y - cy);
+      if (dc > dMax) continue;
+      let dObj = 1e9;
+      for (const o of wszystkie) dObj = Math.min(dObj, Math.hypot(x - o.x, y - o.y) - (o.g ? (o.R ?? 0) + 3 : 3));
+      let dEt = 200;
+      for (const w of zajete) dEt = Math.min(dEt, Math.hypot(x - w.x, y - w.y) - w.pol - pol);
+      const s = Math.min(dObj - pol * 0.55, 26) + Math.min(dEt, 22) - dc * 0.18;
+      if (!naj || s > naj.s) naj = { x, y, s, pol };
+    }
+  }
+  const wynik = naj ?? { x: cx, y: cy, pol };
+  zajete.push(wynik);
+  return wynik;
+}
+
+/** Tekst do SVG (atrybuty i treść). */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export interface OpcjeMapy {
+  /** Podpisy dziedzin w języku strony. */
+  dziedziny: Record<Dziedzina, string>;
+  /** Nazwa strony działu („Program”) i jej adres. */
+  dzialy: Record<DzialNieba, { nazwa: string; href: string }>;
+  /** Słowo „gwiazdozbiór” w etykiecie odnośnika. */
+  gwiazdozbior: string;
+  /** Opis mapy dla czytników ({lista} – nazwy gwiazdozbiorów). */
+  opis: string;
+}
+
+/**
+ * Mapa nieba jako gotowy SVG (viewBox 640 × 640). Warstwy od dołu: tarcza, kreski obwodu,
+ * w obracanej grupie: okręgi deklinacji 60° i 30°, równik (przerywany), 12 szprych, 200 gwiazdek tła,
+ * klasyczne gwiazdozbiory (szare), gwiazdozbiory Heweliusza, podpisy dziedzin.
+ * Obiekty i podpisy stoją poziomo: każdy ma grupę .kontra obracaną w przeciwną stronę (CSS).
+ * Gwiazdozbiory działów to <a href> z aria-label; podpis działu to drugi odnośnik poza kolejnością
+ * fokusu (ten sam cel), z polem trafienia na cały podpis.
+ */
+export function mapaNieba(o: OpcjeMapy): string {
+  const { heweliusz, klasyczne, wszystkie } = ukladMapy();
+
+  const rnd = losowe(11);
+  let tlo = '';
+  for (let i = 0; i < 200; i++) {
+    const rr = Math.sqrt(rnd()) * 296;
+    const a = rnd() * TAU;
+    tlo += `<circle cx="${f(320 + rr * Math.cos(a))}" cy="${f(320 + rr * Math.sin(a))}" r="${f(0.4 + rnd() * 0.6)}" opacity="${f(0.12 + rnd() * 0.3)}"/>`;
+  }
+  let szprychy = '';
+  for (let h = 0; h < 12; h++) {
+    const a = (h * 30 * Math.PI) / 180;
+    szprychy += `M320 320L${f(320 + 300 * Math.sin(a))} ${f(320 + 300 * Math.cos(a))}`;
+  }
+  let kreski = '';
+  for (let h = 0; h < 96; h++) {
+    const a = (h * TAU) / 96;
+    const d = h % 4 === 0 ? 9 : 4;
+    kreski += `M${f(320 + 304 * Math.cos(a))} ${f(320 + 304 * Math.sin(a))}L${f(320 + (304 - d) * Math.cos(a))} ${f(320 + (304 - d) * Math.sin(a))}`;
+  }
+  const okregi =
+    [60, 30].map((dd) => `<circle cx="320" cy="320" r="${f(KMAP * Math.tan((((90 - dd) / 2) * Math.PI) / 180))}"/>`).join('') +
+    `<circle class="rownik" cx="320" cy="320" r="${f(KMAP)}"/>`;
+
+  const kropka = (p: GwiazdaMapy, klasa: string) => `<circle class="${klasa}" cx="${f(p.x)}" cy="${f(p.y)}" r="${f(promienMag(p.m))}"/>`;
+  const tloKlasyczne =
+    `<g class="kl"><path class="linie-kl" d="${klasyczne.map((d) => linie(d.l, d.pkt)).join('')}"/>` +
+    klasyczne.flatMap((d) => d.pkt.map((p) => kropka(p, 'kropka-kl'))).join('') +
+    '</g>';
+
+  const gwiazdozbiory = heweliusz
+    .map(({ d, pkt }) => {
+      const widoczne = pkt.filter((p) => !p.ukryta);
+      if (!d.dzial) {
+        return `<g class="gwz"><path class="linie" d="${linie(d.l, pkt)}"/>${widoczne.map((p) => kropka(p, 'kropka kropka--hew')).join('')}</g>`;
+      }
+      const cel = o.dzialy[d.dzial];
+      const traf = d.l.map(([i, j]) => `M${f(pkt[i]!.x)} ${f(pkt[i]!.y)}L${f(pkt[j]!.x)} ${f(pkt[j]!.y)}`).join('');
+      const gwiazdy = widoczne.map((p) => (p.g ? gwiazdaSVG(p, SK_DZ, 'ob--dzial', true) : kropka(p, 'kropka kropka--dzial'))).join('');
+      return (
+        `<a class="gwz-odn" href="${esc(cel.href)}" aria-label="${esc(`${cel.nazwa} – ${o.gwiazdozbior} ${d.gw}`)}">` +
+        `<g class="gwz gwz--dzial" data-dzial-niebo="${d.dzial}">` +
+        `<path class="gwz__traf" d="${traf}"/><g class="gwz__traf-k">${pkt.map((p) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="30"/>`).join('')}</g>` +
+        `<path class="linie linie--dzial" d="${linie(d.l, pkt)}"/>${gwiazdy}</g></a>`
+      );
+    })
+    .join('');
+
+  // Podpisy dziedzin: najpierw działy (w kolejności NIEBO), potem pozostałe – jak w prototypie.
+  const zajete: Podpis[] = [];
+  const podpisy = heweliusz
+    .map(({ d, pkt }) => {
+      const nazwa = o.dziedziny[d.dziedzina];
+      const miejsce = miejscePodpisu(pkt, nazwa.length * 3.9 + 4, zajete, wszystkie);
+      const polozenie = `transform="translate(${f(miejsce.x)} ${f(miejsce.y)})"`;
+      if (!d.dzial) {
+        return `<g class="podpis" ${polozenie}><g class="kontra"><text class="et dz-et">${esc(nazwa)}</text></g></g>`;
+      }
+      const cel = o.dzialy[d.dzial];
+      const w = Math.round(Math.max(nazwa.length * 7.6, cel.nazwa.length * 8.6 + 14, d.gw.length * 6.8) + 24);
+      return (
+        `<g class="podpis podpis--dzial" data-dzial-niebo="${d.dzial}" ${polozenie}><g class="kontra">` +
+        `<a href="${esc(cel.href)}" tabindex="-1" aria-hidden="true">` +
+        `<rect class="podpis__traf" x="${-w / 2}" y="-15" width="${w}" height="48" rx="8"/>` +
+        `<text class="et dz-et dz-et--dzial"><tspan class="dz-nazwa" x="0">${esc(nazwa)}</tspan>` +
+        `<tspan class="dz-cel" x="0">${esc(cel.nazwa)} →</tspan>` +
+        `<tspan class="dz-cel dz-cel--gw" x="0" dy="1.35em">${esc(d.gw)}</tspan></text></a></g></g>`
+      );
+    })
+    .join('');
+
+  const opis = o.opis.replace('{lista}', NIEBO.map((d) => d.gw).join(', '));
+  return (
+    `<svg class="niebo" viewBox="0 0 640 640" role="group" aria-label="${esc(opis)}" data-niebo>` +
+    `<defs>${BLASK('blask')}</defs>` +
+    `<circle class="tarcza" cx="320" cy="320" r="304"/>` +
+    `<path class="pierscien" d="${kreski}"/><circle class="pierscien" cx="320" cy="320" r="304"/>` +
+    `<g class="obrot">` +
+    `<g class="siatka">${okregi}<path d="${szprychy}"/></g>` +
+    `<g class="niebo-tlo">${tlo}</g>` +
+    tloKlasyczne +
+    gwiazdozbiory +
+    podpisy +
+    `</g></svg>`
+  );
+}
+
+/* ---------------------------------------------------------------- pomocnicze (banery) */
 
 type Gwiazda = [ra: number, dec: number];
-
-/** Losowanie z ziarnem (generator Parka–Millera), żeby tło gwiazd było zawsze takie samo. */
-function losowe(ziarno: number): () => number {
-  let s = ziarno;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return s / 2147483647;
-  };
-}
 
 const f1 = (x: number) => x.toFixed(1);
 
@@ -26,80 +419,6 @@ export interface Punkt {
 export interface PunktTla extends Punkt {
   r: string;
   o: string;
-}
-
-/* ---------------------------------------------------------------- mapa nieba (strona główna) */
-
-const SLABE: Gwiazda[][] = [
-  [[0.15, 59.1], [0.67, 56.5], [0.95, 60.7], [1.43, 60.2], [1.9, 63.7]],
-  [[13.8, 49.3], [13.4, 54.9], [12.9, 56.0], [12.25, 57.0], [11.06, 61.8], [11.03, 56.4], [11.9, 53.7], [12.25, 57.0]],
-  [[2.53, 89.26], [17.54, 86.59], [16.77, 82.04], [15.73, 77.79], [14.85, 74.16], [15.35, 71.83], [16.29, 75.76], [15.73, 77.79]],
-  [[21.31, 62.6], [21.48, 70.56], [23.66, 77.63], [22.83, 66.2], [22.18, 58.2], [21.31, 62.6]],
-  [[11.52, 69.33], [12.56, 69.79], [14.07, 64.38], [15.42, 58.97], [16.03, 58.57], [16.4, 61.51], [17.15, 65.71], [18.35, 72.73], [19.8, 70.27], [19.21, 67.66], [17.89, 56.87], [17.94, 51.49], [17.51, 52.3]],
-];
-
-/** Gwiazdozbiory wprowadzone przez Heweliusza (podpisane na mapie). */
-const HEWELIUSZ: { nazwa: string; gwiazdy: Gwiazda[] }[] = [
-  { nazwa: 'Ryś', gwiazdy: [[6.33, 59.0], [6.95, 58.4], [7.45, 49.2], [8.38, 43.2], [9.31, 36.8], [9.35, 34.4]] },
-  { nazwa: 'Jaszczurka', gwiazdy: [[22.39, 52.2], [22.52, 50.3], [22.41, 49.5], [22.49, 47.7], [22.35, 46.5], [22.51, 43.1], [22.27, 37.7]] },
-  { nazwa: 'Psy Gończe', gwiazdy: [[12.56, 41.36], [12.93, 38.32]] },
-  { nazwa: 'Mały Lew', gwiazdy: [[10.12, 35.24], [10.46, 36.71], [10.89, 34.21]] },
-  { nazwa: 'Lisek', gwiazdy: [[19.48, 24.67], [19.89, 24.08]] },
-];
-
-export interface MapaNieba {
-  okregi: string[];
-  szprychy: string;
-  tlo: PunktTla[];
-  slabe: string[];
-  gwiazdy: (Punkt & { r: number })[];
-  heweliusz: { nazwa: string; linia: string; lx: string; ly: string }[];
-}
-
-/** Mapa nieba w rzucie stereograficznym wokół bieguna (SVG 640 × 640, środek 320, 320). */
-export function mapaNieba(): MapaNieba {
-  const C = 320;
-  const k = 300 / Math.tan((36 * Math.PI) / 180);
-  const P = (ra: number, dec: number): [number, number] => {
-    const r = k * Math.tan((((90 - dec) / 2) * Math.PI) / 180);
-    const a = (ra * 15 * Math.PI) / 180;
-    return [C - r * Math.sin(a), C + r * Math.cos(a)];
-  };
-  const linia = (lista: Gwiazda[]) =>
-    lista
-      .map(([ra, dec]) => {
-        const [x, y] = P(ra, dec);
-        return `${f1(x)},${f1(y)}`;
-      })
-      .join(' ');
-  const gwiazdy: MapaNieba['gwiazdy'] = [];
-  const dodaj = (lista: Gwiazda[], r: number) => {
-    for (const [ra, dec] of lista) {
-      const [x, y] = P(ra, dec);
-      gwiazdy.push({ x: f1(x), y: f1(y), r });
-    }
-  };
-  for (const s of SLABE) dodaj(s, 1.8);
-  const heweliusz = HEWELIUSZ.map((h) => {
-    dodaj(h.gwiazdy, 2.6);
-    const [ra, dec] = h.gwiazdy[Math.floor(h.gwiazdy.length / 2)]!;
-    const [x, y] = P(ra, dec);
-    return { nazwa: h.nazwa, linia: linia(h.gwiazdy), lx: f1(x + 10), ly: f1(y - 10) };
-  });
-  const rnd = losowe(11);
-  const tlo: PunktTla[] = [];
-  for (let i = 0; i < 220; i++) {
-    const rr = Math.sqrt(rnd()) * 298;
-    const a = rnd() * 6.2832;
-    tlo.push({ x: f1(C + rr * Math.cos(a)), y: f1(C + rr * Math.sin(a)), r: (0.5 + rnd() * 0.9).toFixed(2), o: (0.25 + rnd() * 0.5).toFixed(2) });
-  }
-  let szprychy = '';
-  for (let h = 0; h < 12; h++) {
-    const a = (h * 30 * Math.PI) / 180;
-    szprychy += `M${C} ${C}L${f1(C + 300 * Math.sin(a))} ${f1(C + 300 * Math.cos(a))}`;
-  }
-  const okregi = [80, 60, 40, 20].map((d) => f1(k * Math.tan((((90 - d) / 2) * Math.PI) / 180)));
-  return { okregi, szprychy, tlo, slabe: SLABE.map(linia), gwiazdy, heweliusz };
 }
 
 /* ---------------------------------------------------------------- gwiazdozbiory banerów */

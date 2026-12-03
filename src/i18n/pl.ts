@@ -180,7 +180,24 @@ export const pl = {
     organizatorzy: 'Polskie Towarzystwo Matematyczne · Uniwersytet Gdański',
     miastoRok: 'Gdańsk, 2027',
     najblizszyTermin: 'Najbliższy termin',
-    mapaNieba: 'Obracająca się mapa nieba wokół bieguna z gwiazdozbiorami Heweliusza',
+    /** Opis mapy nieba dla czytników ({lista} – nazwy gwiazdozbiorów Heweliusza). */
+    mapaNieba: 'Obracająca się mapa nieba nad Gdańskiem z gwiazdozbiorami Heweliusza: {lista}. W miejscu gwiazd stoją obiekty matematyczne, a gwiazdozbiory działów prowadzą do działów strony.',
+    podpisMapy: 'Gwiazdozbiory Heweliusza · Gdańsk 1690',
+    /** Odnośnik gwiazdozbioru działu: „Program – gwiazdozbiór Jaszczurka”. */
+    gwiazdozbior: 'gwiazdozbiór',
+    /** Podpisy gwiazdozbiorów na mapie: dziedziny matematyki. */
+    dziedziny: {
+      analiza: 'Analiza',
+      kombinatoryka: 'Kombinatoryka',
+      'teoria-liczb': 'Teoria liczb',
+      geometria: 'Geometria',
+      topologia: 'Topologia',
+      probabilistyka: 'Probabilistyka',
+      logika: 'Logika',
+      statystyka: 'Statystyka',
+      algebra: 'Algebra',
+      rownania: 'Równania różniczkowe',
+    },
     wazneDaty: 'Ważne daty',
     prelegenci: 'Zaproszeni prelegenci',
     laureaci: 'Laureaci nagród',
