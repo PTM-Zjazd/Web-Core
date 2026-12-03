@@ -61,6 +61,26 @@
   user-select: none;
 }
 
+/* TYMCZASOWE – diagnoza płynności okładki w Firefoksie (?test=…, okladka.ts). Do usunięcia po diagnozie. */
+:root.test-bez-nieba .okl__niebo {
+  display: none;
+}
+
+:root.test-bez-efektow-nieba .okl__niebo {
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+:root.test-bez-rozmycia .pasek {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root.test-bez-filtra .okl__foto {
+  filter: none;
+}
+
 /* Zdjęcie zaczyna się pod paskiem, więc szczyt Żurawia jest widoczny pod nim. */
 .okl__foto {
   position: absolute;
