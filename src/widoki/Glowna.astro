@@ -1,9 +1,10 @@
 ---
 /**
- * Strona główna (makieta v4, motyw v5): pierwszy ekran z Żurawiem nocą i obracającą się mapą nieba
+ * Strona główna (makieta v4, motyw v5): okładka z Żurawiem nocą i obracającą się mapą nieba
  * Heweliusza (src/lib/niebo.ts – gwiazdozbiory działów prowadzą do działów, najechanie:
- * src/scripts/niebo.ts), „O wydarzeniu” z „Ważnymi datami”, granatowy pas „Zaproszeni prelegenci” (tylko
- * wykłady plenarne) z „Laureatami nagród”, „Organizatorzy, patroni i sponsorzy”.
+ * src/scripts/niebo.ts) i progiem (src/scripts/okladka.ts – za progiem strona dojeżdża do
+ * „O wydarzeniu”), „O wydarzeniu” z „Ważnymi datami”, „Zaproszeni prelegenci” (tylko wykłady
+ * plenarne) z „Laureatami nagród”, „Organizatorzy, patroni i sponsorzy”.
  * Osoba prowadzi na swoją sylwetkę. Treści: CMS (o-wydarzeniu, wazne-daty, prelegenci, patroni,
  * sponsorzy). Język z adresu (/en/ – angielski).
  */
@@ -52,9 +53,9 @@ const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.sli
 ---
 
 <Baza tytul={napisy.strony['']} strona="" pierwszyEkran>
-  <section class="hero" aria-labelledby="tytul-strony">
+  <section class="okl" aria-labelledby="tytul-strony" data-okladka>
     <Image
-      class="hero__foto"
+      class="okl__foto"
       src={zuraw}
       alt=""
       widths={[640, 960, 1280, 1600]}
@@ -62,35 +63,45 @@ const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.sli
       loading="eager"
       fetchpriority="high"
     />
-    <div class="hero__nakladka" aria-hidden="true"></div>
-    <div class="hero__wnetrze">
-      <div class="hero__tekst">
-        <p class="hero__org">{g.organizatorzy}</p>
+    <div class="okl__nakladka" aria-hidden="true"></div>
+    <div class="okl__wnetrze">
+      <div class="okl__tekst">
+        <p class="okl__org">{g.organizatorzy}</p>
         <h1 id="tytul-strony">{napisy.meta.nazwaForum}</h1>
-        <p class="hero__miasto">{g.miastoRok}</p>
+        <p class="okl__miasto">{g.miastoRok}</p>
+        <p class="okl__akcje">
+          <a class="okl__btn okl__btn--pelny" href={sciezka('program', jezyk)}>{napisy.menu.program.nazwa}</a>
+          <a class="okl__btn" href={sciezka('rejestracja', jezyk)}>{napisy.menu.rejestracja.nazwa}</a>
+        </p>
         {
           najblizszy && (
-            <p class="hero__termin">
+            <p class="okl__termin">
               {`${g.najblizszyTermin}: `}
               {najblizszy.href ? (
-                <a href={najblizszy.href}>{`${pierwszaMala(najblizszy.etykieta)} – ${pierwszaMala(najblizszy.opis)}`}</a>
+                <a href={najblizszy.href}>{`${pierwszaMala(najblizszy.opis)} – ${pierwszaMala(najblizszy.etykieta)}`}</a>
               ) : (
-                <span>{`${pierwszaMala(najblizszy.etykieta)} – ${pierwszaMala(najblizszy.opis)}`}</span>
+                <span>{`${pierwszaMala(najblizszy.opis)} – ${pierwszaMala(najblizszy.etykieta)}`}</span>
               )}
             </p>
           )
         }
       </div>
-      <figure class="hero__niebo">
+      <figure class="okl__niebo">
         <Fragment set:html={mapa} />
-        <figcaption class="hero__podpis">{g.podpisMapy}</figcaption>
+        <figcaption class="okl__podpis">{g.podpisMapy}</figcaption>
       </figure>
     </div>
+    <a class="okl__dalej" href="#o-wydarzeniu" data-dalej>
+      <svg class="okl__strz" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+        ><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg
+      >
+      <span>{tytulO}</span>
+    </a>
   </section>
 
-  <section class="kontener glowna-o" aria-labelledby="o-wydarzeniu">
+  <section class="kontener glowna-o" aria-labelledby="o-wydarzeniu" data-za-okladka>
     <div>
-      <h2 id="o-wydarzeniu">{tytulO}</h2>
+      <h2 id="o-wydarzeniu" tabindex="-1">{tytulO}</h2>
       <div class="glowna-o__tekst">
         {opisEn.length > 0 ? opisEn.map((a) => <p>{a}</p>) : <Opis />}
       </div>
@@ -191,3 +202,4 @@ const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.sli
 </Baza>
 
 <script src="../scripts/niebo.ts"></script>
+<script src="../scripts/okladka.ts"></script>

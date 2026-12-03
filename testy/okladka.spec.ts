@@ -1,0 +1,166 @@
+/**
+ * Okładka strony głównej i próg (frontend v5, src/scripts/okladka.ts): kółko, przeciąganie myszą,
+ * dotyk, klawisze, „↓ O wydarzeniu” i przewinięcie „z zewnątrz”. Przed progiem (1/3 wysokości okna)
+ * widok wraca, za progiem dojeżdża do „O wydarzeniu” (góra sekcji pod paskiem) albo na okładkę –
+ * nigdy nie zostaje w połowie.
+ */
+import { devices, expect, test, type Page } from '@playwright/test';
+
+/** Położenie okna, w którym „O wydarzeniu” zaczyna się tuż pod paskiem. */
+const gora = (page: Page) =>
+  page.evaluate(() => {
+    let t = 0;
+    for (let n = document.querySelector<HTMLElement>('[data-za-okladka]'); n; n = n.offsetParent as HTMLElement | null) t += n.offsetTop;
+    return t - document.querySelector<HTMLElement>('.pasek')!.offsetHeight;
+  });
+const y = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+/** Widok stoi w danym położeniu i jazda się skończyła (w ostatnich klatkach jazdy położenie jest już zaokrąglone do celu). */
+const stoi = async (page: Page, cel: number) => {
+  await expect.poll(() => y(page)).toBe(cel);
+  await expect(page.locator('html')).not.toHaveClass(/okl-jedzie/);
+};
+const przewinZZewnatrz = (page: Page, top: number) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), top);
+
+// Desktop Chrome bez defaultBrowserType (w grupie testów nie wolno go zmieniać; projekt i tak jest w Chromium).
+const { defaultBrowserType: _, ...komputer } = devices['Desktop Chrome'];
+
+test.describe('komputer', () => {
+  test.use({ ...komputer, viewport: { width: 1440, height: 900 } });
+
+  test('kółko: przed progiem wraca, za progiem dojeżdża – w obie strony', async ({ page }) => {
+    await page.goto('');
+    const html = page.locator('html');
+    await expect(html).toHaveClass(/na-okladce/);
+    const t0 = await gora(page);
+    expect(t0).toBeGreaterThan(700);
+
+    await page.mouse.move(400, 500);
+    await page.mouse.wheel(0, 150); // 150 < 300 px progu
+    await expect.poll(() => y(page)).toBeGreaterThan(0); // przesunięcie z oporem
+    await stoi(page, 0);
+
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 100);
+    await stoi(page, t0);
+    await expect(html).not.toHaveClass(/na-okladce/);
+
+    await page.waitForTimeout(300); // po dojeździe ogon rozpędu jest wyciszony
+    await page.mouse.wheel(0, -150);
+    await expect.poll(() => y(page)).toBeLessThan(t0);
+    await stoi(page, t0);
+
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+    await stoi(page, 0);
+    await expect(html).toHaveClass(/na-okladce/);
+  });
+
+  test('kółko w górę w treści zatrzymuje się na górze treści', async ({ page }) => {
+    await page.goto('');
+    const t0 = await gora(page);
+    await page.keyboard.press('PageDown');
+    await stoi(page, t0);
+    await przewinZZewnatrz(page, t0 + 120);
+    await page.waitForTimeout(300);
+    await page.mouse.move(400, 500);
+    await page.mouse.wheel(0, -400);
+    await stoi(page, t0);
+    await page.waitForTimeout(400);
+    expect(await y(page)).toBe(t0);
+  });
+
+  test('przeciąganie myszą: przed progiem wraca, za progiem jedzie', async ({ page }) => {
+    await page.goto('');
+    const t0 = await gora(page);
+    await page.mouse.move(300, 820);
+    await page.mouse.down();
+    await page.mouse.move(300, 700, { steps: 6 });
+    expect(await y(page)).toBeGreaterThan(0);
+    await page.mouse.up();
+    await stoi(page, 0);
+
+    await page.mouse.move(300, 820);
+    await page.mouse.down();
+    await page.mouse.move(300, 420, { steps: 10 });
+    await page.mouse.up();
+    await stoi(page, t0);
+  });
+
+  test('klawisze i „↓ O wydarzeniu”', async ({ page }) => {
+    await page.goto('');
+    const t0 = await gora(page);
+    await page.keyboard.press('PageDown');
+    await stoi(page, t0);
+    await page.keyboard.press('ArrowUp');
+    await stoi(page, 0);
+    await page.keyboard.press(' ');
+    await stoi(page, t0);
+    await page.keyboard.press('Home');
+    await stoi(page, 0);
+
+    await page.locator('[data-dalej]').click();
+    await stoi(page, t0);
+    await expect(page.locator('#o-wydarzeniu')).toBeFocused();
+    await expect(page).toHaveURL(/\/Web-Core\/$/); // bez kotwicy w adresie
+  });
+
+  test('Tab z okładki do treści i z powrotem – skok', async ({ page }) => {
+    await page.goto('');
+    const t0 = await gora(page);
+    const html = page.locator('html');
+    await page.locator('[data-dalej]').focus();
+    await page.keyboard.press('Tab');
+    await expect(html).not.toHaveClass(/na-okladce/);
+    expect(await y(page)).toBeGreaterThanOrEqual(t0);
+    expect(await page.evaluate(() => document.activeElement!.getBoundingClientRect().bottom <= window.innerHeight)).toBe(true);
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('[data-dalej]')).toBeFocused();
+    await stoi(page, 0);
+    await expect(html).toHaveClass(/na-okladce/);
+  });
+
+  test('przewinięcie „z zewnątrz” nigdy nie zostaje w połowie', async ({ page }) => {
+    await page.goto('');
+    const t0 = await gora(page);
+    await przewinZZewnatrz(page, 200); // przed progiem
+    await stoi(page, 0);
+    await przewinZZewnatrz(page, 450); // za progiem
+    await stoi(page, t0);
+    await przewinZZewnatrz(page, t0 - 150); // z treści, przed progiem
+    await stoi(page, t0);
+    await przewinZZewnatrz(page, t0 - 450); // z treści, za progiem
+    await stoi(page, 0);
+  });
+
+  test.describe('ogranicz ruch', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('skok bez animacji', async ({ page }) => {
+      await page.goto('');
+      const t0 = await gora(page);
+      await page.locator('[data-dalej]').click();
+      expect(await y(page)).toBe(t0);
+      await page.keyboard.press('PageUp');
+      expect(await y(page)).toBe(0);
+    });
+  });
+});
+
+test.describe('telefon', () => {
+  test('dotyk na okładce: przed progiem wraca, za progiem jedzie', async ({ page }) => {
+    await page.goto('');
+    const t0 = await gora(page);
+    const cdp = await page.context().newCDPSession(page);
+    const ciagnij = async (od: number, doY: number) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: od }] });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: od + ((doY - od) * i) / 10 }] });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const prog = await page.evaluate(() => window.innerHeight / 3);
+    await ciagnij(760, 760 - prog / 2);
+    await stoi(page, 0);
+    await ciagnij(800, 800 - prog * 1.4);
+    await stoi(page, t0);
+    await expect(page.locator('html')).not.toHaveClass(/na-okladce/);
+  });
+});

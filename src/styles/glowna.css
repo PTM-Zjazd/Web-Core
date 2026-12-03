@@ -1,109 +1,320 @@
 /*
- * Strona główna (makieta v4): pierwszy ekran z Żurawiem nocą i mapą nieba, O wydarzeniu i Ważne
- * daty, Zaproszeni prelegenci (granatowy pas), Organizatorzy, patroni i sponsorzy.
+ * Strona główna (makieta v4, frontend v5): okładka z Żurawiem nocą i mapą nieba, O wydarzeniu
+ * i Ważne daty, Zaproszeni prelegenci, Organizatorzy, patroni i sponsorzy.
  */
 
-/* ------------------------------------------------------------------ pierwszy ekran */
-.hero {
+/* ------------------------------------------------------------------ okładka (motyw v5) */
+/*
+ * Komputer: pełny ekran (100dvh), Żuraw nocą z prawej (64 %), tekst z lewej, mapa nieba z prawej.
+ * Szerokość stała względem strony: wnętrze ma najwyżej 1440 px, a kolumna mapy --D zależy od okna
+ * (min(44vw, 100dvh − 190px, 640px)), więc mapa i tekst nie skaczą między szerokościami.
+ * Telefon (< 700 px): tekst u góry, Żuraw na dole, tarcza nieba wschodzi zza Żurawia, bez podpisów.
+ * Próg okładki (kółko, przeciąganie, dotyk, klawisze): src/scripts/okladka.ts – na okładce dotyk
+ * nie przewija strony (touch-action), przesuwa ją skrypt z oporem.
+ */
+.okl {
+  --m: clamp(20px, 4.5vw, 72px);
+  --postep: 0;
   position: relative;
+  height: 100dvh;
+  min-height: 520px;
   margin-top: calc(-1 * var(--wysokosc-paska) - 1px);
   overflow: hidden;
   background: radial-gradient(circle at 72% 45%, #16294a 0%, #0b1628 60%);
   color: #fff;
 }
 
+:root.na-okladce .okl {
+  touch-action: pinch-zoom;
+}
+
+.okl.ciagnie {
+  user-select: none;
+}
+
 /* Zdjęcie zaczyna się pod paskiem, więc szczyt Żurawia jest widoczny pod nim. */
-.hero__foto {
+.okl__foto {
   position: absolute;
-  top: 70px;
+  top: var(--wysokosc-paska);
   right: 0;
   bottom: 0;
   width: 64%;
-  height: calc(100% - 70px);
+  height: calc(100% - var(--wysokosc-paska));
   max-width: none;
   object-fit: cover;
   object-position: 18% 0%;
   filter: saturate(0.9) brightness(0.82);
 }
 
-.hero__nakladka {
+.okl__nakladka {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(90deg, #0b1628 0%, rgb(11 22 40 / 0.97) 34%, rgb(11 22 40 / 0.62) 56%, rgb(11 22 40 / 0.32) 100%),
-    linear-gradient(180deg, #0b1628 0px, #0b1628 70px, rgb(11 22 40 / 0) 190px, rgb(11 22 40 / 0) 70%, rgb(11 22 40 / 0.55) 100%);
+    linear-gradient(180deg, #0b1628 0, #0b1628 var(--wysokosc-paska), rgb(11 22 40 / 0) 180px, rgb(11 22 40 / 0) 70%, rgb(11 22 40 / 0.6) 100%);
 }
 
-.hero__wnetrze {
-  position: relative;
+.okl__wnetrze {
+  --D: min(44vw, calc(100dvh - 190px), 640px);
+  position: absolute;
+  top: var(--wysokosc-paska);
+  bottom: 0;
+  left: 0;
+  right: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
-  gap: 40px 56px;
+  grid-template-columns: minmax(0, 1fr) var(--D);
   align-items: center;
-  max-width: 1280px;
-  min-height: 800px;
-  margin: 0 auto;
-  padding: 110px var(--margines) 64px;
+  gap: clamp(24px, 4vw, 72px);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0 var(--m) clamp(56px, 8dvh, 84px);
 }
 
-.hero__org {
-  margin: 0 0 22px;
-  font-size: 15px;
+.okl__org {
+  margin: 0 0 clamp(14px, 1.8vw, 24px);
+  font-size: clamp(13px, 0.6rem + 0.5vw, 15px);
   color: var(--na-granacie-bardzo-slaby);
 }
 
-.hero h1 {
+.okl h1 {
   margin: 0;
   font-weight: 600;
-  font-size: 76px;
+  font-size: clamp(34px, 1rem + 4.6vw, 84px);
   line-height: 0.98;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
-.hero__miasto {
-  margin: 26px 0 0;
-  font-size: 26px;
+.okl__miasto {
+  margin: clamp(14px, 2vw, 26px) 0 0;
+  font-size: clamp(19px, 0.8rem + 1.1vw, 26px);
   font-weight: 500;
   color: var(--niebo);
 }
 
-.hero__termin {
+.okl__akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: clamp(20px, 2.6vw, 36px) 0 0;
+}
+
+.okl__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: var(--promien);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.okl__btn:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.okl__btn--pelny {
+  background: var(--niebo);
+  border-color: var(--niebo);
+  color: var(--granat);
+  font-weight: 500;
+}
+
+.okl__btn--pelny:hover {
+  background: #c9e9f7;
+  border-color: #c9e9f7;
+  color: var(--granat);
+}
+
+.okl__termin {
   max-width: 480px;
-  margin: 40px 0 0;
-  padding-top: 16px;
+  margin: clamp(20px, 2.6vw, 36px) 0 0;
+  padding-top: 14px;
   border-top: 1px solid rgb(255 255 255 / 0.2);
-  font-size: 16px;
+  font-size: clamp(14px, 0.7rem + 0.35vw, 16px);
   color: var(--na-granacie-slaby);
 }
 
-.hero__termin a {
+.okl__termin a {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.hero__termin a:hover {
+.okl__termin a:hover {
   color: var(--niebo);
 }
 
-.hero :focus-visible {
+.okl :focus-visible {
   outline-color: var(--niebo);
 }
 
-.hero__niebo {
-  display: block;
-  width: 100%;
-  max-width: 600px;
+.okl__niebo {
+  position: relative;
+  width: var(--D);
   margin: 0;
-  justify-self: center;
 }
 
-.hero__podpis {
+.okl__podpis {
   margin: 6px 0 0;
   text-align: center;
   font-family: var(--kroj-mono);
   font-size: 12px;
   color: var(--na-granacie-bardzo-slaby);
+}
+
+/* „↓ O wydarzeniu” na dole po środku; strzałka jaśnieje i podjeżdża razem z ruchem do progu. */
+.okl__dalej {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(10px, 2.2dvh, 22px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  color: var(--na-granacie-slaby);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.okl__dalej:hover {
+  color: #fff;
+}
+
+.okl__strz {
+  display: block;
+  width: 22px;
+  height: 22px;
+  opacity: calc(0.55 + 0.45 * var(--postep));
+  transform: translateY(calc(-8px * var(--postep)));
+}
+
+.okl.za-progiem .okl__strz {
+  transform: translateY(-8px) rotate(180deg);
+}
+
+#o-wydarzeniu:focus {
+  outline: none;
+}
+
+@media (max-width: 699px) {
+  .okl {
+    min-height: 480px;
+  }
+
+  .okl__foto {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 46%;
+    object-position: 22% 100%;
+    filter: saturate(0.9) brightness(0.85);
+  }
+
+  .okl__nakladka {
+    background: linear-gradient(180deg, #0b1628 0, #0b1628 54%, rgb(11 22 40 / 0.25) 70%, rgb(11 22 40 / 0.1) 80%, rgb(11 22 40 / 0.85) 100%);
+  }
+
+  .okl__wnetrze {
+    display: block;
+    padding: 3.2dvh 22px 0;
+  }
+
+  .okl__tekst {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Tarcza nieba wschodzi zza Żurawia: szeroka, przycięta maską, bez podpisów i bez najechania. */
+  .okl__niebo {
+    position: absolute;
+    z-index: 0;
+    top: calc(49dvh - var(--wysokosc-paska));
+    left: 6vw;
+    width: 124vw;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.9;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 16%, transparent 30%);
+    mask-image: linear-gradient(180deg, #000 0, #000 16%, transparent 30%);
+  }
+
+  .okl__niebo .niebo {
+    --kat0: 45deg;
+  }
+
+  .okl__niebo .tarcza {
+    fill-opacity: 0.25;
+  }
+
+  .okl__podpis,
+  .okl__niebo .podpis {
+    display: none;
+  }
+
+  .okl__org {
+    max-width: 30ch;
+    margin-bottom: 1.8dvh;
+    font-size: 13px;
+  }
+
+  .okl h1 {
+    font-size: clamp(32px, min(10.6vw, 5.6dvh), 46px);
+    line-height: 1.02;
+  }
+
+  .okl__miasto {
+    margin-top: 1.6dvh;
+    font-size: 19px;
+  }
+
+  .okl__akcje {
+    margin-top: 2.6dvh;
+  }
+
+  .okl__btn {
+    padding: 10px 16px;
+  }
+
+  .okl__termin {
+    margin-top: 2.6dvh;
+    padding-top: 10px;
+    font-size: 14px;
+  }
+
+  .okl__dalej {
+    left: auto;
+    right: 12px;
+    bottom: 18px;
+    flex-direction: row-reverse;
+    gap: 6px;
+    padding: 8px 12px;
+    transform: none;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: var(--promien);
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .okl__strz {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 699px) and (max-height: 700px) {
+  .okl__termin {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------ mapa nieba (motyw v5) */
@@ -392,24 +603,6 @@
 
   .gwz.wyroz {
     transform: none;
-  }
-}
-
-@media (max-width: 900px) {
-  .hero h1 {
-    font-size: 46px;
-    line-height: 1.02;
-  }
-
-  .hero__wnetrze {
-    min-height: 0;
-    padding-top: 100px;
-  }
-}
-
-@media (max-width: 700px) {
-  .hero__foto {
-    width: 100%;
   }
 }
 

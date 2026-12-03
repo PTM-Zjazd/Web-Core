@@ -456,12 +456,12 @@ main.bez-banera {
   }
 
   .baner-dzialu__tresc > *,
-  .hero__tekst > *,
-  #tresc > :not(.baner-dzialu, .hero, script) {
+  .okl__tekst > *,
+  #tresc > :not(.baner-dzialu, .okl, script) {
     animation: wejscie 350ms var(--rytm) backwards;
   }
 
-  #tresc > :not(.baner-dzialu, .hero, script) {
+  #tresc > :not(.baner-dzialu, .okl, script) {
     animation-delay: 60ms;
   }
 
