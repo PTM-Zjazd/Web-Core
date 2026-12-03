@@ -33,13 +33,9 @@ const okladka = document.querySelector<HTMLElement>('[data-okladka]');
 const zaOkladka = document.querySelector<HTMLElement>('[data-za-okladka]');
 const DOTYK = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-/* TYMCZASOWE (grudzień 2026) – ?test=plotno: na telefonie mapa nieba obraca się na płótnie
-   (niebo-plotno.ts) w docelowym tempie (pełny obrót w 8 min); ?test=plotno-szybko – w 30 s, żeby było go widać. */
+/* W układzie telefonu (do 699 px) mapa nieba obraca się na płótnie – niebo-plotno.ts. */
 const figNieba = okladka?.querySelector<HTMLElement>('.okl__niebo');
-const testNieba = new URLSearchParams(location.search).get('test');
-if (figNieba && (testNieba === 'plotno' || testNieba === 'plotno-szybko') && matchMedia('(max-width: 699px)').matches) {
-  nieboNaPlotnie(figNieba, testNieba === 'plotno' ? 480_000 : 30_000);
-}
+if (figNieba) nieboNaPlotnie(figNieba);
 
 if (okladka && zaOkladka && DOTYK) okladkaDotyk(okladka, zaOkladka);
 else if (okladka && zaOkladka) {

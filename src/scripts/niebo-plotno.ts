@@ -1,15 +1,16 @@
 /**
- * Mapa nieba na okładce telefonu obracana na płótnie (<canvas>) – TYMCZASOWO pod ?test=plotno (okladka.ts).
+ * Mapa nieba na okładce telefonu (układ do 699 px) obracana na płótnie (<canvas>).
  *
- * Gotowy obraz mapy (niebo-telefon.svg) ma zanik w dół wbudowany, więc nie może się obracać: zanik
- * obracałby się razem z tarczą. Żywe SVG z maską CSS obraca się, ale z maską Firefox na telefonie rwał
- * w ruchu okładki (test ?test=obrot, grudzień 2026). Tu skrypt sam składa klatkę: tarcza i obwód (stoją),
- * obrócony rysunek, obiekty działów w obróconych miejscach, ale poziomo (jak .kontra), na końcu zanik
- * (destination-in). Dla przeglądarki to zwykły obraz bez maski i bez mieszania kolorów.
+ * Dlaczego płótno (grudzień 2026): żywe SVG z mix-blend-mode i maską CSS Firefox na telefonie przerysowywał
+ * w każdej klatce ruchu okładki i okładka rwała (Chrome składa to na karcie graficznej i nie rwie). Gotowy
+ * obraz (niebo-telefon.svg) ma zanik w dół wbudowany, więc nie może się obracać – zanik obracałby się razem
+ * z tarczą; żywe SVG z samą maską (bez mieszania) przy szybkim obrocie nadal rwało. Tu skrypt sam składa
+ * klatkę: tarcza i obwód (stoją), obrócony rysunek, obiekty działów w obróconych miejscach, ale poziomo
+ * (jak .kontra), na końcu zanik (destination-in). Dla przeglądarki to zwykły obraz bez maski i bez mieszania.
  *
  * Od dotknięcia okładki do końca jazdy (html.okl-ruch) płótno stoi – nic się nie rysuje, okładka
  * przesuwa gotowy obraz; po puszczeniu obrót rusza łagodnie (ROZPED). Też stoi, gdy okładki nie widać
- * (bez-okladki, poza ekranem) i w ukrytej karcie.
+ * (bez-okladki, poza ekranem), w ukrytej karcie i w układzie komputera (tam obraca się żywa mapa, CSS).
  * Do czasu wczytania źródła (niebo-plotno.svg) widać gotowy obraz – ten sam rysunek w tym samym kącie.
  * prefers-reduced-motion: bez płótna, zostaje gotowy obraz.
  */
@@ -30,8 +31,26 @@ const KROK_PX = 0.35;
 /** Po puszczeniu (i po wczytaniu) obrót rusza łagodnie: pełne tempo po tylu ms. */
 const ROZPED = 900;
 
-export function nieboNaPlotnie(fig: HTMLElement, okres = 480_000): void {
+/** Pełny obrót – jak żywa mapa na komputerze (glowna.css, .niebo). */
+const OKRES = 480_000;
+
+export function nieboNaPlotnie(fig: HTMLElement): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const telefon = matchMedia('(max-width: 699px)');
+  if (telefon.matches) {
+    uruchom(fig, telefon);
+    return;
+  }
+  // strona otwarta w układzie komputera – płótno dopiero, gdy okno zwęzi się do układu telefonu
+  telefon.addEventListener('change', function raz() {
+    if (!telefon.matches) return;
+    telefon.removeEventListener('change', raz);
+    uruchom(fig, telefon);
+  });
+}
+
+function uruchom(fig: HTMLElement, telefon: MediaQueryList): void {
+  const okres = OKRES;
   const dane = JSON.parse(fig.dataset.nieboPlotno ?? 'null') as Dane | null;
   const plotno = document.createElement('canvas');
   const ctx = plotno.getContext('2d');
@@ -105,7 +124,12 @@ export function nieboNaPlotnie(fig: HTMLElement, okres = 480_000): void {
   }
 
   const czynne = () =>
-    gotowe && widoczna && !document.hidden && !html.classList.contains('okl-ruch') && !html.classList.contains('bez-okladki');
+    gotowe &&
+    widoczna &&
+    telefon.matches &&
+    !document.hidden &&
+    !html.classList.contains('okl-ruch') &&
+    !html.classList.contains('bez-okladki');
 
   function klatka(teraz: number) {
     petla = 0;
@@ -149,9 +173,12 @@ export function nieboNaPlotnie(fig: HTMLElement, okres = 480_000): void {
         widoczna = w.some((e) => e.isIntersecting);
         sprawdz();
       }).observe(fig);
-      window.addEventListener('resize', () => {
-        if (gotowe && rasteryzuj()) rysuj();
-      });
+      const nowyRozmiar = () => {
+        if (telefon.matches && rasteryzuj()) rysuj();
+        sprawdz();
+      };
+      window.addEventListener('resize', nowyRozmiar);
+      telefon.addEventListener('change', nowyRozmiar);
       sprawdz();
     })
     .catch(() => {

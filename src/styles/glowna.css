@@ -418,7 +418,8 @@
      najechania. To gotowy obraz (src/pages/niebo-telefon.svg.ts, ten sam rysunek co mapa, obrócony o 45°,
      zanik w samym obrazie) zamiast żywego SVG z mix-blend-mode: screen i maską CSS – te dwa efekty Firefox
      na telefonie przerysowywał w każdej klatce ruchu okładki i okładka rwała. Na granatowym tle zwykłe
-     nakładanie wygląda tak samo jak screen. Obraz nie obraca się (pełny obrót mapy trwa 8 minut). */
+     nakładanie wygląda tak samo jak screen. Obraca się płótno (niżej), obraz zostaje, dopóki płótno nie
+     jest gotowe, i przy prefers-reduced-motion. */
   .okl__niebo {
     position: absolute;
     z-index: 0;
@@ -439,8 +440,8 @@
     opacity: 0.9;
   }
 
-  /* Mapa obracana na płótnie (TYMCZASOWE, ?test=plotno – niebo-plotno.ts): zastępuje gotowy obraz, gdy
-     płótno jest gotowe. */
+  /* Mapa obracana na płótnie (src/scripts/niebo-plotno.ts): zastępuje gotowy obraz, gdy płótno jest gotowe.
+     Płótno stoi od dotknięcia okładki do końca jazdy (html.okl-ruch), więc w ruchu to zwykły obraz. */
   .okl__niebo-plotno {
     display: block;
     width: 100%;

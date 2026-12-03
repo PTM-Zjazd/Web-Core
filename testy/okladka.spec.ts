@@ -194,21 +194,30 @@ test.describe('telefon', () => {
     const prog = await page.evaluate(() => window.innerHeight / 3);
     const p = await pasek(page);
 
-    // mapa nieba na telefonie to gotowy obraz (zanik w samym obrazie), bez mieszania kolorów i maski CSS
-    await expect(page.locator('.okl__niebo-obraz')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.querySelector<HTMLImageElement>('.okl__niebo-obraz')!.naturalWidth)).toBe(640);
+    // mapa nieba na telefonie: płótno (zastępuje gotowy obraz, gdy jest gotowe) bez mieszania kolorów i maski
+    // CSS; w spoczynku się obraca
+    await expect(page.locator('.okl__niebo-plotno')).toBeVisible();
+    await expect(page.locator('.okl__niebo-obraz')).toBeHidden();
     expect(
       await page.evaluate(() => {
         const fig = getComputedStyle(document.querySelector('.okl__niebo')!);
-        const img = document.querySelector<HTMLImageElement>('.okl__niebo-obraz')!;
         return {
           zywa: getComputedStyle(document.querySelector('.okl__niebo .niebo')!).display,
           mieszanie: fig.mixBlendMode,
           maska: fig.maskImage,
-          obraz: img.complete,
         };
       }),
-    ).toEqual({ zywa: 'none', mieszanie: 'normal', maska: 'none', obraz: true });
+    ).toEqual({ zywa: 'none', mieszanie: 'normal', maska: 'none' });
+    const klatkaNieba = () =>
+      page.evaluate(() => {
+        const c = document.querySelector<HTMLCanvasElement>('.okl__niebo-plotno')!;
+        const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+        let h = 0;
+        for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]!) | 0;
+        return h;
+      });
+    const nieboPrzed = await klatkaNieba();
+    await expect.poll(klatkaNieba).not.toBe(nieboPrzed);
 
     // w ruchu palca przewija się tylko wnętrze okładki (nic nie jest przesuwane transformem), „O wydarzeniu”
     // stoi poza ekranem; okładka i „O wydarzeniu” mają już warstwy na dojazd („O wydarzeniu” przycięte do
@@ -227,8 +236,13 @@ test.describe('telefon', () => {
     expect(wRuchu).toEqual({ przesuniete: 0, przewiniecie: 33, warstwy: ['okladka', 'o-wydarzeniu'], rozmycie: 'none', przycieta: true });
     // „O wydarzeniu” poza ekranem (na górze strony sekcja może jeszcze kończyć wejście – przesunięcie o 12 px)
     expect(await celTop(page)).toBeGreaterThanOrEqual(await page.evaluate(() => window.innerHeight));
+    // pod palcem płótno nieba stoi (okładka przesuwa gotowy obraz), po puszczeniu znowu się obraca
+    const nieboPodPalcem = await klatkaNieba();
+    await page.waitForTimeout(600);
+    expect(await klatkaNieba()).toBe(nieboPodPalcem);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await stoiDotyk(page);
+    await expect.poll(klatkaNieba).not.toBe(nieboPodPalcem);
 
     // przed progiem – powrót, okno stoi
     await ciagnij(760, 760 - prog / 2);
