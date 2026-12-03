@@ -20,7 +20,8 @@ import ugKolor from '../assets/loga/ug-bez-tla.png';
 import ptmKolor from '../assets/loga/ptm-bez-tla.png';
 import '../styles/glowna.css';
 import { jezykStrony, przeklad, sciezka, t } from '../i18n';
-import { mapaNieba } from '../lib/niebo';
+import { BASE } from '../config';
+import { mapaNieba, OBRAZ_NIEBA } from '../lib/niebo';
 import { akapity, osoby, partnerzy, strona, wazneDaty } from '../lib/tresci';
 
 const jezyk = jezykStrony(Astro);
@@ -95,6 +96,18 @@ const plenarneHref = sciezka('program/plenarne', jezyk);
       </div>
       <figure class="okl__niebo">
         <Fragment set:html={mapa} />
+        <picture>
+          {/* Obraz mapy tylko na telefonie (glowna.css); na szerszym ekranie pusty, więc się nie pobiera. */}
+          <source media="(min-width: 700px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img
+            class="okl__niebo-obraz"
+            src={`${BASE}/niebo-telefon.svg`}
+            alt=""
+            width="640"
+            height={OBRAZ_NIEBA.wys}
+            decoding="async"
+          />
+        </picture>
         <figcaption class="okl__podpis">{g.podpisMapy}</figcaption>
       </figure>
     </div>

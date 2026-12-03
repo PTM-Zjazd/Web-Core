@@ -321,16 +321,8 @@ export interface OpcjeMapy {
   opis: string;
 }
 
-/**
- * Mapa nieba jako gotowy SVG (viewBox 640 × 640). Warstwy od dołu: tarcza, kreski obwodu,
- * w obracanej grupie: okręgi deklinacji 60° i 30°, równik (przerywany), 12 szprych, 200 gwiazdek tła,
- * klasyczne gwiazdozbiory (szare), gwiazdozbiory Heweliusza, podpisy dziedzin (18: przy wszystkich
- * gwiazdozbiorach Heweliusza i przy ośmiu klasycznych).
- * Obiekty i podpisy stoją poziomo: każdy ma grupę .kontra obracaną w przeciwną stronę (CSS).
- * Gwiazdozbiory działów to <a href> z aria-label; podpis działu to drugi odnośnik poza kolejnością
- * fokusu (ten sam cel), z polem trafienia na cały podpis.
- */
-export function mapaNieba(o: OpcjeMapy): string {
+/** Rysunek wspólny dla mapy na stronie i obrazu na telefon: tło, siatka, obwód, gwiazdozbiory. */
+function rysunekMapy() {
   const { heweliusz, klasyczne, wszystkie } = ukladMapy();
 
   const rnd = losowe(11);
@@ -360,16 +352,43 @@ export function mapaNieba(o: OpcjeMapy): string {
     `<g class="kl"><path class="linie-kl" d="${klasyczne.map((d) => linie(d.l, d.pkt)).join('')}"/>` +
     klasyczne.flatMap((d) => d.pkt.map((p) => kropka(p, 'kropka-kl'))).join('') +
     '</g>';
+  /** Gwiazdozbiór Heweliusza spoza działów (bez odnośnika). */
+  const gwiazdozbiorTla = (d: GwiazdozbiorNieba, pkt: GwiazdaMapy[]) =>
+    `<g class="gwz"><path class="linie" d="${linie(d.l, pkt)}"/>${pkt
+      .filter((p) => !p.ukryta)
+      .map((p) => kropka(p, 'kropka kropka--hew'))
+      .join('')}</g>`;
+  /** Gwiazdy gwiazdozbioru działu: obiekty (białe, stoją poziomo) i kropki. */
+  const gwiazdyDzialu = (pkt: GwiazdaMapy[]) =>
+    pkt
+      .filter((p) => !p.ukryta)
+      .map((p) => (p.g ? gwiazdaSVG(p, SK_DZ, 'ob--dzial', true) : kropka(p, 'kropka kropka--dzial')))
+      .join('');
+  const tarczaIObwod =
+    `<circle class="tarcza" cx="320" cy="320" r="304"/>` +
+    `<path class="pierscien" d="${kreski}"/><circle class="pierscien" cx="320" cy="320" r="304"/>`;
+  const podklad = `<g class="siatka">${okregi}<path d="${szprychy}"/></g><g class="niebo-tlo">${tlo}</g>` + tloKlasyczne;
+  return { heweliusz, klasyczne, wszystkie, gwiazdozbiorTla, gwiazdyDzialu, tarczaIObwod, podklad };
+}
+
+/**
+ * Mapa nieba jako gotowy SVG (viewBox 640 × 640). Warstwy od dołu: tarcza, kreski obwodu,
+ * w obracanej grupie: okręgi deklinacji 60° i 30°, równik (przerywany), 12 szprych, 200 gwiazdek tła,
+ * klasyczne gwiazdozbiory (szare), gwiazdozbiory Heweliusza, podpisy dziedzin (18: przy wszystkich
+ * gwiazdozbiorach Heweliusza i przy ośmiu klasycznych).
+ * Obiekty i podpisy stoją poziomo: każdy ma grupę .kontra obracaną w przeciwną stronę (CSS).
+ * Gwiazdozbiory działów to <a href> z aria-label; podpis działu to drugi odnośnik poza kolejnością
+ * fokusu (ten sam cel), z polem trafienia na cały podpis.
+ */
+export function mapaNieba(o: OpcjeMapy): string {
+  const { heweliusz, klasyczne, wszystkie, gwiazdozbiorTla, gwiazdyDzialu, tarczaIObwod, podklad } = rysunekMapy();
 
   const gwiazdozbiory = heweliusz
     .map(({ d, pkt }) => {
-      const widoczne = pkt.filter((p) => !p.ukryta);
-      if (!d.dzial) {
-        return `<g class="gwz"><path class="linie" d="${linie(d.l, pkt)}"/>${widoczne.map((p) => kropka(p, 'kropka kropka--hew')).join('')}</g>`;
-      }
+      if (!d.dzial) return gwiazdozbiorTla(d, pkt);
       const cel = o.dzialy[d.dzial];
       const traf = d.l.map(([i, j]) => `M${f(pkt[i]!.x)} ${f(pkt[i]!.y)}L${f(pkt[j]!.x)} ${f(pkt[j]!.y)}`).join('');
-      const gwiazdy = widoczne.map((p) => (p.g ? gwiazdaSVG(p, SK_DZ, 'ob--dzial', true) : kropka(p, 'kropka kropka--dzial'))).join('');
+      const gwiazdy = gwiazdyDzialu(pkt);
       return (
         `<a class="gwz-odn" href="${esc(cel.href)}" aria-label="${esc(`${cel.nazwa} – ${o.gwiazdozbior} ${d.gw}`)}">` +
         `<g class="gwz gwz--dzial" data-dzial-niebo="${d.dzial}">` +
@@ -409,14 +428,67 @@ export function mapaNieba(o: OpcjeMapy): string {
   return (
     `<svg class="niebo" viewBox="0 0 640 640" role="group" aria-label="${esc(opis)}" data-niebo>` +
     `<defs>${BLASK('blask')}</defs>` +
-    `<circle class="tarcza" cx="320" cy="320" r="304"/>` +
-    `<path class="pierscien" d="${kreski}"/><circle class="pierscien" cx="320" cy="320" r="304"/>` +
+    tarczaIObwod +
     `<g class="obrot">` +
-    `<g class="siatka">${okregi}<path d="${szprychy}"/></g>` +
-    `<g class="niebo-tlo">${tlo}</g>` +
-    tloKlasyczne +
+    podklad +
     gwiazdozbiory +
     podpisy +
+    `</g></svg>`
+  );
+}
+
+/** Obraz mapy na okładkę telefonu: kąt obrotu i wysokość pasa (viewBox 640 × wys). */
+export const OBRAZ_NIEBA = { kat: 45, wys: 200 } as const;
+
+/*
+ * Wygląd jak .niebo … w glowna.css i .ob__… w baza.css (telefon: tarcza 0,25). Zmiana kolorów mapy – także tu.
+ * Bez animacji: obraz SVG z animacją przeglądarka rysowałaby od nowa w każdej klatce.
+ */
+const STYL_OBRAZU =
+  '.tarcza{fill:#0d1b33;fill-opacity:.25}' +
+  '.pierscien{fill:none;stroke:rgb(167 182 203/.45);stroke-width:1}' +
+  '.siatka{fill:none;stroke:rgb(167 182 203/.15);stroke-width:1}' +
+  '.rownik{stroke-dasharray:2 4}' +
+  '.niebo-tlo circle{fill:#c9d4e3}' +
+  '.linie-kl{fill:none;stroke:#7d8fa8;stroke-opacity:.42;stroke-width:1}' +
+  '.kropka-kl{fill:#c9d4e3;opacity:.6}' +
+  '.linie{fill:none;stroke:#9fd8f0;stroke-opacity:.5;stroke-width:1}' +
+  '.linie--dzial{stroke:#fff;stroke-opacity:.82;stroke-width:1.4}' +
+  '.kropka--dzial{fill:#fff}' +
+  '.kropka--hew{fill:#9fd8f0;opacity:.85}' +
+  '.ob__blask{fill:url(#blask)}' +
+  '.ob__rdzen{fill:#fff}' +
+  '.ob__tlo{fill:#0b1628;fill-opacity:0;stroke:none}' +
+  '.ob__s{fill:none;stroke:#d6eefa;stroke-opacity:.62;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}' +
+  '.ob__f{fill:#d6eefa;fill-opacity:.62}' +
+  '.ob--dzial .ob__s{stroke:#fff;stroke-opacity:.95}' +
+  '.ob--dzial .ob__f{fill:#fff;fill-opacity:.95}';
+
+/**
+ * Mapa nieba na okładkę telefonu jako osobny obraz SVG (src/pages/niebo-telefon.svg.ts): ten sam rysunek
+ * co mapaNieba, bez podpisów i odnośników, obrócony o kąt startowy telefonu. Widać tylko górny pas tarczy,
+ * który wschodzi zza Żurawia, z zanikiem w dół w samym obrazie (jak dawna maska CSS: pełny do 16 %
+ * wysokości tarczy, przezroczysty od 30 %). Firefox na telefonie rysuje taki obraz raz i potem go tylko
+ * przesuwa; żywe SVG z mix-blend-mode i maską CSS przerysowywał w każdej klatce ruchu okładki.
+ */
+export function obrazNieba(): string {
+  const { heweliusz, gwiazdozbiorTla, gwiazdyDzialu, tarczaIObwod, podklad } = rysunekMapy();
+  const { kat, wys } = OBRAZ_NIEBA;
+  const gwiazdozbiory = heweliusz
+    .map(({ d, pkt }) =>
+      d.dzial ? `<g class="gwz gwz--dzial"><path class="linie linie--dzial" d="${linie(d.l, pkt)}"/>${gwiazdyDzialu(pkt)}</g>` : gwiazdozbiorTla(d, pkt),
+    )
+    .join('');
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ${wys}" width="640" height="${wys}">` +
+    `<style>${STYL_OBRAZU}.kontra{transform:rotate(${-kat}deg)}</style>` +
+    `<defs>${BLASK('blask')}` +
+    `<linearGradient id="zanik-g" gradientUnits="userSpaceOnUse" x1="0" y1="${f(0.16 * 640)}" x2="0" y2="${f(0.3 * 640)}">` +
+    `<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<mask id="zanik" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="${wys}"><rect width="640" height="${wys}" fill="url(#zanik-g)"/></mask>` +
+    `</defs><g mask="url(#zanik)">` +
+    tarczaIObwod +
+    `<g transform="rotate(${kat} 320 320)">${podklad}${gwiazdozbiory}</g>` +
     `</g></svg>`
   );
 }

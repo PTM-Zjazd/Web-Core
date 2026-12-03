@@ -194,9 +194,25 @@ test.describe('telefon', () => {
     const prog = await page.evaluate(() => window.innerHeight / 3);
     const p = await pasek(page);
 
+    // mapa nieba na telefonie to gotowy obraz (zanik w samym obrazie), bez mieszania kolorów i maski CSS
+    await expect(page.locator('.okl__niebo-obraz')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.querySelector<HTMLImageElement>('.okl__niebo-obraz')!.naturalWidth)).toBe(640);
+    expect(
+      await page.evaluate(() => {
+        const fig = getComputedStyle(document.querySelector('.okl__niebo')!);
+        const img = document.querySelector<HTMLImageElement>('.okl__niebo-obraz')!;
+        return {
+          zywa: getComputedStyle(document.querySelector('.okl__niebo .niebo')!).display,
+          mieszanie: fig.mixBlendMode,
+          maska: fig.maskImage,
+          obraz: img.complete,
+        };
+      }),
+    ).toEqual({ zywa: 'none', mieszanie: 'normal', maska: 'none', obraz: true });
+
     // w ruchu palca przewija się tylko wnętrze okładki (nic nie jest przesuwane transformem), „O wydarzeniu”
     // stoi poza ekranem; okładka i „O wydarzeniu” mają już warstwy na dojazd („O wydarzeniu” przycięte do
-    // wysokości okna), mapa nieba stoi, pasek bez rozmycia
+    // wysokości okna), pasek bez rozmycia
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 700 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 640 }] });
     const wRuchu = await page.evaluate(() => ({
@@ -205,16 +221,14 @@ test.describe('telefon', () => {
       warstwy: [...document.querySelectorAll<HTMLElement>('.okl-ruchome')].map((e) =>
         e.matches('[data-okladka]') ? 'okladka' : e.matches('[data-za-okladka]') ? 'o-wydarzeniu' : e.className,
       ),
-      mapa: getComputedStyle(document.querySelector('.okl .niebo .obrot')!).animationPlayState,
       rozmycie: getComputedStyle(document.querySelector('.pasek')!).backdropFilter,
       przycieta: document.querySelector<HTMLElement>('[data-za-okladka]')!.offsetHeight <= window.innerHeight,
     }));
-    expect(wRuchu).toEqual({ przesuniete: 0, przewiniecie: 33, warstwy: ['okladka', 'o-wydarzeniu'], mapa: 'paused', rozmycie: 'none', przycieta: true });
+    expect(wRuchu).toEqual({ przesuniete: 0, przewiniecie: 33, warstwy: ['okladka', 'o-wydarzeniu'], rozmycie: 'none', przycieta: true });
     // „O wydarzeniu” poza ekranem (na górze strony sekcja może jeszcze kończyć wejście – przesunięcie o 12 px)
     expect(await celTop(page)).toBeGreaterThanOrEqual(await page.evaluate(() => window.innerHeight));
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await stoiDotyk(page);
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.okl .niebo .obrot')!).animationPlayState)).toBe('running');
 
     // przed progiem – powrót, okno stoi
     await ciagnij(760, 760 - prog / 2);

@@ -28,7 +28,9 @@
  * dotknięcia do końca jazdy (html.okl-ruch, .okl-ruchome): mapa nieba stoi, pasek bez rozmycia tła,
  * okładka i „O wydarzeniu” mają własne warstwy, a „O wydarzeniu” jest przycięte do wysokości okna
  * (.okl-przyciete) – Firefox prowadzi dojazd w wątku kompozytora tylko dla warstw nie większych niż
- * ok. 1,125 okna. Wysokości okładki (glowna.css): 100lvh, zawartość w 100svh.
+ * ok. 1,125 okna. Wysokości okładki (glowna.css): 100lvh, zawartość w 100svh. Mapa nieba na telefonie
+ * to gotowy obraz bez mix-blend-mode i maski CSS (glowna.css, .okl__niebo-obraz) – z nimi Firefox rwał
+ * nawet przy przewijaniu okładki (testy na telefonie, grudzień 2026).
  */
 export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
   const html = document.documentElement;
