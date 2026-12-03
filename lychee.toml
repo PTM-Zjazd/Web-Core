@@ -14,6 +14,8 @@ exclude = [
   '^https?://(localhost|127\.0\.0\.1)',
   # zbMATH (klasyfikacja MSC) odpowiada automatom 403, w przeglądarce działa.
   '^https://zbmath\.org/',
+  # SOMaCHI (PWr) nie odpowiada serwerom GitHuba (timeout 20 s, od 2026-12-03), z Polski działa.
+  '^https://somachi-ptm\.pwr\.edu\.pl/',
   # TYMCZASOWO (od 2026-11-28): serwis PTM odpowiada 503 i blokuje CI oraz wdrożenie.
   # Usunąć, gdy https://www.ptm.org.pl/ znowu działa.
   '^https://(www\.)?ptm\.org\.pl/',
