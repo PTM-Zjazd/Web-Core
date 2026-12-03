@@ -197,7 +197,6 @@ test.describe('telefon', () => {
     // w ruchu palca przewija się tylko wnętrze okładki (nic nie jest przesuwane transformem), „O wydarzeniu”
     // stoi poza ekranem; okładka i „O wydarzeniu” mają już warstwy na dojazd („O wydarzeniu” przycięte do
     // wysokości okna), mapa nieba stoi, pasek bez rozmycia
-    const celPrzed = await celTop(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 700 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 640 }] });
     const wRuchu = await page.evaluate(() => ({
@@ -211,7 +210,8 @@ test.describe('telefon', () => {
       przycieta: document.querySelector<HTMLElement>('[data-za-okladka]')!.offsetHeight <= window.innerHeight,
     }));
     expect(wRuchu).toEqual({ przesuniete: 0, przewiniecie: 33, warstwy: ['okladka', 'o-wydarzeniu'], mapa: 'paused', rozmycie: 'none', przycieta: true });
-    expect(await celTop(page)).toBe(celPrzed);
+    // „O wydarzeniu” poza ekranem (na górze strony sekcja może jeszcze kończyć wejście – przesunięcie o 12 px)
+    expect(await celTop(page)).toBeGreaterThanOrEqual(await page.evaluate(() => window.innerHeight));
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await stoiDotyk(page);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.okl .niebo .obrot')!).animationPlayState)).toBe('running');
