@@ -140,6 +140,8 @@ main.bez-banera {
 
 /* ------------------------------------------------------------------ pasek */
 .pasek {
+  /* Margines jak w okładce (.okl): loga zaczynają się w linii z tytułem okładki i treścią. */
+  --m: clamp(20px, 4.5vw, 72px);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -151,12 +153,13 @@ main.bez-banera {
   color: #fff;
 }
 
+/* Tło paska na całą szerokość, zawartość w kontenerze 1440 px (jak .okl__wnetrze). */
 .pasek__wnetrze {
   display: flex;
   align-items: center;
   gap: 14px;
   min-height: var(--wysokosc-paska);
-  padding: 0 var(--margines);
+  padding-inline: max(var(--m), calc((100% - 1440px) / 2 + var(--m)));
 }
 
 .pasek a {
