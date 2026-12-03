@@ -229,6 +229,12 @@
   display: none;
 }
 
+/* Kontener ma fokus (przewijany region musi być dostępny z klawiatury): ←/→ przesuwają o kartę. */
+.oc-karty:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+
 .oc-opis {
   flex: 0 0 100%;
   box-sizing: border-box;

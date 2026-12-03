@@ -552,6 +552,7 @@ export const en: Napisy = {
     osCzasuGrupa: 'Forums and congresses on a timeline',
     poprzednie: 'Previous event',
     nastepne: 'Next event',
+    karty: 'Selected event – left and right arrows change it',
     przedNami: 'Coming up',
     stronaWydarzenia: 'Event website',
     forum11: { nazwa: '11th Forum of Polish Mathematicians', krotka: '11th Forum', miasto: 'Gdańsk' },

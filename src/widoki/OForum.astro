@@ -135,7 +135,7 @@ const opisOsi = (e: (typeof wydarzenia)[number]) => `${e.kiedy} · ${e.miasto}`;
             <button type="button" class="oc-str" aria-label={f.poprzednie} data-krok="-1">
               <Znak ikona="wstecz" rozmiar={22} />
             </button>
-            <div class="oc-karty" data-karty>
+            <div class="oc-karty" role="group" aria-label={f.karty} tabindex="0" data-karty>
               {[...wydarzenia].reverse().map((e) => (
                 <div class="oc-opis" data-karta={wydarzenia.indexOf(e)} inert={e !== sel}>
                   <p class="oc-kiedy">{opisOsi(e)}</p>

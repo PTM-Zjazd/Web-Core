@@ -578,6 +578,7 @@ export const pl = {
     osCzasuGrupa: 'Fora i zjazdy na osi czasu',
     poprzednie: 'Poprzednie wydarzenie',
     nastepne: 'Następne wydarzenie',
+    karty: 'Wybrane wydarzenie – strzałki w lewo i w prawo zmieniają',
     przedNami: 'Przed nami',
     stronaWydarzenia: 'Strona wydarzenia',
     /** 11. Forum – dopisywane do osi z Ważnych dat. */
