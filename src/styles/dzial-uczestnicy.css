@@ -1,6 +1,6 @@
 /*
  * Dział Uczestnicy (makieta v4): pasek narzędzi (wyszukiwarka, przełącznik kolejności, licznik)
- * i siatka kafelków z inicjałami.
+ * i siatka kafelków z inicjałami (frontend v5, część 8: okrągłe jasne inicjały, zwarty kafelek).
  */
 .uc-narzedzia {
   display: flex;
@@ -103,9 +103,9 @@
 
 .k-kafel {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
   background: var(--tlo);
   border: 1px solid var(--linia);
   border-radius: var(--promien);
@@ -120,19 +120,30 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  background: var(--dz-gleboki);
-  border-radius: var(--promien);
-  font-size: 17px;
+  width: 36px;
+  height: 36px;
+  background: var(--pole-1);
+  border-radius: 50%;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  color: var(--dz-gleboki);
+}
+
+/* Tryb ciemny: --pole-1 i --dz-gleboki są ciemne – koło w ramce działu, jasne litery. */
+:root[data-motyw='ciemny'] .inic {
+  background: var(--pole-ramka);
   color: var(--dz-jasny);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) .inic {
+    background: var(--pole-ramka);
+    color: var(--dz-jasny);
+  }
 }
 
 .k-tekst {
   min-width: 0;
-  padding-top: 2px;
 }
 
 .k-n {
