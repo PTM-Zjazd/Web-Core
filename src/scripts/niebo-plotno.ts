@@ -8,7 +8,8 @@
  * (destination-in). Dla przeglądarki to zwykły obraz bez maski i bez mieszania kolorów.
  *
  * Od dotknięcia okładki do końca jazdy (html.okl-ruch) płótno stoi – nic się nie rysuje, okładka
- * przesuwa gotowy obraz. Też gdy okładki nie widać (bez-okladki, poza ekranem) i w ukrytej karcie.
+ * przesuwa gotowy obraz; po puszczeniu obrót rusza łagodnie (ROZPED). Też stoi, gdy okładki nie widać
+ * (bez-okladki, poza ekranem) i w ukrytej karcie.
  * Do czasu wczytania źródła (niebo-plotno.svg) widać gotowy obraz – ten sam rysunek w tym samym kącie.
  * prefers-reduced-motion: bez płótna, zostaje gotowy obraz.
  */
@@ -26,6 +27,8 @@ interface Dane {
 const R_OBWODU = 304;
 /** Największy krok obrotu między klatkami na obwodzie (px ekranu) – poniżej nie widać skoków. */
 const KROK_PX = 0.35;
+/** Po puszczeniu (i po wczytaniu) obrót rusza łagodnie: pełne tempo po tylu ms. */
+const ROZPED = 900;
 
 export function nieboNaPlotnie(fig: HTMLElement, okres = 480_000): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -44,6 +47,7 @@ export function nieboNaPlotnie(fig: HTMLElement, okres = 480_000): void {
   let s = 0; // px urządzenia na jednostkę mapy
   let t = 0; // ms obrotu (bez przerw)
   let ostatni = 0;
+  let wznowiono = 0;
   let petla = 0;
   let widoczna = true;
   let gotowe = false;
@@ -106,8 +110,10 @@ export function nieboNaPlotnie(fig: HTMLElement, okres = 480_000): void {
   function klatka(teraz: number) {
     petla = 0;
     if (!czynne()) return;
+    if (!wznowiono) wznowiono = teraz;
     if (!ostatni || teraz - ostatni >= krok) {
-      if (ostatni) t += Math.min(teraz - ostatni, 250);
+      const p = Math.min(1, (teraz - wznowiono) / ROZPED);
+      if (ostatni) t += Math.min(teraz - ostatni, 250) * p * p * (3 - 2 * p);
       ostatni = teraz;
       rysuj();
     }
@@ -119,6 +125,7 @@ export function nieboNaPlotnie(fig: HTMLElement, okres = 480_000): void {
     if (czynne()) {
       if (!petla) {
         ostatni = 0;
+        wznowiono = 0;
         petla = requestAnimationFrame(klatka);
       }
     } else if (petla) {

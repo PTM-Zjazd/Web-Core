@@ -117,7 +117,14 @@ const plenarneHref = sciezka('program/plenarne', jezyk);
       <svg class="okl__strz" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
         ><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg
       >
-      <span>{tytulO}</span>
+      {/* Dotyk (glowna.css, html.okl-dotyk): zamiast strzałki w dół dwa daszki w górę i wskazówka gestu. */}
+      <svg class="okl__fala" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+        ><path class="okl__fala-g" d="M6 11l6-6 6 6"></path><path class="okl__fala-d" d="M6 19l6-6 6 6"></path></svg
+      >
+      <span class="okl__tytul">{tytulO}</span>
+      <span class="okl__gest" aria-hidden="true"
+        ><span class="okl__gest-przed">{g.gestDalej}</span><span class="okl__gest-za">{g.gestPusc}</span></span
+      >
     </a>
     </div>
     <div class="okl__przedluzenie" aria-hidden="true"></div>

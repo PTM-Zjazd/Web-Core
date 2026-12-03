@@ -176,6 +176,8 @@ export const en: Napisy = {
     najblizszyTermin: 'Next deadline',
     mapaNieba: 'Rotating map of the sky over Gdańsk with Hevelius’s constellations: {lista}. Mathematical objects stand in place of the stars, and the constellations of the site’s sections lead to those sections.',
     podpisMapy: 'Hevelius’s constellations · Gdańsk 1690',
+    gestDalej: 'swipe up',
+    gestPusc: 'release to continue',
     gwiazdozbior: 'constellation',
     dziedziny: {
       analiza: 'Analysis',

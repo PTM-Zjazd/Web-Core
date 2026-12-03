@@ -187,6 +187,9 @@ export const pl = {
     /** Opis mapy nieba dla czytników ({lista} – nazwy gwiazdozbiorów Heweliusza). */
     mapaNieba: 'Obracająca się mapa nieba nad Gdańskiem z gwiazdozbiorami Heweliusza: {lista}. W miejscu gwiazd stoją obiekty matematyczne, a gwiazdozbiory działów prowadzą do działów strony.',
     podpisMapy: 'Gwiazdozbiory Heweliusza · Gdańsk 1690',
+    /** Okładka na dotyku: wskazówka gestu pod „O wydarzeniu” i za progiem. */
+    gestDalej: 'przesuń w górę',
+    gestPusc: 'puść, by przejść',
     /** Odnośnik gwiazdozbioru działu: „Program – gwiazdozbiór Jaszczurka”. */
     gwiazdozbior: 'gwiazdozbiór',
     /** Podpisy gwiazdozbiorów na mapie: dziedziny matematyki. */

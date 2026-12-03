@@ -298,6 +298,90 @@
   transform: translateY(-8px) rotate(180deg);
 }
 
+/* Dotyk: zamiast „↓” dwa daszki w górę, przez które co chwilę przebiega fala (od dolnego do górnego),
+   i wskazówka „przesuń w górę” – widać, że okładkę przesuwa się palcem. Palec rusza (.ciagnie): fala
+   staje, daszki jaśnieją i podjeżdżają; za progiem (.za-progiem) wskazówka „puść, by przejść”.
+   Fala tylko w spoczynku – od dotknięcia do końca jazdy (html.okl-ruch) nic się nie animuje. */
+.okl__fala,
+.okl__gest,
+.okl__gest-za {
+  display: none;
+}
+
+:root.okl-dotyk .okl__strz {
+  display: none;
+}
+
+:root.okl-dotyk .okl__fala {
+  display: block;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s ease;
+}
+
+:root.okl-dotyk .okl__fala path {
+  opacity: 0.5;
+  transition: opacity 0.25s ease;
+}
+
+:root.okl-dotyk .okl__gest {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--na-granacie-bardzo-slaby);
+  transition: color 0.25s ease;
+}
+
+:root.okl-dotyk .okl__dalej.ciagnie .okl__fala {
+  transform: translateY(-8px);
+}
+
+:root.okl-dotyk .okl__dalej.ciagnie .okl__fala path {
+  opacity: 1;
+}
+
+.okl__dalej.za-progiem .okl__gest-przed {
+  display: none;
+}
+
+.okl__dalej.za-progiem .okl__gest-za {
+  display: inline;
+}
+
+:root.okl-dotyk .okl__dalej.za-progiem .okl__gest {
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.okl-dotyk:not(.okl-ruch) .okl__fala-d {
+    animation: okl-fala 2.4s ease-in-out infinite;
+  }
+
+  :root.okl-dotyk:not(.okl-ruch) .okl__fala-g {
+    animation: okl-fala 2.4s ease-in-out 0.18s infinite;
+  }
+}
+
+@keyframes okl-fala {
+  0%,
+  45%,
+  100% {
+    opacity: 0.5;
+    transform: none;
+  }
+
+  15% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
 #o-wydarzeniu:focus {
   outline: none;
 }
@@ -420,6 +504,20 @@
   .okl__strz {
     width: 18px;
     height: 18px;
+  }
+
+  /* Dotyk: wskazówka gestu na środku, bez ramki przycisku. */
+  :root.okl-dotyk .okl__dalej {
+    left: 50%;
+    right: auto;
+    bottom: calc(10px + var(--pas));
+    flex-direction: column;
+    gap: 0;
+    padding: 2px 16px 6px;
+    transform: translateX(-50%);
+    border: 0;
+    font-weight: 500;
+    white-space: nowrap;
   }
 }
 
@@ -695,7 +793,10 @@
     transform: none;
   }
 
-  :root.okl-dotyk .okl__strz {
+  :root.okl-dotyk .okl__strz,
+  :root.okl-dotyk .okl__fala,
+  :root.okl-dotyk .okl__fala path,
+  :root.okl-dotyk .okl__gest {
     transition: none;
   }
 }
