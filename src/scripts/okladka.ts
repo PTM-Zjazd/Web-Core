@@ -32,6 +32,11 @@ const okladka = document.querySelector<HTMLElement>('[data-okladka]');
 const zaOkladka = document.querySelector<HTMLElement>('[data-za-okladka]');
 const DOTYK = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
+/* TYMCZASOWE (grudzień 2026) – ?test=obrot: na telefonie obracająca się żywa mapa z maską CSS, bez
+   mix-blend-mode (glowna.css, html.test-obrot). Czy w Firefoksie rwała maska, czy mieszanie kolorów.
+   Do usunięcia razem z regułami w glowna.css po teście. */
+if (new URLSearchParams(location.search).get('test') === 'obrot') document.documentElement.classList.add('test-obrot');
+
 if (okladka && zaOkladka && DOTYK) okladkaDotyk(okladka, zaOkladka);
 else if (okladka && zaOkladka) {
   const okl: HTMLElement = okladka;
