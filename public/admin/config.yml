@@ -215,6 +215,20 @@ collections:
               - { name: tytul_en, label: Tytuł (EN), widget: string, required: false }
               - { name: sala, label: Sala lub miejsce, widget: string }
               - { name: sala_en, label: Sala lub miejsce (EN), widget: string, required: false }
+              - name: miejsca
+                label: Miejsca (kilka naraz)
+                label_singular: Miejsce
+                widget: list
+                required: false
+                hint: 'Przerwy kawowe i posiłki w kilku miejscach, np. Piętro 1 · hol przy auli. W kalendarzu zamiast sali będzie „4 miejsca”, a lista – w szczegółach wydarzenia.'
+                field: { name: miejsce, label: Miejsce, widget: string }
+              - name: miejsca_en
+                label: Miejsca (EN)
+                label_singular: Miejsce
+                widget: list
+                required: false
+                hint: 'W tej samej kolejności co po polsku. Puste – wersja angielska pokaże polskie nazwy.'
+                field: { name: miejsce, label: Miejsce (EN), widget: string }
               - { name: opis, label: Opis, widget: text, required: false }
               - { name: opis_en, label: Opis (EN), widget: text, required: false }
 

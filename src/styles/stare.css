@@ -979,6 +979,7 @@ html.z-krokiem [data-najblizszy-termin] {
   padding: 0;
   border: 0;
   border-top: 1px solid var(--linia);
+  border-radius: 16px 16px 0 0;
   background: var(--tlo);
   color: var(--tekst);
   box-shadow: 0 -8px 30px rgb(5 10 20 / 0.25);
@@ -1003,8 +1004,7 @@ html.z-krokiem [data-najblizszy-termin] {
 
 .arkusz__gora {
   flex: none;
-  padding: 2px 4px 10px 12px;
-  border-bottom: 1px solid var(--linia);
+  padding: 2px 4px 8px 14px;
   touch-action: none;
   cursor: grab;
 }
@@ -1030,11 +1030,22 @@ html.z-krokiem [data-najblizszy-termin] {
 }
 
 .arkusz__tytul h2 {
+  margin: 0;
   font-size: 22px;
+  line-height: 1.2;
 }
 
 .arkusz__tytul p {
-  font: italic 400 15px/1.35 var(--szeryf);
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--tekst);
+}
+
+/* Etykieta nad tytułem (np. typ wydarzenia: „Przerwy kawowe”). */
+.arkusz__tytul .arkusz__nad {
+  margin: 0 0 2px;
+  font-size: 13px;
   color: var(--pomocniczy);
 }
 
@@ -1048,6 +1059,7 @@ html.z-krokiem [data-najblizszy-termin] {
   .arkusz {
     inset: 0 0 0 auto;
     width: 420px;
+    border-radius: 0;
     height: 100vh;
     height: 100dvh;
     max-height: none;

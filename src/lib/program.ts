@@ -55,6 +55,7 @@ export const IKONY = {
   wstecz: 'M15 6l-6 6 6 6',
   formularz: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h5',
   strzalka: 'M5 12h14M13 6l6 6-6 6',
+  strzalkaWstecz: 'M19 12H5M11 6l-6 6 6 6',
   karta: 'M4 5h16a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 4 5zM2.5 9.5h19M6 15h4',
   info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',
   gotowe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM8 12.5l2.8 2.8L16.5 9.5',
@@ -71,6 +72,21 @@ export const IKONA_TYPU: Record<TypWydarzenia, Ikona> = {
   tow: 'star',
   posilek: 'fork',
   przerwa: 'cup',
+};
+
+/**
+ * Okno szczegółów wydarzenia na telefonie (< 700 px): mało treści – arkusz z dołu (Arkusz.astro), dużo
+ * treści – pełny ekran z paskiem „← Program”. Na komputerze zawsze panel z prawej. Wręczenie nagród
+ * w planszy otwiera arkusz, ale panel nagród ma listę laureatów – dlatego pełny ekran.
+ */
+export const OKNO_TYPU: Record<TypWydarzenia, 'arkusz' | 'pelny'> = {
+  plen: 'pelny',
+  sesje: 'pelny',
+  nagrody: 'pelny',
+  edu: 'pelny',
+  tow: 'arkusz',
+  posilek: 'arkusz',
+  przerwa: 'arkusz',
 };
 
 const TYP_REFERATU: Record<Referat['typ'], TypWystapienia> = { plenarny: 'plen', laureat: 'nagrody', sesja: 'sesje', edukacja: 'edu' };
@@ -149,6 +165,8 @@ export interface Wydarzenie {
   podtytul: string | null;
   afiliacja: string | null;
   sala: string;
+  /** Kilka miejsc naraz (przerwy kawowe, posiłki) – zamiast sali „4 miejsca”, lista w szczegółach. */
+  miejsca: string[];
   opis: string;
   osoba: Osoba | null;
   referat: Referat | null;
@@ -189,6 +207,7 @@ async function zbierzWydarzenia(jezyk: Jezyk): Promise<Wydarzenie[]> {
       podtytul: r.tytul,
       afiliacja: osoba?.afiliacja ?? r.afiliacja,
       sala: r.sala,
+      miejsca: [],
       opis: '',
       osoba,
       referat: r,
@@ -228,6 +247,7 @@ async function zbierzWydarzenia(jezyk: Jezyk): Promise<Wydarzenie[]> {
         bloki.map((b) => b.sesja.sala),
         napisy.sale,
       ),
+      miejsca: [],
       opis: wstaw(napisy.opisBloku, { n: ile.charAt(0).toLocaleUpperCase(jezyk) + ile.slice(1), m: minut }),
       osoba: null,
       referat: null,
@@ -252,6 +272,7 @@ async function zbierzWydarzenia(jezyk: Jezyk): Promise<Wydarzenie[]> {
       podtytul: null,
       afiliacja: null,
       sala: przeklad(e, 'sala', jezyk),
+      miejsca: (jezyk === 'en' && e.miejsca_en?.length ? e.miejsca_en : e.miejsca) ?? [],
       opis: przeklad(e, 'opis', jezyk) ?? '',
       osoba: null,
       referat: null,

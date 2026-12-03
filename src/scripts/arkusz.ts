@@ -5,14 +5,28 @@
  * z zewnątrz) i pokazuje jej sekcję [data-arkusz-zrodlo]; przy błędzie sieci link działa zwyczajnie.
  * Kopia nie ma atrybutów id (żeby się nie powtarzały). Po otwarciu wysyła zdarzenie „arkusz:otwarty”
  * (np. przyciski „Mój plan” odświeżają wtedy swój stan).
+ *
+ * Inne skrypty otwierają arkusz przez otworzArkusz(id, zrodlo) – np. kalendarz programu, który sam
+ * dodaje wpis w historii (#w-…) i słucha zdarzenia „close” okna (oknoArkusza).
  */
 import { ruchOgraniczony } from './wspolne';
 
 const okno = document.querySelector<HTMLDialogElement>('[data-arkusz-okno]');
 
+/** Okno arkusza na tej stronie (albo null). */
+export const oknoArkusza = okno;
+let otworzZewn: (id: string, zrodlo: HTMLElement | null) => boolean = () => false;
+let zamknijZewn: () => void = () => {};
+
+/** Otwiera arkusz z treścią sekcji o danym id; false – brak sekcji albo arkusza na stronie. */
+export const otworzArkusz = (id: string, zrodlo: HTMLElement | null) => otworzZewn(id, zrodlo);
+/** Zamyka arkusz (zdarzenie „close” okna). */
+export const zamknijArkusz = () => zamknijZewn();
+
 if (okno) {
   const dialog: HTMLDialogElement = okno;
   const tytul = dialog.querySelector<HTMLElement>('[data-arkusz-tytul]')!;
+  const nad = dialog.querySelector<HTMLElement>('[data-arkusz-nad]');
   const meta = dialog.querySelector<HTMLElement>('[data-arkusz-meta]')!;
   const tresc = dialog.querySelector<HTMLElement>('[data-arkusz-tresc]')!;
   const belka = dialog.querySelector<HTMLElement>('[data-arkusz-belka]')!;
@@ -23,6 +37,10 @@ if (okno) {
     const wnetrze = sekcja?.querySelector<HTMLElement>('[data-tresc]');
     if (!sekcja || !wnetrze) return false;
     tytul.textContent = sekcja.dataset.tytul ?? '';
+    if (nad) {
+      nad.textContent = sekcja.dataset.nad ?? '';
+      nad.hidden = !sekcja.dataset.nad;
+    }
     meta.textContent = sekcja.dataset.meta ?? '';
     meta.hidden = !sekcja.dataset.meta;
     const kopia = wnetrze.cloneNode(true) as HTMLElement;
@@ -41,6 +59,8 @@ if (okno) {
   const zamknij = () => {
     if (dialog.open) dialog.close();
   };
+  otworzZewn = (id, zrodlo) => otworz(id, zrodlo);
+  zamknijZewn = zamknij;
 
   dialog.addEventListener('close', () => {
     dialog.style.transform = '';

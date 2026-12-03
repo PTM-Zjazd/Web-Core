@@ -3,20 +3,28 @@
  * Strona działu Program (makieta v4): kafelki podstron pod banerem, „Program ramowy” z „Mój plan · N”,
  * kalendarz pięciu dni (9:00–21:00) z wydarzeniami w kolorach typów, legenda-filtr i panel
  * szczegółów wydarzenia (wykład plenarny z sylwetką i abstraktem, sesje równoległe z referatem
- * „teraz”, laureaci). Na telefonie – zakładki dni.
+ * „teraz”, laureaci, miejsca przerw i posiłków). Pięć dni mieści się w szerokości treści od 1024 px
+ * (bez przewijania ramki); 700–899 px – zakładki dni.
  *
- * Bez JavaScriptu: kalendarz przewija się w bok, wydarzenie otwiera panel kotwicą (:target).
+ * Telefon (< 700 px, plansza ProgramWybrany): „Legenda ▾” (okienko z typami), „‹ Poniedziałek ›”
+ * z kropkami dni, siatka godzin 9–21 (46 px na godzinę), dni obok siebie w poziomym kontenerze ze
+ * scroll-snap (przesunięcie palcem zmienia dzień). Klik: mało treści – arkusz z dołu (Arkusz.astro),
+ * dużo – pełny ekran z „← Program” (OKNO_TYPU w src/lib/program.ts).
+ *
+ * Bez JavaScriptu: wydarzenie otwiera panel kotwicą (:target), dni na telefonie przesuwa się palcem.
  * Skrypt (src/scripts/program/kalendarz.ts): czerwona linia „teraz”, trwające wydarzenie, „dziś”,
- * zakładki dni, filtr legendy, panel jako okno dialogowe. Czas: strefa Forum, ?teraz= do podglądu.
+ * zakładki i strzałki dni, filtr legendy, panel i arkusz z wpisem w historii (#w-…: „wstecz” zamyka
+ * panel i zostaje w programie). Czas: strefa Forum, ?teraz= do podglądu.
  */
 import Baza from '../layouts/Baza.astro';
 import NaglowekStrony from '../components/NaglowekStrony.astro';
+import Arkusz from '../components/Arkusz.astro';
 import Znak from '../components/program/Znak.astro';
 import PrzyciskPlanu from '../components/program/PrzyciskPlanu.astro';
 import '../styles/dzial-program.css';
 import { jezykStrony, sciezka, t } from '../i18n';
 import { liczba } from '../lib/odmiana';
-import { IKONA_TYPU, TYPY, laureaciOgloszeni, sesjeProgramu, wstaw, wydarzenia, type Ikona } from '../lib/program';
+import { IKONA_TYPU, OKNO_TYPU, TYPY, laureaciOgloszeni, sesjeProgramu, wstaw, wydarzenia, type Ikona, type Wydarzenie } from '../lib/program';
 import { dataDniaKrotko, etykietaDnia, godziny, osoby, wazneDaty } from '../lib/tresci';
 
 const jezyk = jezykStrony(Astro);
@@ -47,6 +55,19 @@ const geometria = (odMin: number, doMin: number) => {
   return { top: Math.round((odMin - 540) * PX + 5), h: Math.round(h), maly: h < 60, maSala: h >= 80, maSale: h >= 120, szczegoly: h >= 150 };
 };
 const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
+
+// Telefon: siatka godzin 9–21, 46 px na godzinę (plansza ProgramWybrany).
+const PX_TEL = 46 / 60;
+const GORA_TEL = 8;
+const godzinyTel = Array.from({ length: 13 }, (_, i) => ({ n: `${i + 9}:00`, top: i * 46 + GORA_TEL }));
+const geometriaTel = (odMin: number, doMin: number) => {
+  const h = Math.round((doMin - odMin) * PX_TEL) - 2;
+  return { top: Math.round((odMin - 540) * PX_TEL) + GORA_TEL, h: Math.max(24, h), niski: h < 40 };
+};
+/** Sala albo „4 miejsca” (przerwy i posiłki w kilku miejscach). */
+const gdzie = (e: Wydarzenie) => (e.miejsca.length > 0 ? liczba(e.miejsca.length, p.formyMiejsc) : e.sala);
+const wPaski = (e: Wydarzenie) => e.typ === 'przerwa' || e.typ === 'posilek';
+const arkusze = lista.filter((e) => OKNO_TYPU[e.typ] === 'arkusz');
 ---
 
 <Baza tytul={napisy.strony.program} strona="program">
@@ -72,90 +93,74 @@ const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
       <a class="moj-plan" href={sciezka('program/moj-plan', jezyk)}>
         <Znak ikona="calPlan" />{p.mojPlan}<span data-plan-licznik></span>
       </a>
+      <button type="button" class="kt-leg-przycisk" popovertarget="kal-leg">
+        <span class="kt-kropki-typow" aria-hidden="true">{TYPY.map((typ) => <span data-typ={typ} />)}</span>
+        {p.legenda}
+        <svg class="kt-leg-strz" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
     </div>
 
-    <div class="kal" data-kalendarz data-poczatek={kal.poczatekForum} data-teraz={p.teraz} data-dzis={p.dzis}>
-      <div class="kal-dni" role="tablist" aria-label={p.dzien}>
-        {
-          dni.map((x) => (
-            <button type="button" role="tab" id={`kal-tab-${x.d}`} aria-controls={`kal-dzien-${x.d}`} aria-selected={x.d === 0 ? 'true' : 'false'} tabindex={x.d === 0 ? 0 : -1} data-dzien={x.d}>
-              <span data-nazwa>{x.nazwa}</span>
-              <small>{x.data}</small>
-            </button>
-          ))
-        }
-      </div>
-      <div class="kal-ramka">
-        <div class="kal-min">
-          <div class="kal-glowa" aria-hidden="true">
-            <div></div>
-            {
-              dni.map((x) => (
-                <div data-dzien={x.d}>
-                  <span class="kal-n">
-                    {x.nazwa}
-                    <span class="kal-dzis">{p.dzis}</span>
-                  </span>
-                  <span class="kal-data">{x.data}</span>
-                </div>
-              ))
-            }
+    <div class="kal" data-kalendarz data-poczatek={kal.poczatekForum} data-teraz={p.teraz} data-dzis={p.dzis} data-dzis-trwa={p.dzisTrwa} data-dzis-duze={p.dzisDuze}>
+      <div class="kt" data-kt>
+        <div class="kt-nav">
+          <button type="button" class="kt-strz" data-kt-krok="-1" aria-label={p.poprzedniDzien} aria-disabled="true">
+            <Znak ikona="wstecz" rozmiar={22} grubosc={2.2} />
+          </button>
+          <p class="kt-dzien" aria-live="polite">
+            <b data-kt-nazwa>{dni[0]!.nazwa}</b>
+            <span data-kt-data>{dni[0]!.data}</span>
+          </p>
+          <button type="button" class="kt-strz" data-kt-krok="1" aria-label={p.nastepnyDzien}>
+            <Znak ikona="dalej" rozmiar={22} grubosc={2.2} />
+          </button>
+        </div>
+        <div class="kt-kropki">
+          {
+            dni.map((x) => (
+              <button type="button" data-kt-kropka={x.d} data-nazwa={x.nazwa} data-data={x.data} aria-label={`${x.nazwa}, ${x.data}`} aria-current={x.d === 0 ? 'true' : undefined}>
+                <span />
+              </button>
+            ))
+          }
+        </div>
+        <p class="kt-trwa" data-kt-trwa hidden></p>
+        <div class="kt-cialo">
+          <div class="kt-godz" aria-hidden="true">
+            {godzinyTel.map((g) => <span style={`top:${g.top}px`}>{g.n}</span>)}
           </div>
-          <div class="kal-siatka">
-            <div class="kal-godz" aria-hidden="true">
-              {godzinySiatki.map((g) => <span style={`top:${g.top}px`}>{g.n}</span>)}
-            </div>
+          <div class="kt-dni" data-kt-dni>
             {
               dni.map((x) => (
-                <section class:list={['kal-kol', { on: x.d === 0 }]} id={`kal-dzien-${x.d}`} data-dzien={x.d} role="tabpanel" aria-labelledby={`kal-tab-${x.d}`}>
-                  <h3 class="sr-only">{`${x.nazwa}, ${x.data}`}</h3>
+                <section class="kt-kol" data-dzien={x.d} aria-labelledby={`kt-dzien-${x.d}`}>
+                  <h3 class="kt-kol-h" id={`kt-dzien-${x.d}`}>{`${x.nazwa}, ${x.data}`}</h3>
                   <ul class="sr-lista">
                     {lista
                       .filter((e) => e.dzien === x.d)
                       .map((e) => {
-                        const g = geometria(e.odMin, e.doMin);
+                        const g = geometriaTel(e.odMin, e.doMin);
                         const czas = godziny(e.od, e.do);
                         return (
                           <li>
                             <a
-                              class="ev"
+                              class:list={['kt-ev', { 'kt-ev--paski': wPaski(e), 'kt-ev--niski': g.niski }]}
                               href={`#w-${e.id}`}
                               data-typ={e.typ}
                               data-dzien={e.dzien}
                               data-od={e.odMin}
                               data-do={e.doMin}
                               data-panel={`w-${e.id}`}
+                              data-okno={OKNO_TYPU[e.typ]}
                               style={`top:${g.top}px;height:${g.h}px`}
-                              aria-label={`${czas}, ${p.typy[e.typ]}, ${e.tytul}, ${e.sala}`}
+                              aria-label={`${czas}, ${p.typy[e.typ]}, ${e.tytul}, ${gdzie(e)}`}
                             >
-                              <span class="ev-g">
-                                <Znak ikona={IKONA_TYPU[e.typ]} rozmiar={14} class="znak-typu" />
-                                <span class="ev-czas">{czas}</span>
-                                {g.maly && <span class="ev-mt">{e.tytul}</span>}
-                              </span>
-                              {!g.maly && (
+                              {wPaski(e) || g.niski ? (
+                                <span class="kt-ev-l">
+                                  <b>{e.tytul}</b> {`${e.od} · ${gdzie(e)}`}
+                                </span>
+                              ) : (
                                 <>
-                                  <span class="ev-t">{e.tytul}</span>
-                                  {e.podtytul && <span class="ev-p">{e.podtytul}</span>}
-                                  {g.maSale && e.bloki.length > 0 && (
-                                    <span class="ev-sale">
-                                      {e.bloki.map((b) => (
-                                        <span>{b.sesja.sala}</span>
-                                      ))}
-                                    </span>
-                                  )}
-                                  {g.maSala && (
-                                    <span class="ev-sala">
-                                      <Znak ikona="pin" rozmiar={11} grubosc={2} />
-                                      {e.sala}
-                                    </span>
-                                  )}
-                                  {g.szczegoly && (
-                                    <span class="ev-szcz">
-                                      <Znak ikona="doc" rozmiar={11} grubosc={2} />
-                                      {p.szczegoly}
-                                    </span>
-                                  )}
+                                  <span class="kt-ev-t">{e.tytul}</span>
+                                  <span class="kt-ev-w">{`${czas} · ${gdzie(e)}`}</span>
                                 </>
                               )}
                             </a>
@@ -169,9 +174,101 @@ const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
           </div>
         </div>
       </div>
+      <div class="kal-dni" role="tablist" aria-label={p.dzien}>
+        {
+          dni.map((x) => (
+            <button type="button" role="tab" id={`kal-tab-${x.d}`} aria-controls={`kal-dzien-${x.d}`} aria-selected={x.d === 0 ? 'true' : 'false'} tabindex={x.d === 0 ? 0 : -1} data-dzien={x.d}>
+              <span data-nazwa>{x.nazwa}</span>
+              <small>{x.data}</small>
+            </button>
+          ))
+        }
+      </div>
+      <div class="kal-ramka">
+        <div class="kal-glowa" aria-hidden="true">
+          <div></div>
+          {
+            dni.map((x) => (
+              <div data-dzien={x.d}>
+                <span class="kal-n">
+                  {x.nazwa}
+                  <span class="kal-dzis">{p.dzis}</span>
+                </span>
+                <span class="kal-data">{x.data}</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="kal-siatka">
+          <div class="kal-godz" aria-hidden="true">
+            {godzinySiatki.map((g) => <span style={`top:${g.top}px`}>{g.n}</span>)}
+          </div>
+          {
+            dni.map((x) => (
+              <section class:list={['kal-kol', { on: x.d === 0 }]} id={`kal-dzien-${x.d}`} data-dzien={x.d} role="tabpanel" aria-labelledby={`kal-tab-${x.d}`}>
+                <h3 class="sr-only">{`${x.nazwa}, ${x.data}`}</h3>
+                <ul class="sr-lista">
+                  {lista
+                    .filter((e) => e.dzien === x.d)
+                    .map((e) => {
+                      const g = geometria(e.odMin, e.doMin);
+                      const czas = godziny(e.od, e.do);
+                      return (
+                        <li>
+                          <a
+                            class="ev"
+                            href={`#w-${e.id}`}
+                            data-typ={e.typ}
+                            data-dzien={e.dzien}
+                            data-od={e.odMin}
+                            data-do={e.doMin}
+                            data-panel={`w-${e.id}`}
+                            style={`top:${g.top}px;height:${g.h}px`}
+                            aria-label={`${czas}, ${p.typy[e.typ]}, ${e.tytul}, ${e.sala}`}
+                          >
+                            <span class="ev-g">
+                              <Znak ikona={IKONA_TYPU[e.typ]} rozmiar={14} class="znak-typu" />
+                              <span class="ev-czas">{czas}</span>
+                              {g.maly && <span class="ev-mt">{e.tytul}</span>}
+                            </span>
+                            {!g.maly && (
+                              <>
+                                <span class="ev-t">{e.tytul}</span>
+                                {e.podtytul && <span class="ev-p">{e.podtytul}</span>}
+                                {g.maSale && e.bloki.length > 0 && (
+                                  <span class="ev-sale">
+                                    {e.bloki.map((b) => (
+                                      <span>{b.sesja.sala}</span>
+                                    ))}
+                                  </span>
+                                )}
+                                {g.maSala && (
+                                  <span class="ev-sala">
+                                    <Znak ikona="pin" rozmiar={11} grubosc={2} />
+                                    {e.sala}
+                                  </span>
+                                )}
+                                {g.szczegoly && (
+                                  <span class="ev-szcz">
+                                    <Znak ikona="doc" rozmiar={11} grubosc={2} />
+                                    {p.szczegoly}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </a>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+      </div>
 
       <h2 class="kal-leg-h">{p.legenda}</h2>
-      <div class="kal-leg" role="group" aria-label={p.legendaGrupa}>
+      <div class="kal-leg" id="kal-leg" role="group" aria-label={p.legendaGrupa} popover>
         {
           TYPY.map((typ) => (
             <button type="button" class="chip" data-typ={typ} data-filtr-typ={typ} aria-pressed="false">
@@ -188,6 +285,10 @@ const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
     {
       lista.map((e) => (
         <aside class="kp" id={`w-${e.id}`} data-typ={e.typ} role="dialog" aria-modal="true" aria-labelledby={`w-${e.id}-t`} tabindex="-1" data-dzien={e.dzien} data-od={e.odMin} data-do={e.doMin}>
+          <a class="kp-wroc" href="#program-ramowy" data-zamknij>
+            <Znak ikona="strzalkaWstecz" rozmiar={18} grubosc={2} />
+            {p.wrocDoProgramu}
+          </a>
           <div class="kp-glowa">
             <a class="kp-zamknij" href="#program-ramowy" data-zamknij aria-label={p.zamknij}>
               <Znak ikona="x" rozmiar={20} />
@@ -209,9 +310,19 @@ const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
             </p>
             <p class="kp-w">
               <Znak ikona="pin" />
-              {e.sala}
+              {gdzie(e)}
             </p>
             {e.opis && <p class="kp-opis">{e.opis}</p>}
+            {e.miejsca.length > 0 && (
+              <ul class="kp-miejsca">
+                {e.miejsca.map((m) => (
+                  <li>
+                    <Znak ikona="pin" rozmiar={16} />
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            )}
             {e.bloki.length > 0 && (
               <>
                 <h3 class="kp-h">{p.sesjeRownolegle}</h3>
@@ -279,7 +390,39 @@ const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
       ))
     }
     <a class="kp-zaslona" href="#program-ramowy" data-zamknij tabindex="-1" aria-hidden="true"></a>
+
+    {/* Treść arkusza z dołu (telefon): kopiuje ją src/scripts/arkusz.ts. */}
+    {
+      arkusze.map((e) => (
+        <div id={`a-${e.id}`} data-tytul={e.tytul} data-meta={`${godziny(e.od, e.do)} · ${gdzie(e)}`} data-nad={p.typy[e.typ]} hidden>
+          <div data-tresc>
+            {e.opis && <p class="ark-opis">{e.opis}</p>}
+            {e.miejsca.length > 0 ? (
+              <ul class="ark-miejsca">
+                {e.miejsca.map((m) => (
+                  <li>
+                    <Znak ikona="pin" rozmiar={18} />
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul class="ark-miejsca">
+                <li>
+                  <Znak ikona="pin" rozmiar={18} />
+                  {e.sala}
+                </li>
+              </ul>
+            )}
+            <button type="button" class="ark-zamknij" data-arkusz-zamknij>
+              {p.zamknij}
+            </button>
+          </div>
+        </div>
+      ))
+    }
   </div>
+  <Arkusz />
 </Baza>
 
 <script>

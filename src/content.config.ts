@@ -332,6 +332,9 @@ const programRamowy = defineCollection({
           tytul_en: opcjonalne(z.string()),
           sala: z.string().min(1),
           sala_en: opcjonalne(z.string()),
+          /** Kilka miejsc naraz (przerwy kawowe, posiłki): w kalendarzu „4 miejsca” zamiast sali, lista w szczegółach. */
+          miejsca: z.array(z.string().min(1)).default([]),
+          miejsca_en: opcjonalne(z.array(z.string().min(1))),
           opis: opcjonalne(z.string()),
           opis_en: opcjonalne(z.string()),
         }),

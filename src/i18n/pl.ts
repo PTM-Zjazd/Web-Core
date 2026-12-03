@@ -673,6 +673,14 @@ export const pl = {
     rownolegle: '{n} równolegle',
     opisBloku: '{n} równolegle, referaty po {m} minut.',
     sale: 'Sale',
+    formyMiejsc: ['miejsce', 'miejsca', 'miejsc'],
+    /** Telefon: przyciski dni nad siatką godzin i linijka trwającego wydarzenia. */
+    poprzedniDzien: 'Poprzedni dzień',
+    nastepnyDzien: 'Następny dzień',
+    dzisDuze: 'Dziś',
+    dzisTrwa: 'Dziś · trwa: {t} (do {g})',
+    /** Pasek pełnoekranowych szczegółów na telefonie: „← Program”. */
+    wrocDoProgramu: 'Program',
     szczegolyWydarzenia: 'Szczegóły wydarzenia',
     zamknij: 'Zamknij',
     sesjeRownolegle: 'Sesje równoległe',

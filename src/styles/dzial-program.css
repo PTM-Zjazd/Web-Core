@@ -290,14 +290,14 @@
   opacity: 0.7;
 }
 
+/*
+ * Pięć dni mieści się w szerokości treści (kolumny minmax(0, 1fr), długie nazwy się łamią) – ramka nie
+ * jest kontenerem przewijania. Dawne overflow-x: auto (z min-width 940 px) dawało jej też
+ * overflow-y: auto, a etykieta 21:00 wystawała kilka pikseli pod kolumny – stąd pasek na Windowsie.
+ */
 .kal-ramka {
-  overflow-x: auto;
   border: 1px solid var(--linia);
   border-radius: var(--promien);
-}
-
-.kal-min {
-  min-width: 940px;
 }
 
 .kal-glowa,
@@ -308,6 +308,7 @@
 
 .kal-glowa {
   background: var(--dz-gleboki);
+  border-radius: calc(var(--promien) - 1px) calc(var(--promien) - 1px) 0 0;
   color: #fff;
 }
 
@@ -337,8 +338,9 @@
 
 .kal-n {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   font-weight: 600;
   font-size: 15px;
 }
@@ -364,10 +366,11 @@
   display: inline;
 }
 
+/* 12 godzin po 90 px; zapas pod linią 21:00 na jej etykietę (kończy się ok. 1094 px). */
 .kal-godz,
 .kal-kol {
   position: relative;
-  height: 1086px;
+  height: 1098px;
 }
 
 .kal-godz span {
@@ -388,6 +391,10 @@
 
 .kal-kol.dzis {
   background-color: var(--p-dzis);
+}
+
+.kal-kol:last-child {
+  border-bottom-right-radius: calc(var(--promien) - 1px);
 }
 
 .ev {
@@ -442,11 +449,13 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
 .ev-p {
   font-size: 12px;
   line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 .ev-sale {
@@ -483,13 +492,13 @@
   font-weight: 600;
 }
 
-.kal[data-filtr='plen'] .ev:not([data-typ='plen']),
-.kal[data-filtr='sesje'] .ev:not([data-typ='sesje']),
-.kal[data-filtr='nagrody'] .ev:not([data-typ='nagrody']),
-.kal[data-filtr='edu'] .ev:not([data-typ='edu']),
-.kal[data-filtr='tow'] .ev:not([data-typ='tow']),
-.kal[data-filtr='posilek'] .ev:not([data-typ='posilek']),
-.kal[data-filtr='przerwa'] .ev:not([data-typ='przerwa']) {
+.kal[data-filtr='plen'] :is(.ev, .kt-ev):not([data-typ='plen']),
+.kal[data-filtr='sesje'] :is(.ev, .kt-ev):not([data-typ='sesje']),
+.kal[data-filtr='nagrody'] :is(.ev, .kt-ev):not([data-typ='nagrody']),
+.kal[data-filtr='edu'] :is(.ev, .kt-ev):not([data-typ='edu']),
+.kal[data-filtr='tow'] :is(.ev, .kt-ev):not([data-typ='tow']),
+.kal[data-filtr='posilek'] :is(.ev, .kt-ev):not([data-typ='posilek']),
+.kal[data-filtr='przerwa'] :is(.ev, .kt-ev):not([data-typ='przerwa']) {
   opacity: 0.2;
 }
 
@@ -521,11 +530,21 @@
   color: var(--tekst-2);
 }
 
+/* Legenda: na komputerze zwykły rząd (popover tylko na telefonie – zdjęte style przeglądarki). */
 .kal-leg {
+  position: static;
+  inset: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
+  width: auto;
+  height: auto;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  color: inherit;
 }
 
 .kal-leg .chip[data-typ],
@@ -572,10 +591,6 @@ html:not(.js) .kal-uwaga {
 @media (max-width: 900px) {
   .js .kal-dni {
     display: flex;
-  }
-
-  .js .kal-min {
-    min-width: 0;
   }
 
   .js .kal-glowa {
@@ -1696,4 +1711,501 @@ html:not(.js) .b-filtry {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* ------------------------------------------------------------------ program na telefonie (< 700 px) */
+/*
+ * Plansza ProgramWybrany: „Program ramowy” z „Legenda ▾” (okienko z typami), „‹ Poniedziałek ›”
+ * z kropkami dni, siatka godzin 9–21 po 46 px, dni obok siebie w poziomym kontenerze ze scroll-snap.
+ * Szczegóły: arkusz z dołu (przerwy, posiłki, wydarzenia towarzyszące) albo pełny ekran z „← Program”.
+ */
+.kt,
+.kt-leg-przycisk,
+.kp-wroc {
+  display: none;
+}
+
+.kt-leg-przycisk {
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--tlo);
+  border: 1px solid var(--linia-2);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tekst-mocny);
+}
+
+.kt-kropki-typow {
+  display: flex;
+  gap: 2px;
+}
+
+.kt-kropki-typow span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--t-znak);
+}
+
+.kt-leg-strz {
+  color: var(--pomocniczy);
+}
+
+.kt-nav {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+}
+
+.kt-strz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--promien);
+  color: var(--tekst-mocny);
+}
+
+.kt-strz[aria-disabled='true'] {
+  color: var(--linia-2);
+  cursor: default;
+}
+
+.kt-dzien {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.kt-dzien b {
+  font-weight: 700;
+  color: var(--tekst-mocny);
+}
+
+.kt-dzien span {
+  margin-left: 2px;
+  font-weight: 400;
+  color: var(--pomocniczy);
+}
+
+.kt-kropki {
+  display: flex;
+  justify-content: center;
+  margin-top: -6px;
+}
+
+.kt-kropki button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--promien);
+}
+
+.kt-kropki span {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--linia-2);
+  transition: width 0.2s;
+}
+
+.kt-kropki .dzis span {
+  background: var(--teraz);
+}
+
+.kt-kropki [aria-current='true'] span {
+  width: 18px;
+  background: var(--tekst-mocny);
+}
+
+.kt-trwa {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--teraz);
+}
+
+.kt-cialo {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  margin-top: 8px;
+}
+
+/* 12 godzin po 46 px, 8 px nad 9:00 i pod 21:00. */
+.kt-godz,
+.kt-kol {
+  position: relative;
+  height: 568px;
+}
+
+.kt-godz span {
+  position: absolute;
+  right: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--pomocniczy-2);
+  transform: translateY(-50%);
+}
+
+.kt-dni {
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.kt-dni::-webkit-scrollbar {
+  display: none;
+}
+
+.kt-kol {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background-image: linear-gradient(var(--linia) 1px, transparent 1px);
+  background-size: 100% 46px;
+  background-position: 0 8px;
+}
+
+/* Nazwa dnia w każdej kolumnie – dla czytników; bez JavaScriptu widoczna (nagłówek ze strzałkami jest wtedy ukryty). */
+.kt-kol-h {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html:not(.js) .kt-kol-h {
+  top: -2px;
+  right: 4px;
+  z-index: 2;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 4px;
+  clip-path: none;
+  background: var(--tlo);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tekst-mocny);
+}
+
+html:not(.js) .kt-nav,
+html:not(.js) .kt-kropki {
+  display: none;
+}
+
+.kt-ev {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px 5px 18px;
+  overflow: hidden;
+  background: var(--t-tlo);
+  border-radius: 8px;
+  color: var(--t-tekst);
+  text-decoration: none;
+  transition: opacity 0.12s;
+}
+
+.kt-ev::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--t-znak);
+}
+
+.kt-ev:hover {
+  color: var(--t-tekst);
+}
+
+.kt-ev.trwa {
+  outline: 2px solid var(--teraz);
+  outline-offset: -2px;
+}
+
+.kt-ev-t {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kt-ev-w {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Krótkie wydarzenia: jedna linijka. Przerwy kawowe i posiłki: w paski, bez kreski, mniejszy tekst – ale klikalne. */
+.kt-ev--niski,
+.kt-ev--paski {
+  justify-content: center;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.kt-ev--niski::before {
+  top: 4px;
+  bottom: 4px;
+}
+
+.kt-ev--paski {
+  padding-left: 8px;
+  background: repeating-linear-gradient(135deg, var(--t-tlo) 0 7px, color-mix(in srgb, var(--t-tlo) 50%, var(--t-ramka)) 7px 14px);
+}
+
+.kt-ev--paski::before {
+  display: none;
+}
+
+.kt-ev-l {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kt-ev-l b {
+  font-weight: 500;
+}
+
+.kt-ev--niski:not(.kt-ev--paski) .kt-ev-l {
+  font-size: 12px;
+}
+
+.kt-ev--niski:not(.kt-ev--paski) .kt-ev-l b {
+  font-weight: 600;
+}
+
+/* Czerwona linia „teraz” bez etykiety – z kropką na początku. */
+.kt-teraz span {
+  display: none;
+}
+
+.kt-teraz::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teraz);
+}
+
+/* Lista miejsc w panelu (komputer). */
+.kp-miejsca {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linia);
+}
+
+.kp-miejsca li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linia);
+}
+
+.kp-miejsca svg {
+  flex: none;
+  color: var(--pomocniczy-2);
+}
+
+/* Treść arkusza z dołu (kopiowana do <dialog class="arkusz">). */
+.ark-opis {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tekst-2);
+}
+
+.ark-miejsca {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linia);
+}
+
+.ark-miejsca li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--linia);
+  font-size: 15px;
+  color: var(--tekst-mocny);
+}
+
+.ark-miejsca svg {
+  flex: none;
+  color: var(--pomocniczy);
+}
+
+.ark-zamknij {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  background: var(--tlo-2);
+  border: 1px solid var(--linia);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--tekst-mocny);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-kropki span,
+  .kt-ev {
+    transition: none;
+  }
+}
+
+@media (max-width: 699px) {
+  .prog-glowa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+    margin-top: 32px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .prog-glowa h2 {
+    font-size: 22px;
+  }
+
+  .prog-glowa p {
+    display: none;
+  }
+
+  .prog-glowa .moj-plan {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .kt-leg-przycisk {
+    display: inline-flex;
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .kal {
+    margin-top: 12px;
+  }
+
+  .kt {
+    display: block;
+  }
+
+  .kal-dni,
+  .js .kal-dni,
+  .kal-ramka,
+  .kal-leg-h,
+  .kal-uwaga {
+    display: none;
+  }
+
+  /* Okienko „Legenda ▾” (popover; położenie pod przyciskiem ustawia skrypt). */
+  .kal-leg {
+    position: fixed;
+    top: 140px;
+    right: 16px;
+    left: auto;
+    bottom: auto;
+    z-index: 35;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: min(340px, calc(100vw - 32px));
+    margin: 0;
+    padding: 12px;
+    background: var(--tlo);
+    border: 1px solid var(--linia-2);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+  }
+
+  .kal-leg:not(:popover-open) {
+    display: none;
+  }
+
+  .kal-leg:popover-open {
+    display: grid;
+  }
+
+  .kal-leg .chip {
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .kal-leg .kal-bez {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  /* Pełny ekran z paskiem „← Program” zamiast ×. */
+  .kp {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .kp-wroc {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 18px;
+    background: var(--tlo);
+    border-bottom: 1px solid var(--linia);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--tekst-mocny);
+    text-decoration: none;
+  }
+
+  .kp-zamknij {
+    display: none;
+  }
 }

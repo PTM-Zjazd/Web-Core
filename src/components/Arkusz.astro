@@ -5,12 +5,14 @@
  * (element o id z linku: <a href="#blok-…" data-arkusz>). Bez JavaScriptu link prowadzi do tej sekcji
  * albo do osobnej strony (np. referatu), więc wszystko działa także bez panelu.
  *
- * Zamykanie: ×, kliknięcie w przyciemnienie, Esc, przeciągnięcie w dół za górną belkę.
+ * Zamykanie: ×, kliknięcie w przyciemnienie, Esc, przeciągnięcie w dół za górną belkę (i przycisk
+ * z data-arkusz-zamknij w treści, np. „Zamknij” w arkuszu programu). Nad tytułem – etykieta (data-nad
+ * sekcji, np. typ wydarzenia).
  */
 import Ikona from './Ikona.astro';
-import { t } from '../i18n';
+import { jezykStrony, t } from '../i18n';
 
-const napisy = t();
+const napisy = t(jezykStrony(Astro));
 ---
 
 <dialog class="arkusz" aria-labelledby="arkusz-tytul" data-arkusz-okno>
@@ -18,6 +20,7 @@ const napisy = t();
     <span class="arkusz__uchwyt" aria-hidden="true"></span>
     <div class="arkusz__wiersz">
       <div class="arkusz__tytul">
+        <p class="arkusz__nad" data-arkusz-nad hidden></p>
         <h2 id="arkusz-tytul" data-arkusz-tytul>{napisy.ogolne.szczegoly}</h2>
         <p data-arkusz-meta></p>
       </div>
