@@ -12,7 +12,10 @@
  *   (html.bez-okladki) i strona przewija się zupełnie zwyczajnie. Przed progiem – okładka wraca (300 ms).
  *   Nigdy nie zatrzymuje się w połowie.
  * - Z treści na okładkę przewijaniem się nie wraca (jak w IM): przewijanie w górę kończy się na górze
- *   „O wydarzeniu”. Okładka jest znowu po wejściu na stronę główną (logo w pasku, odświeżenie strony).
+ *   „O wydarzeniu”. Logo (w pasku i w menu) – jak w IM – przywraca okładkę w tym samym dokumencie: okładka
+ *   zjeżdża z góry tym samym przejściem co dojazd (400 ms), strona nie wczytuje się od nowa. Nowy dokument
+ *   w tej samej karcie (Firefox) przez pierwsze sekundy sprząta poprzedni, a ruch palca liczy się w wątku
+ *   głównym – po takim powrocie okładka rwała. Odświeżenie strony zostawia położenie przeglądarce.
  * - „↓ O wydarzeniu” – dojazd od razu. Przewinięcie „z zewnątrz” (szukanie w stronie, czytnik, klawiatura):
  *   w spoczynku od połowy drogi treść, wcześniej z powrotem na okładkę.
  * - Okładka nie mieści się w oknie (telefon w poziomie): bez progu, zwykłe przewijanie; okładka chowa się
@@ -111,18 +114,17 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
     for (const el of ruchome) el.style.transform = t;
   };
 
-  /** Dojazd do „O wydarzeniu”: przejście transformu (html.okl-jedzie), zapasowo zegar. */
-  function doTresci() {
-    if (BEZ_RUCHU.matches) {
-      schowaj();
-      return;
-    }
+  /**
+   * Jazda ruchomych sekcji do przesunięcia px: przejście transformu (html.okl-jedzie), zapasowo zegar.
+   * Styl bieżącego położenia liczy się przed zmianą wartości, więc przejście rusza z miejsca, w którym są.
+   */
+  function jedz(px: number, ms: number, potem: () => void) {
     animacja = true;
     const pierwsza = ruchome[0];
-    html.style.setProperty('--okl-czas', `${ODJAZD}ms`);
-    void pierwsza?.offsetWidth; // styl bieżącego położenia, zanim zmieni się wartość – przejście rusza stąd
+    html.style.setProperty('--okl-czas', `${ms}ms`);
+    void pierwsza?.offsetWidth;
     html.classList.add('okl-jedzie');
-    przesun(-D);
+    przesun(px);
     let zrobione = false;
     const skoncz = () => {
       if (zrobione) return;
@@ -130,13 +132,19 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
       pierwsza?.removeEventListener('transitionend', koniec);
       html.classList.remove('okl-jedzie');
       animacja = false;
-      schowaj();
+      potem();
     };
     const koniec = (e: TransitionEvent) => {
       if (e.target === pierwsza && e.propertyName === 'transform') skoncz();
     };
     pierwsza?.addEventListener('transitionend', koniec);
-    window.setTimeout(skoncz, ODJAZD + 120);
+    window.setTimeout(skoncz, ms + 120);
+  }
+
+  /** Dojazd do „O wydarzeniu”. */
+  function doTresci() {
+    if (BEZ_RUCHU.matches) schowaj();
+    else jedz(-D, ODJAZD, schowaj);
   }
 
   /** Powrót na okładkę przed progiem: przewinięcie okładki z powrotem do zera (300 ms), zapasowo zegar. */
@@ -176,12 +184,63 @@ export function okladkaDotyk(okl: HTMLElement, cel: HTMLElement): void {
   function schowaj() {
     const top = cel.getBoundingClientRect().top;
     okl.scrollTop = 0; // na następny raz (powrót „wstecz”); okładka i tak znika w tej klatce
-    html.classList.add('bez-okladki');
+    html.classList.add('bez-okladki', 'bez-wejscia'); // po powrocie tekst okładki nie wjeżdża drugi raz
     zwolnij();
     schowana = true;
     window.scrollTo({ top: Math.max(0, krawedz(cel) - top), behavior: 'instant' });
     ustawKlasy();
   }
+
+  /**
+   * Powrót na okładkę z treści (logo): na górę „O wydarzeniu” bez animacji, okładka wraca do układu
+   * w tej samej klatce przesunięta w górę (na ekranie nic się nie zmienia), a potem zjeżdża razem
+   * z „O wydarzeniu” – odwrotność dojazdu.
+   */
+  function naOkladke() {
+    if (ciag || animacja) return;
+    if (!schowana) {
+      window.scrollTo({ top: 0, behavior: BEZ_RUCHU.matches ? 'instant' : 'smooth' });
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    html.classList.remove('bez-okladki');
+    schowana = false;
+    okl.scrollTop = 0;
+    if (BEZ_RUCHU.matches) {
+      ustawKlasy();
+      return;
+    }
+    D = Math.max(0, cel.getBoundingClientRect().top - wysPaska());
+    przygotuj();
+    przesun(-D);
+    jedz(0, ODJAZD, () => {
+      zwolnij();
+      ustawKlasy();
+    });
+  }
+
+  /** Odnośnik do tej samej strony (logo): bez hasha, ten sam adres, zwykłe kliknięcie. */
+  const doTejStrony = (a: HTMLAnchorElement, e: MouseEvent) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return false;
+    const u = new URL(a.href, location.href);
+    const sciezka = (p: string) => p.replace(/\/(index\.html)?$/, '');
+    return (
+      u.origin === location.origin &&
+      !u.hash &&
+      u.search === location.search &&
+      sciezka(u.pathname) === sciezka(location.pathname)
+    );
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (e.defaultPrevented || !(a instanceof HTMLAnchorElement) || !doTejStrony(a, e)) return;
+    e.preventDefault();
+    if (menuOtwarte()) document.querySelector<HTMLElement>('[data-menu-zamknij]')?.click();
+    // adres jak po wejściu przez logo – bez #o-wydarzeniu, więc odświeżenie pokaże okładkę
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    naOkladke();
+  });
 
   /* ---------------------------------------------------------------- palec */
   function anuluj() {

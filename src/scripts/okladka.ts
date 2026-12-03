@@ -32,14 +32,6 @@ const okladka = document.querySelector<HTMLElement>('[data-okladka]');
 const zaOkladka = document.querySelector<HTMLElement>('[data-za-okladka]');
 const DOTYK = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-/* TYMCZASOWE (grudzień 2026) – diagnoza płynności okładki w Firefoksie na telefonie: ?test=bez-nieba,
-   bez-efektow-nieba,bez-rozmycia,bez-filtra wyłącza po kolei ciężkie warstwy (glowna.css, html.test-…).
-   Do usunięcia razem z regułami w glowna.css po diagnozie. */
-const TESTY = ['bez-nieba', 'bez-efektow-nieba', 'bez-rozmycia', 'bez-filtra'];
-for (const t of (new URLSearchParams(location.search).get('test') ?? '').split(',')) {
-  if (TESTY.includes(t.trim())) document.documentElement.classList.add(`test-${t.trim()}`);
-}
-
 if (okladka && zaOkladka && DOTYK) okladkaDotyk(okladka, zaOkladka);
 else if (okladka && zaOkladka) {
   const okl: HTMLElement = okladka;

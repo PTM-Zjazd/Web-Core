@@ -241,6 +241,58 @@ test.describe('telefon', () => {
     expect(await celTop(page)).toBe(p);
   });
 
+  test('dotyk: logo przywraca okładkę w tym samym dokumencie, a drugi przejazd działa jak pierwszy', async ({ page }) => {
+    await page.goto('');
+    const cdp = await page.context().newCDPSession(page);
+    const html = page.locator('html');
+    await expect(html).toHaveClass(/okl-dotyk/);
+    const p = await pasek(page);
+    const wysokosc = await page.evaluate(() => window.innerHeight);
+    await page.evaluate(() => ((window as unknown as { __tenSam: boolean }).__tenSam = true));
+    const tenSam = () => page.evaluate(() => (window as unknown as { __tenSam?: boolean }).__tenSam === true);
+
+    await page.locator('[data-dalej]').click();
+    await expect(html).toHaveClass(/bez-okladki/);
+    await stoiDotyk(page);
+    await przewinZZewnatrz(page, 500);
+
+    // logo w pasku: okładka zjeżdża z góry razem z „O wydarzeniu” (tylko w dół), strona się nie wczytuje
+    await nagrywaj(page);
+    await page.locator('.pasek .pasek__logo').click();
+    await expect(html).not.toHaveClass(/bez-okladki/);
+    await stoiDotyk(page);
+    expect(await tenSam()).toBe(true);
+    expect(await y(page)).toBe(0);
+    await expect(html).toHaveClass(/na-okladce/);
+    expect(await celTop(page)).toBeGreaterThanOrEqual(wysokosc);
+    const zjazd = await probki(page);
+    expect(zjazd[0]!).toBeLessThan(wysokosc);
+    for (let i = 1; i < zjazd.length; i++) expect(zjazd[i]!).toBeGreaterThanOrEqual(zjazd[i - 1]! - 1);
+    // tekst okładki nie wjeżdża drugi raz
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.okl__tekst > *')!).animationName)).toBe('none');
+
+    // drugi przejazd palcem – jak pierwszy
+    const prog = wysokosc / 3;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 800 }] });
+    for (let i = 1; i <= 10; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 800 - (prog * 1.4 * i) / 10 }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(html).toHaveClass(/bez-okladki/);
+    await stoiDotyk(page);
+    expect(await celTop(page)).toBe(p);
+
+    // logo w menu: menu się zamyka, okładka wraca
+    await page.locator('[data-menu-otworz]').click();
+    await expect(page.locator('[data-menu]')).toHaveClass(/otwarta/);
+    await page.locator('[data-menu] .pasek__logo').click();
+    await expect(page.locator('[data-menu]')).not.toHaveClass(/otwarta/);
+    await expect(html).not.toHaveClass(/bez-okladki/);
+    await stoiDotyk(page);
+    expect(await tenSam()).toBe(true);
+    expect(await y(page)).toBe(0);
+  });
+
   test('dotyk: zmiana wysokości okna (pasek adresu) niczego nie przesuwa', async ({ page }) => {
     await page.goto('');
     await page.locator('[data-dalej]').click();
