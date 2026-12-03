@@ -6,7 +6,8 @@
  *
  * Mapa: wszystkie 10 gwiazdozbiorów Heweliusza na tle 20 klasycznych (szarych). Sześć z nich to
  * działy strony (klikalne, białe, w miejscu gwiazd obiekty matematyczne z src/lib/glify.ts),
- * cztery pozostałe są błękitne, bez obiektów. Każdy ma podpis dziedziny matematyki.
+ * cztery pozostałe są błękitne, bez obiektów. Każdy ma podpis dziedziny matematyki; osiem
+ * klasycznych też (niebieski podpis, linie zostają szare) – razem 18 dziedzin: 6 białych, 12 niebieskich.
  *
  * Współrzędne gwiazd: [rektascensja h, deklinacja °, jasność mag] – przybliżone, z katalogu.
  */
@@ -30,7 +31,15 @@ export type Dziedzina =
   | 'logika'
   | 'statystyka'
   | 'algebra'
-  | 'rownania';
+  | 'rownania'
+  | 'analiza-numeryczna'
+  | 'optymalizacja'
+  | 'uklady-dynamiczne'
+  | 'analiza-harmoniczna'
+  | 'dydaktyka'
+  | 'analiza-funkcjonalna'
+  | 'geometria-rozniczkowa'
+  | 'teoria-mnogosci';
 
 type GwiazdaKatalogu = [ra: number, dec: number, mag: number];
 type Obiekt = [NazwaGlifu, string];
@@ -129,27 +138,30 @@ export const NIEBO: GwiazdozbiorNieba[] = [
   },
 ];
 
-/** Klasyczne gwiazdozbiory tła (szare: linie i gwiazdy, bez obiektów i bez podpisów). */
-export const KLASYCZNE: { gw: string; s: GwiazdaKatalogu[]; l: [number, number][] }[] = [
+/**
+ * Klasyczne gwiazdozbiory tła (szare: linie i gwiazdy, bez obiektów i bez nazw). Osiem z nich ma
+ * niebieski podpis dziedziny (pole dziedzina), żeby koło było pełne.
+ */
+export const KLASYCZNE: { gw: string; dziedzina?: Dziedzina; s: GwiazdaKatalogu[]; l: [number, number][] }[] = [
   { gw: 'Mała Niedźwiedzica', s: [[2.53, 89.26, 2.0], [17.537, 86.59, 4.36], [16.766, 82.04, 4.21], [15.734, 77.79, 4.32], [14.845, 74.16, 2.08], [15.345, 71.83, 3.05], [16.292, 75.76, 4.95]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
   { gw: 'Wielka Niedźwiedzica', s: [[11.062, 61.75, 1.79], [11.031, 56.38, 2.37], [11.897, 53.69, 2.44], [12.257, 57.03, 3.31], [12.9, 55.96, 1.77], [13.399, 54.93, 2.27], [13.792, 49.31, 1.86]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]] },
-  { gw: 'Smok', s: [[11.523, 69.33, 3.84], [12.558, 69.79, 3.87], [14.073, 64.38, 3.65], [15.415, 58.97, 3.29], [16.031, 58.57, 4.01], [16.4, 61.51, 2.73], [17.146, 65.71, 3.17], [18.351, 72.73, 3.57], [19.803, 70.27, 3.83], [19.209, 67.66, 3.07], [17.892, 56.87, 3.75], [17.943, 51.49, 2.23], [17.507, 52.3, 2.79], [17.536, 55.18, 4.88]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 13], [13, 12], [12, 11], [11, 10]] },
+  { gw: 'Smok', dziedzina: 'uklady-dynamiczne', s: [[11.523, 69.33, 3.84], [12.558, 69.79, 3.87], [14.073, 64.38, 3.65], [15.415, 58.97, 3.29], [16.031, 58.57, 4.01], [16.4, 61.51, 2.73], [17.146, 65.71, 3.17], [18.351, 72.73, 3.57], [19.803, 70.27, 3.83], [19.209, 67.66, 3.07], [17.892, 56.87, 3.75], [17.943, 51.49, 2.23], [17.507, 52.3, 2.79], [17.536, 55.18, 4.88]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 13], [13, 12], [12, 11], [11, 10]] },
   { gw: 'Kasjopeja', s: [[0.153, 59.15, 2.27], [0.675, 56.54, 2.24], [0.945, 60.72, 2.47], [1.43, 60.24, 2.68], [1.907, 63.67, 3.38]], l: [[0, 1], [1, 2], [2, 3], [3, 4]] },
   { gw: 'Cefeusz', s: [[21.31, 62.59, 2.45], [21.478, 70.56, 3.23], [23.656, 77.63, 3.21], [22.828, 66.2, 3.52], [22.181, 58.2, 3.35]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]] },
   { gw: 'Łabędź', s: [[20.69, 45.28, 1.25], [20.37, 40.26, 2.23], [19.938, 35.08, 3.89], [19.512, 27.96, 3.05], [19.75, 45.13, 2.87], [20.77, 33.97, 2.48], [21.216, 30.23, 3.21]], l: [[0, 1], [1, 2], [2, 3], [4, 1], [1, 5], [5, 6]] },
   { gw: 'Perseusz', s: [[2.845, 55.9, 3.76], [3.08, 53.51, 2.91], [3.405, 49.86, 1.79], [3.715, 47.79, 3.01], [3.964, 40.01, 2.89], [3.902, 31.88, 2.84], [3.136, 40.96, 2.12], [3.738, 32.29, 3.83]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 7], [2, 6]] },
-  { gw: 'Woźnica', s: [[5.278, 46.0, 0.08], [5.992, 44.95, 1.9], [5.995, 37.21, 2.65], [5.438, 28.61, 1.65], [4.95, 33.17, 2.69]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]] },
-  { gw: 'Lutnia', s: [[18.616, 38.78, 0.03], [18.746, 37.61, 4.36], [18.908, 36.9, 4.3], [18.982, 32.69, 3.24], [18.835, 33.36, 3.52]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]] },
+  { gw: 'Woźnica', dziedzina: 'optymalizacja', s: [[5.278, 46.0, 0.08], [5.992, 44.95, 1.9], [5.995, 37.21, 2.65], [5.438, 28.61, 1.65], [4.95, 33.17, 2.69]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]] },
+  { gw: 'Lutnia', dziedzina: 'analiza-harmoniczna', s: [[18.616, 38.78, 0.03], [18.746, 37.61, 4.36], [18.908, 36.9, 4.3], [18.982, 32.69, 3.24], [18.835, 33.36, 3.52]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]] },
   { gw: 'Herkules', s: [[17.251, 36.81, 3.16], [16.715, 38.92, 3.48], [16.688, 31.6, 2.81], [17.005, 30.93, 3.92], [16.504, 21.49, 2.77], [17.25, 24.84, 3.14], [17.244, 14.39, 3.1]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [2, 4], [3, 5], [5, 6]] },
   { gw: 'Korona Północna', s: [[15.549, 31.36, 4.13], [15.464, 29.11, 3.66], [15.578, 26.71, 2.23], [15.713, 26.3, 3.81], [15.826, 26.07, 4.59], [15.96, 26.88, 4.14], [16.024, 29.85, 4.98]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
-  { gw: 'Wolarz', s: [[14.261, 19.18, -0.05], [14.75, 27.07, 2.35], [15.258, 33.31, 3.47], [15.032, 40.39, 3.5], [14.535, 38.31, 3.03], [14.531, 30.37, 3.57], [13.911, 18.4, 2.68]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6]] },
+  { gw: 'Wolarz', dziedzina: 'dydaktyka', s: [[14.261, 19.18, -0.05], [14.75, 27.07, 2.35], [15.258, 33.31, 3.47], [15.032, 40.39, 3.5], [14.535, 38.31, 3.03], [14.531, 30.37, 3.57], [13.911, 18.4, 2.68]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6]] },
   { gw: 'Andromeda', s: [[0.14, 29.09, 2.06], [0.656, 30.86, 3.27], [1.162, 35.62, 2.05], [2.065, 42.33, 2.1]], l: [[0, 1], [1, 2], [2, 3]] },
-  { gw: 'Trójkąt', s: [[1.885, 29.58, 3.41], [2.159, 34.99, 3.0], [2.289, 33.85, 4.01]], l: [[0, 1], [1, 2], [2, 0]] },
-  { gw: 'Pegaz', s: [[23.079, 15.21, 2.49], [23.063, 28.08, 2.42], [0.14, 29.09, 2.06], [0.221, 15.18, 2.83], [22.691, 10.83, 3.4], [22.17, 6.2, 3.53], [21.736, 9.88, 2.39]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6]] },
+  { gw: 'Trójkąt', dziedzina: 'teoria-mnogosci', s: [[1.885, 29.58, 3.41], [2.159, 34.99, 3.0], [2.289, 33.85, 4.01]], l: [[0, 1], [1, 2], [2, 0]] },
+  { gw: 'Pegaz', dziedzina: 'geometria-rozniczkowa', s: [[23.079, 15.21, 2.49], [23.063, 28.08, 2.42], [0.14, 29.09, 2.06], [0.221, 15.18, 2.83], [22.691, 10.83, 3.4], [22.17, 6.2, 3.53], [21.736, 9.88, 2.39]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6]] },
   { gw: 'Bliźnięta', s: [[7.577, 31.89, 1.58], [7.755, 28.03, 1.14], [6.732, 25.13, 2.98], [6.383, 22.51, 2.87], [6.248, 22.51, 3.28], [7.335, 21.98, 3.53], [6.629, 16.4, 1.92]], l: [[0, 1], [0, 2], [2, 3], [3, 4], [1, 5], [5, 6]] },
   { gw: 'Byk', s: [[4.599, 16.51, 0.85], [4.33, 15.63, 3.65], [4.011, 12.49, 3.47], [4.477, 19.18, 3.53], [5.438, 28.61, 1.65], [5.627, 21.14, 3.0], [3.791, 24.11, 2.87]], l: [[5, 0], [0, 1], [1, 2], [1, 3], [3, 4]] },
-  { gw: 'Lew', s: [[10.14, 11.97, 1.4], [10.122, 16.76, 3.48], [10.333, 19.84, 2.01], [10.278, 23.42, 3.43], [9.879, 26.01, 3.88], [9.764, 23.77, 2.98], [11.235, 20.52, 2.56], [11.237, 15.43, 3.33], [11.818, 14.57, 2.13]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 8], [8, 7], [7, 0]] },
-  { gw: 'Orion', s: [[5.919, 7.41, 0.5], [5.419, 6.35, 1.64], [5.533, -0.3, 2.23], [5.604, -1.2, 1.69], [5.679, -1.94, 1.77], [5.796, -9.67, 2.06], [5.242, -8.2, 0.13], [5.585, 9.93, 3.39]], l: [[7, 0], [7, 1], [0, 4], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6]] },
+  { gw: 'Lew', dziedzina: 'analiza-funkcjonalna', s: [[10.14, 11.97, 1.4], [10.122, 16.76, 3.48], [10.333, 19.84, 2.01], [10.278, 23.42, 3.43], [9.879, 26.01, 3.88], [9.764, 23.77, 2.98], [11.235, 20.52, 2.56], [11.237, 15.43, 3.33], [11.818, 14.57, 2.13]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 8], [8, 7], [7, 0]] },
+  { gw: 'Orion', dziedzina: 'analiza-numeryczna', s: [[5.919, 7.41, 0.5], [5.419, 6.35, 1.64], [5.533, -0.3, 2.23], [5.604, -1.2, 1.69], [5.679, -1.94, 1.77], [5.796, -9.67, 2.06], [5.242, -8.2, 0.13], [5.585, 9.93, 3.39]], l: [[7, 0], [7, 1], [0, 4], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6]] },
   { gw: 'Orzeł', s: [[19.846, 8.87, 0.76], [19.771, 10.61, 2.72], [19.922, 6.41, 3.71], [19.425, 3.11, 3.36], [19.09, 13.86, 2.99], [20.188, -0.82, 3.23], [19.104, -4.88, 3.43]], l: [[1, 0], [0, 2], [0, 3], [3, 6], [3, 4], [2, 5]] },
 ];
 
@@ -186,7 +198,7 @@ interface GwiazdaMapy {
 
 interface Uklad {
   heweliusz: { d: GwiazdozbiorNieba; pkt: GwiazdaMapy[] }[];
-  klasyczne: { l: [number, number][]; pkt: GwiazdaMapy[] }[];
+  klasyczne: { dziedzina?: Dziedzina; l: [number, number][]; pkt: GwiazdaMapy[] }[];
   wszystkie: GwiazdaMapy[];
 }
 
@@ -210,7 +222,7 @@ function ukladMapy(): Uklad {
       return p;
     });
   const heweliusz = NIEBO.map((d) => ({ d, pkt: naPunkty(d.s) }));
-  const klasyczne = KLASYCZNE.map((d) => ({ l: d.l, pkt: naPunkty(d.s) }));
+  const klasyczne = KLASYCZNE.map((d) => ({ dziedzina: d.dziedzina, l: d.l, pkt: naPunkty(d.s) }));
 
   const wybrane: GwiazdaMapy[] = [];
   const odstep = 4;
@@ -312,7 +324,8 @@ export interface OpcjeMapy {
 /**
  * Mapa nieba jako gotowy SVG (viewBox 640 × 640). Warstwy od dołu: tarcza, kreski obwodu,
  * w obracanej grupie: okręgi deklinacji 60° i 30°, równik (przerywany), 12 szprych, 200 gwiazdek tła,
- * klasyczne gwiazdozbiory (szare), gwiazdozbiory Heweliusza, podpisy dziedzin.
+ * klasyczne gwiazdozbiory (szare), gwiazdozbiory Heweliusza, podpisy dziedzin (18: przy wszystkich
+ * gwiazdozbiorach Heweliusza i przy ośmiu klasycznych).
  * Obiekty i podpisy stoją poziomo: każdy ma grupę .kontra obracaną w przeciwną stronę (CSS).
  * Gwiazdozbiory działów to <a href> z aria-label; podpis działu to drugi odnośnik poza kolejnością
  * fokusu (ten sam cel), z polem trafienia na cały podpis.
@@ -366,16 +379,19 @@ export function mapaNieba(o: OpcjeMapy): string {
     })
     .join('');
 
-  // Podpisy dziedzin: najpierw działy (w kolejności NIEBO), potem pozostałe – jak w prototypie.
+  // Podpisy dziedzin: najpierw gwiazdozbiory Heweliusza (w kolejności NIEBO), potem niebieskie
+  // dziedziny przy klasycznych (PODP_KD w prototypie) – miejsca liczone w tej kolejności.
   const zajete: Podpis[] = [];
+  const niebieski = (pkt: GwiazdaMapy[], nazwa: string) => {
+    const miejsce = miejscePodpisu(pkt, nazwa.length * 3.9 + 4, zajete, wszystkie);
+    return `<g class="podpis" transform="translate(${f(miejsce.x)} ${f(miejsce.y)})"><g class="kontra"><text class="et dz-et">${esc(nazwa)}</text></g></g>`;
+  };
   const podpisy = heweliusz
     .map(({ d, pkt }) => {
       const nazwa = o.dziedziny[d.dziedzina];
+      if (!d.dzial) return niebieski(pkt, nazwa);
       const miejsce = miejscePodpisu(pkt, nazwa.length * 3.9 + 4, zajete, wszystkie);
       const polozenie = `transform="translate(${f(miejsce.x)} ${f(miejsce.y)})"`;
-      if (!d.dzial) {
-        return `<g class="podpis" ${polozenie}><g class="kontra"><text class="et dz-et">${esc(nazwa)}</text></g></g>`;
-      }
       const cel = o.dzialy[d.dzial];
       const w = Math.round(Math.max(nazwa.length * 7.6, cel.nazwa.length * 8.6 + 14, d.gw.length * 6.8) + 24);
       return (
@@ -387,7 +403,7 @@ export function mapaNieba(o: OpcjeMapy): string {
         `<tspan class="dz-cel dz-cel--gw" x="0" dy="1.35em">${esc(d.gw)}</tspan></text></a></g></g>`
       );
     })
-    .join('');
+    .join('') + klasyczne.map((d) => (d.dziedzina ? niebieski(d.pkt, o.dziedziny[d.dziedzina]) : '')).join('');
 
   const opis = o.opis.replace('{lista}', NIEBO.map((d) => d.gw).join(', '));
   return (

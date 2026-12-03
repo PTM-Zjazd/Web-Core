@@ -138,6 +138,7 @@
   border-top: 1px solid rgb(255 255 255 / 0.2);
   font-size: clamp(14px, 0.7rem + 0.35vw, 16px);
   color: var(--na-granacie-slaby);
+  text-wrap: pretty;
 }
 
 .okl__termin a {
