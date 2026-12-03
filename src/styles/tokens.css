@@ -1,8 +1,9 @@
 /*
  * Zmienne wyglądu (makieta 11fmp, frontend v4): kolory, kroje, wymiary.
  *
- * Tryb jasny domyślnie; ciemny według prefers-color-scheme albo wyboru w pasku
- * (html[data-motyw=ciemny|jasny], zapis w localStorage – public/tryb.js).
+ * Tryb jasny domyślnie (html[data-motyw=jasny] w Baza.astro, bez względu na system); ciemny z wyboru
+ * w pasku (html[data-motyw=ciemny], zapis w localStorage – public/tryb.js). Reguły
+ * prefers-color-scheme działają tylko bez atrybutu data-motyw (dziś nie występuje).
  * Kontrasty tekstu ≥ 4,5:1 (WCAG 2.1 AA) w obu trybach.
  *
  * Styl „mniej AI”: promień ≤ 2 px, bez cieni, bez pigułek; cienkie linie zamiast kart.

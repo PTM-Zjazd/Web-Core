@@ -1,6 +1,6 @@
 /**
- * Tryb ciemny „Granat nocny”: domyślnie według prefers-color-scheme, przełącznik w pasku nadpisuje
- * ustawienie systemu i zapamiętuje wybór (localStorage), motyw ustawia public/tryb.js przed malowaniem.
+ * Tryb ciemny „Granat nocny”: domyślnie jasny bez względu na system, przełącznik w pasku włącza ciemny
+ * i zapamiętuje wybór (localStorage), motyw ustawia public/tryb.js przed malowaniem.
  */
 import { expect, test, type Page } from '@playwright/test';
 
@@ -8,21 +8,25 @@ const tloStrony = (page: Page) => page.evaluate(() => getComputedStyle(document.
 const CIEMNE = 'rgb(11, 22, 40)'; // #0B1628
 const JASNE = 'rgb(255, 255, 255)';
 
-test('system ciemny: ciemna strona, przełącznik zapisuje jasny', async ({ page }) => {
+test('system ciemny: domyślnie jasna strona, przełącznik zapisuje ciemny i wraca do jasnego', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('program/');
-  await expect(page.locator('html')).not.toHaveAttribute('data-motyw', /./);
-  expect(await tloStrony(page)).toBe(CIEMNE);
+  await expect(page.locator('html')).toHaveAttribute('data-motyw', 'jasny');
+  expect(await tloStrony(page)).toBe(JASNE);
   const przelacznik = page.locator('[data-tryb]');
-  await expect(przelacznik).toHaveAttribute('aria-pressed', 'true');
+  await expect(przelacznik).toHaveAttribute('aria-pressed', 'false');
 
   await przelacznik.click();
-  await expect(page.locator('html')).toHaveAttribute('data-motyw', 'jasny');
-  await expect(przelacznik).toHaveAttribute('aria-pressed', 'false');
-  expect(await tloStrony(page)).toBe(JASNE);
+  await expect(page.locator('html')).toHaveAttribute('data-motyw', 'ciemny');
+  await expect(przelacznik).toHaveAttribute('aria-pressed', 'true');
+  expect(await tloStrony(page)).toBe(CIEMNE);
 
   // Wybór zostaje po przeładowaniu i na innych stronach.
   await page.goto('rejestracja/');
+  await expect(page.locator('html')).toHaveAttribute('data-motyw', 'ciemny');
+  expect(await tloStrony(page)).toBe(CIEMNE);
+
+  await page.locator('[data-tryb]').click();
   await expect(page.locator('html')).toHaveAttribute('data-motyw', 'jasny');
   expect(await tloStrony(page)).toBe(JASNE);
 });

@@ -69,7 +69,7 @@ const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await w
 ---
 
 <!doctype html>
-<html lang={jezyk} data-atrapa-terminy={terminyAtrapy}>
+<html lang={jezyk} data-motyw="jasny" data-atrapa-terminy={terminyAtrapy}>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content={CSP} />
@@ -77,7 +77,7 @@ const terminyAtrapy = API_TRYB === 'mock' ? JSON.stringify(terminyDlaApi(await w
     <title>{pelnyTytul}</title>
     <meta name="description" content={opis ?? napisy.meta.opisDomyslny} />
     <meta name="theme-color" content="#0b1628" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href={`${baza}favicon.svg`} type="image/svg+xml" />
     {przekierowanie && <meta http-equiv="refresh" content={`0; url=${przekierowanie}`} />}
     {bezIndeksu && <meta name="robots" content="noindex, nofollow" />}
