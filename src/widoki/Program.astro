@@ -60,13 +60,15 @@ const abstraktyEdu = `${sciezka('program/abstrakty', jezyk)}?typ=edu`;
 const PX_TEL = 46 / 60;
 const GORA_TEL = 8;
 const godzinyTel = Array.from({ length: 13 }, (_, i) => ({ n: `${i + 9}:00`, top: i * 46 + GORA_TEL }));
+// Wysokość wynika z czasu trwania (2 px odstępu); krótkie (do ok. 50 min) – jedna linijka 11 px.
 const geometriaTel = (odMin: number, doMin: number) => {
   const h = Math.round((doMin - odMin) * PX_TEL) - 2;
-  return { top: Math.round((odMin - 540) * PX_TEL) + GORA_TEL, h: Math.max(24, h), niski: h < 40 };
+  return { top: Math.round((odMin - 540) * PX_TEL) + GORA_TEL, h, niski: h < 40 };
 };
 /** Sala albo „4 miejsca” (przerwy i posiłki w kilku miejscach). */
 const gdzie = (e: Wydarzenie) => (e.miejsca.length > 0 ? liczba(e.miejsca.length, p.formyMiejsc) : e.sala);
-const wPaski = (e: Wydarzenie) => e.typ === 'przerwa' || e.typ === 'posilek';
+/** Przerwy kawowe i posiłki: jednolite tło i cienka ramka w kolorach typu, bez kreski (jak na komputerze). */
+const lekkie = (e: Wydarzenie) => e.typ === 'przerwa' || e.typ === 'posilek';
 const arkusze = lista.filter((e) => OKNO_TYPU[e.typ] === 'arkusz');
 ---
 
@@ -142,7 +144,7 @@ const arkusze = lista.filter((e) => OKNO_TYPU[e.typ] === 'arkusz');
                         return (
                           <li>
                             <a
-                              class:list={['kt-ev', { 'kt-ev--paski': wPaski(e), 'kt-ev--niski': g.niski }]}
+                              class:list={['kt-ev', { 'kt-ev--lekki': lekkie(e), 'kt-ev--niski': g.niski }]}
                               href={`#w-${e.id}`}
                               data-typ={e.typ}
                               data-dzien={e.dzien}
@@ -153,7 +155,7 @@ const arkusze = lista.filter((e) => OKNO_TYPU[e.typ] === 'arkusz');
                               style={`top:${g.top}px;height:${g.h}px`}
                               aria-label={`${czas}, ${p.typy[e.typ]}, ${e.tytul}, ${gdzie(e)}`}
                             >
-                              {wPaski(e) || g.niski ? (
+                              {g.niski ? (
                                 <span class="kt-ev-l">
                                   <b>{e.tytul}</b> {`${e.od} · ${gdzie(e)}`}
                                 </span>

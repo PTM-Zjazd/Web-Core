@@ -2215,12 +2215,11 @@ html:not(.js) .kt-kropki {
   white-space: nowrap;
 }
 
-/* Krótkie wydarzenia: jedna linijka. Przerwy kawowe i posiłki: w paski, bez kreski, mniejszy tekst – ale klikalne. */
-.kt-ev--niski,
-.kt-ev--paski {
+/* Krótkie wydarzenia (do ok. 50 min, np. przerwa 30 min = 21 px): tytuł, godzina i miejsce w jednej linijce 11 px. */
+.kt-ev--niski {
   justify-content: center;
-  padding-top: 2px;
-  padding-bottom: 2px;
+  padding-top: 1px;
+  padding-bottom: 1px;
 }
 
 .kt-ev--niski::before {
@@ -2228,12 +2227,14 @@ html:not(.js) .kt-kropki {
   bottom: 4px;
 }
 
-.kt-ev--paski {
+/* Przerwy kawowe i posiłki: bez pasków i bez kreski – jednolite beżowe tło i cienka ramka w kolorach
+   typu (jak na komputerze, także w trybie ciemnym); klikalne. */
+.kt-ev--lekki {
   padding-left: 8px;
-  background: repeating-linear-gradient(135deg, var(--t-tlo) 0 7px, color-mix(in srgb, var(--t-tlo) 50%, var(--t-ramka)) 7px 14px);
+  border: 1px solid var(--t-ramka);
 }
 
-.kt-ev--paski::before {
+.kt-ev--lekki::before {
   display: none;
 }
 
@@ -2246,14 +2247,6 @@ html:not(.js) .kt-kropki {
 }
 
 .kt-ev-l b {
-  font-weight: 500;
-}
-
-.kt-ev--niski:not(.kt-ev--paski) .kt-ev-l {
-  font-size: 12px;
-}
-
-.kt-ev--niski:not(.kt-ev--paski) .kt-ev-l b {
   font-weight: 600;
 }
 

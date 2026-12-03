@@ -1,7 +1,8 @@
 /**
  * Program ramowy (frontend v5, część 6): ramka kalendarza bez przewijania na komputerze, telefon
- * (plansza ProgramWybrany: dni ze strzałkami i przesunięciem palcem, legenda w okienku, arkusz z dołu
- * z miejscami, pełny ekran z „← Program”) i cofanie – „wstecz” zamyka panel i zostaje w programie.
+ * (plansza ProgramWybrany: dni ze strzałkami i przesunięciem palcem, wysokość wydarzeń z czasu trwania,
+ * przerwy i posiłki bez pasków, legenda w okienku, arkusz z dołu z miejscami, pełny ekran
+ * z „← Program”) i cofanie – „wstecz” zamyka panel i zostaje w programie.
  */
 import { devices, expect, test, type Page } from '@playwright/test';
 
@@ -109,6 +110,33 @@ test.describe('telefon', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect(nazwa).toHaveText('Środa');
     await expect(page.locator('[data-kt-trwa]')).toBeHidden();
+  });
+
+  test('wysokość z czasu trwania; krótkie w jednej linijce 11 px; przerwy i posiłki bez pasków', async ({ page }) => {
+    await wejdz(page, null);
+    const kafelki = page.locator('.kt-kol[data-dzien="1"] .kt-ev');
+    for (const k of await kafelki.all()) {
+      const r = await k.evaluate((el) => ({
+        h: el.getBoundingClientRect().height,
+        min: Number((el as HTMLElement).dataset.do) - Number((el as HTMLElement).dataset.od),
+        niski: el.classList.contains('kt-ev--niski'),
+        linijka: el.querySelector('.kt-ev-l')?.getBoundingClientRect().height ?? null,
+        px: getComputedStyle(el.querySelector('.kt-ev-l') ?? el).fontSize,
+        typ: (el as HTMLElement).dataset.typ,
+        tlo: getComputedStyle(el).backgroundImage,
+        ramka: getComputedStyle(el).borderTopWidth,
+      }));
+      expect(Math.abs(r.h - ((r.min * 46) / 60 - 2))).toBeLessThanOrEqual(1);
+      if (r.min <= 30) {
+        expect(r.niski).toBe(true);
+        expect(r.px).toBe('11px');
+        expect(r.linijka!).toBeLessThan(r.h);
+      }
+      if (r.typ === 'przerwa' || r.typ === 'posilek') {
+        expect(r.tlo).toBe('none');
+        expect(r.ramka).toBe('1px');
+      }
+    }
   });
 
   test('legenda w okienku filtruje typy', async ({ page }) => {
