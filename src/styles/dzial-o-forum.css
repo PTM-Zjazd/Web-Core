@@ -45,7 +45,8 @@
   color: var(--tekst-mocny);
 }
 
-/* Na wąskim ekranie oś przewija się w bok, zaczynając od prawej (najnowsze). */
+/* Bez skryptu na wąskim ekranie oś przewija się w bok, zaczynając od prawej (najnowsze). Ze skryptem
+   mieści się w szerokości (niżej, .js .oc), a wybór zmienia przesunięcie karty. */
 .oc-wrap {
   display: flex;
   flex-direction: row-reverse;
@@ -60,6 +61,14 @@
   width: 100%;
   min-width: 680px;
   height: 90px;
+}
+
+.js .oc-wrap {
+  overflow: visible;
+}
+
+.js .oc {
+  min-width: 0;
 }
 
 .oc-tor,
@@ -204,8 +213,29 @@
   display: none;
 }
 
+/* Karty obok siebie: najnowsza z prawej (row-reverse, DOM od najnowszej), więc bez skryptu i przed nim
+   widać od razu wybraną – ostatnią. Palec przesuwa o jedną kartę (scroll-snap). */
+.oc-karty {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.oc-karty::-webkit-scrollbar {
+  display: none;
+}
+
 .oc-opis {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  padding: 0 4px;
   text-align: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 
 .oc-str {
@@ -306,6 +336,10 @@
 
   .oc-t {
     font-size: 21px;
+  }
+
+  .oc-karta {
+    column-gap: 4px;
   }
 }
 

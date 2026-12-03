@@ -5,8 +5,10 @@
  * „Fora i zjazdy od 2006 roku” (Web-Tresci/os-czasu, 11. Forum z Ważnych dat).
  *
  * Oś: kulki w skali dat (Fora większe), wypełnione – wydarzenia, które już były, linia postępu do
- * dziś, szare krótkie nazwy (tyle, ile się zmieści). Pod osią karta wybranego wydarzenia ze
- * strzałkami. Skrypt (src/scripts/o-forum.ts) wybiera kulkę kliknięciem, fokusem i najechaniem.
+ * dziś, szare krótkie nazwy (tyle, ile się zmieści). Pod osią karty wszystkich wydarzeń obok siebie
+ * (poziomy kontener ze scroll-snap, najnowsze z prawej) i strzałki: widać jedną kartę – wybraną.
+ * Skrypt (src/scripts/o-forum.ts) wybiera kulkę kliknięciem, fokusem i najechaniem, a na telefonie
+ * także przesunięciem karty palcem (oś mieści się wtedy w szerokości ekranu).
  * Bez JavaScriptu zamiast karty – lista wszystkich wydarzeń.
  */
 import { render } from 'astro:content';
@@ -133,14 +135,23 @@ const opisOsi = (e: (typeof wydarzenia)[number]) => `${e.kiedy} · ${e.miasto}`;
             <button type="button" class="oc-str" aria-label={f.poprzednie} data-krok="-1">
               <Znak ikona="wstecz" rozmiar={22} />
             </button>
-            <div class="oc-opis" aria-live="polite">
-              <p class="oc-kiedy" data-kiedy>{opisOsi(sel)}</p>
-              <h3 class="oc-t" data-nazwa>{sel.nazwa}</h3>
-              <p class="oc-typ" data-typ hidden={czasDaty(sel.data) <= dzis}>{f.przedNami}</p>
-              <a class="oc-link" href={sel.link ?? '#'} data-link hidden={!sel.link}>
-                {f.stronaWydarzenia}
-              </a>
+            <div class="oc-karty" data-karty>
+              {[...wydarzenia].reverse().map((e) => (
+                <div class="oc-opis" data-karta={wydarzenia.indexOf(e)} inert={e !== sel}>
+                  <p class="oc-kiedy">{opisOsi(e)}</p>
+                  <h3 class="oc-t">{e.nazwa}</h3>
+                  <p class="oc-typ" data-typ hidden={czasDaty(e.data) <= dzis}>
+                    {f.przedNami}
+                  </p>
+                  {e.link && (
+                    <a class="oc-link" href={e.link}>
+                      {f.stronaWydarzenia}
+                    </a>
+                  )}
+                </div>
+              ))}
             </div>
+            <p class="sr-only" aria-live="polite" data-ogloszenie />
             <button type="button" class="oc-str" aria-label={f.nastepne} data-krok="1">
               <Znak ikona="dalej" rozmiar={22} />
             </button>
