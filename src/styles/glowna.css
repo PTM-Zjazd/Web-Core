@@ -5,10 +5,13 @@
 
 /* ------------------------------------------------------------------ okładka (motyw v5) */
 /*
- * Komputer: pełny ekran (100dvh), Żuraw nocą z prawej (64 %), tekst z lewej, mapa nieba z prawej.
+ * Komputer: pełny ekran (100svh), Żuraw nocą z prawej (64 %), tekst z lewej, mapa nieba z prawej.
  * Szerokość stała względem strony: wnętrze ma najwyżej 1440 px, a kolumna mapy --D zależy od okna
- * (min(44vw, 100dvh − 190px, 640px)), więc mapa i tekst nie skaczą między szerokościami.
+ * (min(44vw, 100svh − 190px, 640px)), więc mapa i tekst nie skaczą między szerokościami.
  * Telefon (< 700 px): tekst u góry, Żuraw na dole, tarcza nieba wschodzi zza Żurawia, bez podpisów.
+ * Wysokości w svh, nie dvh: dvh zmienia się, gdy na telefonie chowa się albo wraca pasek adresu, więc
+ * okładka rosła i malała w trakcie przewijania, a treść pod nią skakała (i skrypt progu ją poprawiał).
+ * svh to stała wysokość okna z widocznym paskiem; po schowaniu paska spod okładki wygląda trochę treści.
  * Próg okładki (kółko, przeciąganie, dotyk, klawisze): src/scripts/okladka.ts – na okładce dotyk
  * nie przewija strony (touch-action), przesuwa ją skrypt z oporem.
  */
@@ -16,7 +19,7 @@
   --m: clamp(20px, 4.5vw, 72px);
   --postep: 0;
   position: relative;
-  height: 100dvh;
+  height: 100svh;
   min-height: 520px;
   margin-top: calc(-1 * var(--wysokosc-paska) - 1px);
   overflow: hidden;
@@ -55,7 +58,7 @@
 }
 
 .okl__wnetrze {
-  --D: min(44vw, calc(100dvh - 190px), 640px);
+  --D: min(44vw, calc(100svh - 190px), 640px);
   position: absolute;
   top: var(--wysokosc-paska);
   bottom: 0;
@@ -67,7 +70,7 @@
   gap: clamp(24px, 4vw, 72px);
   max-width: 1440px;
   margin-inline: auto;
-  padding: 0 var(--m) clamp(56px, 8dvh, 84px);
+  padding: 0 var(--m) clamp(56px, 8svh, 84px);
 }
 
 .okl__org {
@@ -173,7 +176,7 @@
 .okl__dalej {
   position: absolute;
   left: 50%;
-  bottom: clamp(10px, 2.2dvh, 22px);
+  bottom: clamp(10px, 2.2svh, 22px);
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -227,7 +230,7 @@
 
   .okl__wnetrze {
     display: block;
-    padding: 3.2dvh 22px 0;
+    padding: 3.2svh 22px 0;
   }
 
   .okl__tekst {
@@ -239,7 +242,7 @@
   .okl__niebo {
     position: absolute;
     z-index: 0;
-    top: calc(49dvh - var(--wysokosc-paska));
+    top: calc(49svh - var(--wysokosc-paska));
     left: 6vw;
     width: 124vw;
     pointer-events: none;
@@ -264,22 +267,22 @@
 
   .okl__org {
     max-width: 30ch;
-    margin-bottom: 1.8dvh;
+    margin-bottom: 1.8svh;
     font-size: 13px;
   }
 
   .okl h1 {
-    font-size: clamp(32px, min(10.6vw, 5.6dvh), 46px);
+    font-size: clamp(32px, min(10.6vw, 5.6svh), 46px);
     line-height: 1.02;
   }
 
   .okl__miasto {
-    margin-top: 1.6dvh;
+    margin-top: 1.6svh;
     font-size: 19px;
   }
 
   .okl__akcje {
-    margin-top: 2.6dvh;
+    margin-top: 2.6svh;
   }
 
   .okl__btn {
@@ -287,7 +290,7 @@
   }
 
   .okl__termin {
-    margin-top: 2.6dvh;
+    margin-top: 2.6svh;
     padding-top: 10px;
     font-size: 14px;
   }

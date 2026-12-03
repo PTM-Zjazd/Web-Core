@@ -18,6 +18,8 @@
  * - Fokus z klawiatury przechodzący między okładką a treścią – skok bez animacji.
  * - prefers-reduced-motion: przesunięcie za kółkiem i palcem zostaje, dojazd i powrót bez animacji.
  * - Okładka nie mieści się w oknie (bardzo niskie okno, telefon w poziomie): bez progu, zwykłe przewijanie.
+ * - Zmiana wysokości okna przez pasek adresu telefonu nic nie przesuwa (okładka w svh); położenie poprawiamy
+ *   tylko, gdy przesunęła się góra treści.
  * Na okładce touch-action: pinch-zoom (glowna.css, klasa html.na-okladce), więc palec przesuwa okładkę
  * tylko przez ten skrypt. Bez JavaScriptu: zwykłe przewijanie, „↓ O wydarzeniu” to kotwica.
  */
@@ -391,8 +393,15 @@ if (okladka && zaOkladka) {
     }
   }
   window.addEventListener('pageshow', synchronizuj);
+  // Pasek adresu telefonu zmienia wysokość okna przy przewijaniu w dół i w górę. Okładka (svh, glowna.css)
+  // się wtedy nie zmienia, więc treść stoi w miejscu i nie ma czego poprawiać. Poprawka położenia tylko
+  // wtedy, gdy góra treści naprawdę się przesunęła (obrót telefonu, zmiana rozmiaru okna na komputerze).
+  let ostatnieT0 = T0();
   window.addEventListener('resize', () => {
     html.classList.toggle('na-okladce', naOkl && czynny());
+    const t0 = T0();
+    if (Math.abs(t0 - ostatnieT0) < 1) return;
+    ostatnieT0 = t0;
     zaplanujSpoczynek();
   });
   synchronizuj();
