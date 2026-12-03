@@ -9,20 +9,25 @@
  * Szerokość stała względem strony: wnętrze ma najwyżej 1440 px, a kolumna mapy --D zależy od okna
  * (min(44vw, 100svh − 190px, 640px)), więc mapa i tekst nie skaczą między szerokościami.
  * Telefon (< 700 px): tekst u góry, Żuraw na dole, tarcza nieba wschodzi zza Żurawia, bez podpisów.
- * Wysokości w svh, nie dvh: dvh zmienia się, gdy na telefonie chowa się albo wraca pasek adresu, więc
- * okładka rosła i malała w trakcie przewijania, a treść pod nią skakała (i skrypt progu ją poprawiał).
- * svh to stała wysokość okna z widocznym paskiem; po schowaniu paska spod okładki wygląda trochę treści.
+ * Wysokość bez dvh: dvh zmienia się, gdy na telefonie chowa się albo wraca pasek adresu, więc okładka
+ * rosła i malała w trakcie przewijania, a treść pod nią skakała. Teraz okładka ma stałe 100lvh (okno ze
+ * schowanym paskiem): zawartość jest ułożona w górnych 100svh (okno z widocznym paskiem), a pod nią jest
+ * ciemny pas --pas (lvh − svh, ramka dolna – nie wchodzi w układ zawartości). Przy widocznym pasku adresu
+ * pas jest pod nim, przy schowanym okładka wypełnia cały ekran; nic nie wystaje i nic nie skacze.
+ * Na komputerze lvh = svh, więc pasa nie ma.
  * Próg okładki (kółko, przeciąganie, dotyk, klawisze): src/scripts/okladka.ts – na okładce dotyk
  * nie przewija strony (touch-action), przesuwa ją skrypt z oporem.
  */
 .okl {
   --m: clamp(20px, 4.5vw, 72px);
   --postep: 0;
+  --pas: calc(100lvh - 100svh);
   position: relative;
-  height: 100svh;
-  min-height: 520px;
+  height: calc(100svh + var(--pas));
+  min-height: calc(520px + var(--pas));
   margin-top: calc(-1 * var(--wysokosc-paska) - 1px);
   overflow: hidden;
+  border-bottom: var(--pas) solid #0b1628;
   background: radial-gradient(circle at 72% 45%, #16294a 0%, #0b1628 60%);
   color: #fff;
 }
@@ -212,7 +217,7 @@
 
 @media (max-width: 699px) {
   .okl {
-    min-height: 480px;
+    min-height: calc(480px + var(--pas));
   }
 
   .okl__foto {

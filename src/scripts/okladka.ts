@@ -18,8 +18,8 @@
  * - Fokus z klawiatury przechodzący między okładką a treścią – skok bez animacji.
  * - prefers-reduced-motion: przesunięcie za kółkiem i palcem zostaje, dojazd i powrót bez animacji.
  * - Okładka nie mieści się w oknie (bardzo niskie okno, telefon w poziomie): bez progu, zwykłe przewijanie.
- * - Zmiana wysokości okna przez pasek adresu telefonu nic nie przesuwa (okładka w svh); położenie poprawiamy
- *   tylko, gdy przesunęła się góra treści.
+ * - Zmiana wysokości okna przez pasek adresu telefonu nic nie przesuwa (okładka ma stałe lvh, zawartość
+ *   w svh, pod nią ciemny pas); położenie poprawiamy tylko, gdy przesunęła się góra treści.
  * Na okładce touch-action: pinch-zoom (glowna.css, klasa html.na-okladce), więc palec przesuwa okładkę
  * tylko przez ten skrypt. Bez JavaScriptu: zwykłe przewijanie, „↓ O wydarzeniu” to kotwica.
  */
@@ -65,8 +65,11 @@ if (okladka && zaOkladka) {
   /** Położenie okna, w którym „O wydarzeniu” zaczyna się tuż pod paskiem. */
   const T0 = () => Math.max(0, krawedz(cel) - (pasek?.offsetHeight ?? 0));
   const Tp = () => PROG * window.innerHeight;
-  /** Okładka mieści się w oknie – tylko wtedy jest próg. */
-  const czynny = () => okl.offsetHeight <= window.innerHeight + 1;
+  /**
+   * Okładka mieści się w oknie – tylko wtedy jest próg. clientHeight, nie offsetHeight: bez ciemnego pasa
+   * pod zawartością (ramka dolna lvh − svh, glowna.css), który przy widocznym pasku adresu jest pod nim.
+   */
+  const czynny = () => okl.clientHeight <= window.innerHeight + 1;
   const menuOtwarte = () => !!document.querySelector('[data-menu].otwarta');
   const efekt = (d: number) => {
     const p = Tp();
@@ -393,7 +396,7 @@ if (okladka && zaOkladka) {
     }
   }
   window.addEventListener('pageshow', synchronizuj);
-  // Pasek adresu telefonu zmienia wysokość okna przy przewijaniu w dół i w górę. Okładka (svh, glowna.css)
+  // Pasek adresu telefonu zmienia wysokość okna przy przewijaniu w dół i w górę. Okładka (lvh, glowna.css)
   // się wtedy nie zmienia, więc treść stoi w miejscu i nie ma czego poprawiać. Poprawka położenia tylko
   // wtedy, gdy góra treści naprawdę się przesunęła (obrót telefonu, zmiana rozmiaru okna na komputerze).
   let ostatnieT0 = T0();
