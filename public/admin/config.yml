@@ -260,6 +260,8 @@ collections:
               - { name: opis_en, label: Co się dzieje (EN), widget: string, required: false, hint: 'Puste – wersja angielska pokaże tekst polski.' }
               - { name: glowna, label: Pokazuj w „Ważnych datach” na stronie głównej, widget: boolean, default: false, required: false }
               - { name: link, label: Link do strony z opisem, widget: string, required: false, hint: 'Ścieżka podstrony, także z kotwicą (rejestracja#oplaty), albo adres https://.' }
+              - { name: etykieta_linku, label: Tekst przycisku, widget: string, required: false, hint: 'Np. Zgłoś propozycję sesji. Przycisk na karcie najbliższego terminu na stronie głównej (gdy jest link). Puste – „Szczegóły”.' }
+              - { name: etykieta_linku_en, label: Tekst przycisku (EN), widget: string, required: false }
 
   - name: oplaty
     label: Opłaty
@@ -419,6 +421,8 @@ collections:
       - { name: imie, label: Imię, widget: string }
       - { name: nazwisko, label: Nazwisko, widget: string }
       - { name: afiliacja, label: Afiliacja, widget: string }
+      - { name: dziedzina, label: Dziedzina, widget: string, required: false, hint: 'Np. Topologia. Pod portretem na stronie głównej.' }
+      - { name: dziedzina_en, label: Dziedzina (EN), widget: string, required: false }
       - name: rodzaj
         label: Rodzaj
         widget: select

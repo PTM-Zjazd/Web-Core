@@ -3,8 +3,10 @@
  * Strona główna (makieta v4, motyw v5): okładka z Żurawiem nocą i obracającą się mapą nieba
  * Heweliusza (src/lib/niebo.ts – gwiazdozbiory działów prowadzą do działów, najechanie:
  * src/scripts/niebo.ts) i progiem (src/scripts/okladka.ts – za progiem strona dojeżdża do
- * „O wydarzeniu”), „O wydarzeniu” z „Ważnymi datami”, „Zaproszeni prelegenci” (tylko wykłady
- * plenarne) z „Laureatami nagród”, „Organizatorzy, patroni i sponsorzy”.
+ * „O wydarzeniu”); pod okładką (plansze GlownaPC, GlownaMobile): „O wydarzeniu” z linkiem
+ * „Więcej o Forum” i „Ważne daty” na pionowej osi (karta najbliższego terminu), „Zaproszeni
+ * prelegenci” (wykłady plenarne, dziedzina z CMS) z „Laureatami nagród PTM”, „Organizatorzy,
+ * patroni i sponsorzy”.
  * Osoba prowadzi na swoją sylwetkę. Treści: CMS (o-wydarzeniu, wazne-daty, prelegenci, patroni,
  * sponsorzy). Język z adresu (/en/ – angielski).
  */
@@ -50,6 +52,10 @@ const mapa = mapaNieba({
   opis: g.mapaNieba,
 });
 const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.slice(1);
+/** „za 42 dni”, „jutro”, „dziś”, „trwa” – przy najbliższym terminie (build co noc, więc liczba jest aktualna). */
+const kiedy = (d: (typeof daty)[number]) =>
+  d.trwa ? g.terminTrwa : d.zaIle <= 0 ? g.terminDzis : d.zaIle === 1 ? g.terminJutro : g.terminZa.replace('{n}', String(d.zaIle));
+const plenarneHref = sciezka('program/plenarne', jezyk);
 ---
 
 <Baza tytul={napisy.strony['']} strona="" pierwszyEkran>
@@ -100,37 +106,60 @@ const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.sli
   </section>
 
   <section class="kontener glowna-o" aria-labelledby="o-wydarzeniu" data-za-okladka>
-    <div>
+    <div class="glowna-o__opis">
       <h2 id="o-wydarzeniu" tabindex="-1">{tytulO}</h2>
       <div class="glowna-o__tekst">
         {opisEn.length > 0 ? opisEn.map((a) => <p>{a}</p>) : <Opis />}
+        {' '}<a href={sciezka('o-forum', jezyk)}>{g.wiecejOForum}</a>
       </div>
     </div>
-    <div>
-      <h3 class="glowna-o__daty-h">{g.wazneDaty}</h3>
-      <ul class="glowna-o__daty">
+    <div class="glowna-o__daty">
+      <h2 id="wazne-daty">{g.wazneDaty}</h2>
+      <ol class="os-dat">
         {
-          daty.map((d) => (
-            <li class:list={{ najblizsza: d === najblizszyNaLiscie }}>
-              <strong>{d.etykieta}</strong> · {d.opis}
-            </li>
-          ))
+          daty.map((d) => {
+            const najbl = d === najblizszyNaLiscie;
+            return (
+              <li class:list={['os-dat__t', { 'os-dat__t--najbl': najbl, 'os-dat__t--minal': d.minal }]}>
+                <span class="os-dat__k" aria-hidden="true" />
+                <div class="os-dat__karta">
+                  {najbl && <p class="os-dat__et">{`${g.najblizszyTermin} · ${kiedy(d)}`}</p>}
+                  <p class="os-dat__d">{d.etykieta}</p>
+                  <p class="os-dat__n">{d.opis}</p>
+                  {najbl && d.href && (
+                    <a class="os-dat__akcja" href={d.href}>
+                      {d.akcja ?? g.terminSzczegoly}
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })
         }
-      </ul>
+      </ol>
     </div>
   </section>
 
   <section class="glowna-prelegenci" aria-labelledby="prelegenci">
     <div class="kontener">
-      <h2 id="prelegenci">{g.prelegenci}</h2>
+      <div class="glowna-prelegenci__naglowek">
+        <h2 id="prelegenci">{g.prelegenci}</h2>
+        <a class="glowna-prelegenci__wszyscy glowna-prelegenci__wszyscy--szeroki" href={plenarneHref}>
+          {g.wszystkiePlenarne}<span aria-hidden="true">{' →'}</span>
+        </a>
+        <a class="glowna-prelegenci__wszyscy glowna-prelegenci__wszyscy--waski" href={plenarneHref}>
+          {g.wszystkiePlenarneKrotko}<span class="sr-only">{` – ${g.wszystkiePlenarneDopisek}`}</span>
+        </a>
+      </div>
       <ul class="glowna-prelegenci__siatka">
         {
           plenarni.map((o) => (
             <li>
               <a class="prel" href={o.href}>
-                <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} class="prel__portret" szerokosc={192} />
+                <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} class="prel__portret" szerokosc={208} />
                 <span class="prel__n">{o.nazwa}</span>
                 <span class="prel__u">{o.afiliacja}</span>
+                {o.dziedzina && <span class="prel__dz">{o.dziedzina}</span>}
               </a>
             </li>
           ))
@@ -138,21 +167,22 @@ const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.sli
       </ul>
       {
         laureaci.length > 0 && (
-          <>
-            <h3 class="glowna-prelegenci__laureaci">{g.laureaci}</h3>
-            <ul class="glowna-prelegenci__siatka">
+          <div class="glowna-laureaci">
+            <h3>{g.laureaci}</h3>
+            <ul class="glowna-laureaci__lista">
               {laureaci.map((o) => (
                 <li>
-                  <a class="prel" href={o.href}>
-                    <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} class="prel__portret" szerokosc={192} />
-                    <span class="prel__n">{o.nazwa}</span>
-                    <span class="prel__u">{o.afiliacja}</span>
-                    {o.nagrodaKrotka && <span class="prel__nagroda">{o.nagrodaKrotka}</span>}
+                  <a class="laur" href={o.href}>
+                    <Portret nazwa={o.nazwa} zdjecie={o.zdjecie} class="laur__portret" szerokosc={120} />
+                    <span class="laur__t">
+                      <span class="laur__n">{o.nazwa}</span>
+                      {o.nagrodaKrotka && <span class="laur__nagroda">{o.nagrodaKrotka}</span>}
+                    </span>
                   </a>
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         )
       }
     </div>

@@ -206,9 +206,21 @@ export const pl = {
       'geometria-rozniczkowa': 'Geometria różniczkowa',
       'teoria-mnogosci': 'Teoria mnogości',
     },
+    wiecejOForum: 'Więcej o Forum',
     wazneDaty: 'Ważne daty',
+    /** Karta najbliższego terminu: „Najbliższy termin · za 42 dni” ({n} – liczba dni). */
+    terminZa: 'za {n} dni',
+    terminJutro: 'jutro',
+    terminDzis: 'dziś',
+    terminTrwa: 'trwa',
+    /** Przycisk na karcie najbliższego terminu, gdy w CMS nie ma tekstu przycisku. */
+    terminSzczegoly: 'Szczegóły',
     prelegenci: 'Zaproszeni prelegenci',
-    laureaci: 'Laureaci nagród',
+    wszystkiePlenarne: 'Wszystkie wykłady plenarne',
+    /** To samo na telefonie; czytnik słyszy „Wszyscy – wykłady plenarne”. */
+    wszystkiePlenarneKrotko: 'Wszyscy',
+    wszystkiePlenarneDopisek: 'wykłady plenarne',
+    laureaci: 'Laureaci nagród PTM',
     partnerzy: 'Organizatorzy, patroni i sponsorzy',
     organizatorzy2: 'Organizatorzy',
     patronat: 'Patronat honorowy',

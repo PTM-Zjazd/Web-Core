@@ -54,6 +54,14 @@
   /* Pasek u góry (półprzezroczysty, z rozmyciem). */
   --pasek-tlo: rgb(11 22 40 / 0.74);
   --pasek-ramka: rgb(255 255 255 / 0.1);
+  /* Strona główna (v5): pas „Zaproszeni prelegenci”, karta najbliższego terminu, oś „Ważnych dat”,
+     drugorzędny tekst (uczelnia) i niebieskie etykiety (najbliższy termin, dziedzina). */
+  --tlo-pasa: #f5f8fb;
+  --tlo-karty: #eef3f9;
+  --os-kreska: #c9d4e3;
+  --os-kolko: #9aa7b8;
+  --tekst-3: #5a6b80;
+  --etykieta-akcent: #1f5c8a;
 
   /* Kroje */
   --kroj: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -119,6 +127,12 @@
   --ramka-pola: #9dadc3;
   --pasek-tlo: rgb(6 14 27 / 0.9);
   --pasek-ramka: #253651;
+  --tlo-pasa: #0f1d33;
+  --tlo-karty: #13213a;
+  --os-kreska: #3a4d68;
+  --os-kolko: #7d8fa8;
+  --tekst-3: #9dadc3;
+  --etykieta-akcent: #9fd8f0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -157,6 +171,12 @@
     --ramka-pola: #9dadc3;
     --pasek-tlo: rgb(6 14 27 / 0.9);
     --pasek-ramka: #253651;
+    --tlo-pasa: #0f1d33;
+    --tlo-karty: #13213a;
+    --os-kreska: #3a4d68;
+    --os-kolko: #7d8fa8;
+    --tekst-3: #9dadc3;
+    --etykieta-akcent: #9fd8f0;
   }
 }
 

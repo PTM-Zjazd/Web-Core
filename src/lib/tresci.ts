@@ -38,7 +38,13 @@ export interface WaznaData {
   opis: string;
   glowna: boolean;
   href: string | null;
+  /** Tekst przycisku przy linku (CMS: etykieta_linku). */
+  akcja: string | null;
   minal: boolean;
+  /** Dni od dziś do pierwszego dnia terminu (ujemne – już się zaczął). */
+  zaIle: number;
+  /** Termin właśnie trwa (dziś między pierwszym a ostatnim dniem). */
+  trwa: boolean;
 }
 
 export interface Kalendarz {
@@ -65,7 +71,10 @@ export async function wazneDaty(jezyk: Jezyk, dzis = dzisWarszawa()): Promise<Ka
         opis: przeklad(t, 'opis', jezyk),
         glowna: t.glowna,
         href: linkCms(t.link, jezyk),
+        akcja: przeklad(t, 'etykieta_linku', jezyk) ?? null,
         minal: (dataDo ?? data) < dzis,
+        zaIle: Math.round((Date.parse(data) - Date.parse(dzis)) / 86_400_000),
+        trwa: data <= dzis && dzis <= (dataDo ?? data),
       };
     })
     .sort((a, b) => a.data.localeCompare(b.data));
@@ -144,6 +153,8 @@ export interface Osoba {
   nazwisko: string;
   nazwa: string;
   afiliacja: string;
+  /** Dziedzina pod portretem na stronie głównej (CMS, opcjonalnie). */
+  dziedzina: string | null;
   rodzaj: 'plenarny' | 'laureat';
   nagroda: string | null;
   nagrodaKrotka: string | null;
@@ -180,6 +191,7 @@ export async function osoby(jezyk: Jezyk, rodzaj?: 'plenarny' | 'laureat'): Prom
         nazwisko: x.nazwisko,
         nazwa: `${x.imie} ${x.nazwisko}`,
         afiliacja: x.afiliacja,
+        dziedzina: przeklad(x, 'dziedzina', jezyk) ?? null,
         rodzaj: x.rodzaj,
         nagroda,
         nagrodaKrotka: przeklad(x, 'nagrodaKrotka', jezyk) ?? nagroda,

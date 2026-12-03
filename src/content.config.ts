@@ -143,8 +143,9 @@ const wazneDaty = defineCollection({
           rejestracja: z.boolean().default(false),
           /** Strona z opisem (adres https:// albo ścieżka, np. rejestracja#oplaty). */
           link: opcjonalne(z.string()),
-          /** Tekst linku na karcie terminu, np. „Jak zgłosić sesję”. */
+          /** Tekst linku na karcie terminu, np. „Zgłoś propozycję sesji” (przycisk najbliższego terminu na stronie głównej). */
           etykieta_linku: opcjonalne(z.string()),
+          etykieta_linku_en: opcjonalne(z.string()),
         }),
       )
       .default([]),
@@ -280,6 +281,9 @@ const prelegenci = defineCollection({
       imie: z.string().min(1),
       nazwisko: z.string().min(1),
       afiliacja: z.string().min(1),
+      /** Dziedzina pod portretem na stronie głównej, np. „Topologia”. */
+      dziedzina: opcjonalne(z.string()),
+      dziedzina_en: opcjonalne(z.string()),
       rodzaj: z.enum(['plenarny', 'laureat']),
       /** Pełna nazwa nagrody (laureat). */
       nagroda: opcjonalne(z.string()),
