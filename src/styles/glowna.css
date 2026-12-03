@@ -14,9 +14,9 @@
  * paskiem adresu): zdjęcie i tło sięgają do dołu ekranu także przy schowanym pasku, a przy widocznym ich
  * dół (--pas = lvh − svh) jest pod paskiem. Tekst, mapa i „↓ O wydarzeniu” są w górnych 100svh, więc
  * zawsze widać je w całości. Na komputerze lvh = svh, więc --pas = 0.
- * Próg okładki: src/scripts/okladka.ts (komputer) i src/scripts/okladka-dotyk.ts (dotyk: treść przesuwa
- * transform, po dojeździe okładka znika z układu – html.bez-okladki). Na okładce dotyk nie przewija strony
- * (touch-action), przesuwa ją skrypt z oporem.
+ * Próg okładki: src/scripts/okladka.ts (komputer) i src/scripts/okladka-dotyk.ts (dotyk: okładkę i sekcję
+ * pod nią przesuwa transform – .okl-ruchome, po dojeździe okładka znika z układu – html.bez-okladki).
+ * Na okładce dotyk nie przewija strony (touch-action), przesuwa ją skrypt z oporem.
  */
 .okl {
   --m: clamp(20px, 4.5vw, 72px);
@@ -38,7 +38,8 @@
 }
 
 /* Dotyk (okladka-dotyk.ts): po dojeździe okładki nie ma w układzie; na górze treści bez gumki iOS i bez
-   „przeciągnij, by odświeżyć”, bo palec w dół wysuwa wtedy okładkę. Dojazd i powrót – przejście transformu. */
+   „przeciągnij, by odświeżyć”, bo palec w dół wysuwa wtedy okładkę. W ruchu przesuwane sekcje mają własną
+   warstwę (.okl-ruchome), dojazd i powrót – przejście transformu. */
 :root.bez-okladki .okl {
   display: none;
 }
@@ -47,7 +48,11 @@
   overscroll-behavior-y: none;
 }
 
-:root.okl-jedzie #tresc {
+.okl-ruchome {
+  will-change: transform;
+}
+
+:root.okl-jedzie .okl-ruchome {
   transition: transform var(--okl-czas, 400ms) cubic-bezier(0.33, 1, 0.68, 1);
 }
 
@@ -569,6 +574,13 @@
   .niebo.jest-wyroz .kontra {
     animation-play-state: paused;
   }
+}
+
+/* Okładka w ruchu (dotyk, okladka-dotyk.ts): mapa stoi – obrót liczony co klatkę nie zabiera czasu
+   przesuwaniu okładki za palcem (Firefox). */
+.okl-ruchome .niebo .obrot,
+.okl-ruchome .niebo .kontra {
+  animation-play-state: paused;
 }
 
 @keyframes niebo-obrot {
