@@ -358,10 +358,10 @@ function rysunekMapy() {
       .filter((p) => !p.ukryta)
       .map((p) => kropka(p, 'kropka kropka--hew'))
       .join('')}</g>`;
-  /** Gwiazdy gwiazdozbioru działu: obiekty (białe, stoją poziomo) i kropki. */
-  const gwiazdyDzialu = (pkt: GwiazdaMapy[]) =>
+  /** Gwiazdy gwiazdozbioru działu: obiekty (białe, stoją poziomo) i kropki; bez obiektów – same kropki. */
+  const gwiazdyDzialu = (pkt: GwiazdaMapy[], zObiektami = true) =>
     pkt
-      .filter((p) => !p.ukryta)
+      .filter((p) => !p.ukryta && (zObiektami || !p.g))
       .map((p) => (p.g ? gwiazdaSVG(p, SK_DZ, 'ob--dzial', true) : kropka(p, 'kropka kropka--dzial')))
       .join('');
   const tarczaIObwod =
@@ -491,6 +491,46 @@ export function obrazNieba(): string {
     `<g transform="rotate(${kat} 320 320)">${podklad}${gwiazdozbiory}</g>` +
     `</g></svg>`
   );
+}
+
+/** Płótno mapy na telefonie: wysokość pasa, komórka obiektu i obiektów w rzędzie (viewBox, jak OBRAZ_NIEBA). */
+export const PLOTNO_NIEBA = { wys: 200, komorka: 40, wRzedzie: 16 } as const;
+
+/**
+ * Źródło obracanej mapy na płótnie (src/scripts/niebo-plotno.ts, src/pages/niebo-plotno.svg.ts) – jeden
+ * obraz z trzech części, rysowanych na płótnie osobno:
+ * - y 0…wys: tarcza i obwód (stoją), już przycięte do widocznego pasa;
+ * - y wys…wys + 640: obracany rysunek (siatka, tło, gwiazdozbiory) w kącie 0°, bez obiektów;
+ * - niżej: obiekty działów w komórkach (stoją poziomo, płótno rysuje je w obróconych miejscach).
+ * obiekty – środki obiektów w układzie mapy (640 × 640), w kolejności komórek.
+ */
+export function plotnoNieba(): { svg: string; obiekty: [number, number][] } {
+  const { heweliusz, gwiazdozbiorTla, gwiazdyDzialu, tarczaIObwod, podklad } = rysunekMapy();
+  const { wys, komorka, wRzedzie } = PLOTNO_NIEBA;
+  const obiekty: GwiazdaMapy[] = [];
+  const gwiazdozbiory = heweliusz
+    .map(({ d, pkt }) => {
+      if (!d.dzial) return gwiazdozbiorTla(d, pkt);
+      obiekty.push(...pkt.filter((p) => !p.ukryta && p.g));
+      return `<g class="gwz gwz--dzial"><path class="linie linie--dzial" d="${linie(d.l, pkt)}"/>${gwiazdyDzialu(pkt, false)}</g>`;
+    })
+    .join('');
+  const y0 = wys + 640;
+  const rzedy = Math.ceil(obiekty.length / wRzedzie);
+  const komorki = obiekty
+    .map((p, i) =>
+      gwiazdaSVG({ ...p, x: (i % wRzedzie) * komorka + komorka / 2, y: y0 + Math.floor(i / wRzedzie) * komorka + komorka / 2 }, SK_DZ, 'ob--dzial'),
+    )
+    .join('');
+  const h = y0 + rzedy * komorka;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ${h}" width="640" height="${h}">` +
+    `<style>${STYL_OBRAZU}</style><defs>${BLASK('blask')}</defs>` +
+    `<svg width="640" height="${wys}" viewBox="0 0 640 ${wys}">${tarczaIObwod}</svg>` +
+    `<svg y="${wys}" width="640" height="640" viewBox="0 0 640 640">${podklad}${gwiazdozbiory}</svg>` +
+    komorki +
+    `</svg>`;
+  return { svg, obiekty: obiekty.map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]) };
 }
 
 /* ---------------------------------------------------------------- pomocnicze (banery) */

@@ -26,16 +26,19 @@
  * Na okładce touch-action: pinch-zoom (glowna.css, klasa html.na-okladce), więc palec przesuwa okładkę
  * tylko przez ten skrypt. Bez JavaScriptu: zwykłe przewijanie, „↓ O wydarzeniu” to kotwica.
  */
+import { nieboNaPlotnie } from './niebo-plotno';
 import { okladkaDotyk } from './okladka-dotyk';
 
 const okladka = document.querySelector<HTMLElement>('[data-okladka]');
 const zaOkladka = document.querySelector<HTMLElement>('[data-za-okladka]');
 const DOTYK = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-/* TYMCZASOWE (grudzień 2026) – ?test=obrot: na telefonie obracająca się żywa mapa z maską CSS, bez
-   mix-blend-mode (glowna.css, html.test-obrot). Czy w Firefoksie rwała maska, czy mieszanie kolorów.
-   Do usunięcia razem z regułami w glowna.css po teście. */
-if (new URLSearchParams(location.search).get('test') === 'obrot') document.documentElement.classList.add('test-obrot');
+/* TYMCZASOWE (grudzień 2026) – ?test=plotno: na telefonie mapa nieba obraca się na płótnie
+   (niebo-plotno.ts; na czas testu pełny obrót w 30 s zamiast 480 s, żeby było go widać). */
+const figNieba = okladka?.querySelector<HTMLElement>('.okl__niebo');
+if (figNieba && new URLSearchParams(location.search).get('test') === 'plotno' && matchMedia('(max-width: 699px)').matches) {
+  nieboNaPlotnie(figNieba, 30_000);
+}
 
 if (okladka && zaOkladka && DOTYK) okladkaDotyk(okladka, zaOkladka);
 else if (okladka && zaOkladka) {

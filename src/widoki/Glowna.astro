@@ -21,7 +21,7 @@ import ptmKolor from '../assets/loga/ptm-bez-tla.png';
 import '../styles/glowna.css';
 import { jezykStrony, przeklad, sciezka, t } from '../i18n';
 import { BASE } from '../config';
-import { mapaNieba, OBRAZ_NIEBA } from '../lib/niebo';
+import { mapaNieba, OBRAZ_NIEBA, PLOTNO_NIEBA, plotnoNieba } from '../lib/niebo';
 import { akapity, osoby, partnerzy, strona, wazneDaty } from '../lib/tresci';
 
 const jezyk = jezykStrony(Astro);
@@ -52,6 +52,8 @@ const mapa = mapaNieba({
   gwiazdozbior: g.gwiazdozbior,
   opis: g.mapaNieba,
 });
+/** Płótno mapy na telefonie (src/scripts/niebo-plotno.ts): wymiary źródła, kąt startowy, środki obiektów. */
+const daneNieba = JSON.stringify({ ...PLOTNO_NIEBA, kat: OBRAZ_NIEBA.kat, obiekty: plotnoNieba().obiekty });
 const pierwszaMala = (s: string) => s.charAt(0).toLocaleLowerCase(jezyk) + s.slice(1);
 /** „za 42 dni”, „jutro”, „dziś”, „trwa” – przy najbliższym terminie (build co noc, więc liczba jest aktualna). */
 const kiedy = (d: (typeof daty)[number]) =>
@@ -94,7 +96,7 @@ const plenarneHref = sciezka('program/plenarne', jezyk);
           )
         }
       </div>
-      <figure class="okl__niebo">
+      <figure class="okl__niebo" data-niebo-plotno={daneNieba}>
         <Fragment set:html={mapa} />
         <picture>
           {/* Obraz mapy tylko na telefonie (glowna.css); na szerszym ekranie pusty, więc się nie pobiera. */}
